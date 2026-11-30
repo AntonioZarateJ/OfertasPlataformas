@@ -46,7 +46,7 @@ function newsPage({title, description, body, script, shared = false}) {
 <body class="news-page">
     <header><a class="brand" href="/"><img src="/assets/brand/radarplay.svg" width="40" height="40" alt="">Radar<span>Play</span></a><a href="/">← Volver al catálogo</a></header>
     <main><div class="news-hero"><span class="news-hero-icon" aria-hidden="true"><i class="fa-solid ${shared ? 'fa-list' : 'fa-calendar-days'}"></i></span><div><h1>${escape(title)}</h1><p>${escape(description)}</p></div></div>${body}</main>
-    <footer><a href="/radar-mexico">Radar de México</a><a href="/descubre">Colección de juegos</a><a href="/privacidad">Aviso de privacidad</a></footer>
+    <footer><a href="/radar-mexico">Radar de México</a><a href="/suscripciones">Planes de suscripción</a><a href="/calendario">Agenda de lanzamientos</a><a href="/privacidad">Aviso de privacidad</a></footer>
 </body>
 </html>`;
 }
@@ -55,13 +55,15 @@ function renderEvent(event) {
     const end = event.end || event.start;
     const date = saleDates.formatRange(Date.parse(event.start), Date.parse(end));
     const chips = event.platforms.map(platform=>`<span class="news-event-chip" data-news-platform="${platform}"><i class="${icons[platform]}" aria-hidden="true"></i> ${labels[platform]}</span>`).join('');
-    const category = {release:'Lanzamiento',sale:'Venta',festival:'Festival'}[event.kind];
+    const category = {release:'Lanzamiento',sale:'Oferta',festival:'Festival',subscription:'Suscripciones',showcase:'Evento',update:'Actualización'}[event.kind]||'Anuncio';
     return `<article class="news-event" data-start="${event.start}" data-end="${end}" data-kind="${event.kind}" data-platforms="${event.platforms.join(' ')}" data-news-platform="${event.platforms[0]}">
-        ${event.image ? `<img src="${escape(event.image)}" loading="lazy" decoding="async" width="288" height="150" alt="">` : ''}
-        <div class="news-event-copy"><small>${category} · ${escape(date)}</small><h4>${escape(event.title)}</h4><div class="news-event-chips">${chips}</div>
-        ${event.note ? `<p>${escape(event.note)}</p>` : ''}<a href="${escape(event.url)}">Ver anuncio oficial <span aria-hidden="true">↗</span></a></div></article>`;
+        <div class="news-event-media">${event.image ? `<img src="${escape(event.image)}" loading="lazy" decoding="async" width="640" height="320" alt="">` : `<i class="${icons[event.platforms[0]]}" aria-hidden="true"></i>`}<span class="news-event-type">${category}</span></div>
+        <div class="news-event-copy"><small>${escape(date)}</small><h4>${escape(event.title)}</h4><div class="news-event-chips">${chips}</div>
+        ${event.hardware?`<small class="news-event-hardware">${escape(event.hardware)}</small>`:''}${event.note ? `<p>${escape(event.note)}</p>` : ''}
+        ${event.details?.length?`<details class="news-event-details"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Qué debes saber</summary><ul>${event.details.map(note=>`<li>${escape(note)}</li>`).join('')}</ul></details>`:''}
+        <div class="news-event-actions"><button type="button" class="news-save-date"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Guardar fecha</button><a href="${escape(event.url)}">Fuente oficial ↗</a></div><small class="news-event-source">${escape(event.source||new URL(event.url).hostname.replace('www.',''))} · revisado el 30 nov 2026</small></div></article>`;
 }
-function renderNews(now) {
+function renderNews(now,section='') {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
     const calendar = events.filter(event=>(event.end || event.start) >= today).map(renderEvent).join('');
     const artURL=(image)=>{
@@ -83,8 +85,8 @@ function renderNews(now) {
         <div><span class="news-platform">${labels[key]}</span><strong>${escape(pick.title)}</strong></div></a>
     </li>`).join('') : '';
     return newsPage({
-        title:'Novedades de RadarPlay', description:'Tu semana de juegos en México.', script:'news.js',
-        body:`<nav class="news-jumps" aria-label="En esta página">
+        title:section==='suscripciones'?'Suscripciones para jugar':section==='calendario'?'Calendario y agenda gamer':'Novedades de RadarPlay', description:'Tu semana de juegos en México.', script:'news.js',
+        body:`<nav class="news-jumps" aria-label="En esta página" data-start-panel="${section}">
             <a href="#resumen"><i class="fa-solid fa-star" aria-hidden="true"></i> Radar semanal</a>
             <a href="#calendario"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendario</a>
             <a href="#suscripciones"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Suscripciones</a>
@@ -100,9 +102,10 @@ function renderNews(now) {
                 <div class="news-calendar-top"><div class="news-calendar-month"><button type="button" id="newsPreviousMonth" aria-label="Mes anterior">‹</button>
                     <h3 id="newsMonthTitle" aria-live="polite"></h3><button type="button" id="newsNextMonth" aria-label="Mes siguiente">›</button></div>
                     <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
+                <div class="news-calendar-stats" role="group" aria-label="Tipo de evento"><button type="button" data-calendar-kind="" aria-pressed="true">Todo <b></b></button><button type="button" data-calendar-kind="release" aria-pressed="false">Lanzamientos <b></b></button><button type="button" data-calendar-kind="sale" aria-pressed="false">Ofertas <b></b></button><button type="button" data-calendar-kind="news" aria-pressed="false">Eventos y extras <b></b></button></div>
                 <div class="news-calendar-body"><div><div class="news-calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
                     <div id="newsMonthGrid" class="news-month-grid" role="group" aria-label="Días del mes"></div></div>
-                    <div class="news-day-agenda"><h3 id="newsDayTitle" aria-live="polite"></h3><div id="newsDayEvents"></div></div></div>
+                    <div class="news-day-agenda"><div class="news-agenda-heading"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><div><small>Tu agenda gamer</small><h3 id="newsDayTitle" aria-live="polite"></h3></div></div><div class="news-agenda-controls"><button type="button" id="newsPreviousEvent">← Fecha anterior</button><span id="newsDayCount"></span><button type="button" id="newsNextEvent">Próxima fecha →</button></div><div id="newsDayEvents"></div></div></div>
                 <p id="newsCalendarRange"></p>
             </div>
             <div id="newsCalendarData">${calendar || '<p>Aún no hay fechas confirmadas.</p>'}</div>
@@ -122,7 +125,7 @@ function renderNews(now) {
 }
 
 function renderNewsPage(pathname, now = new Date()) {
-    if (pathname === '/novedades') return renderNews(now);
+    if (['/novedades','/suscripciones','/calendario'].includes(pathname)) return renderNews(now,pathname==='/novedades'?'':pathname.slice(1));
     if (pathname !== '/lista-compartida') return null;
     return newsPage({
         title:'Lista compartida', description:'Juegos seleccionados para compartir en RadarPlay.', shared:true, script:'shared-list.js',

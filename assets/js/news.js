@@ -104,7 +104,8 @@ newsSubscriptionFilter.addEventListener('change', () => {
 const newsTabs = [...document.querySelectorAll('.news-jumps a')];
 let newsGiftsRequested = false;
 function showNewsPanel() {
-    const active = newsTabs.find(tab => tab.hash === location.hash) || newsTabs[0];
+    const initial=document.querySelector('.news-jumps').dataset.startPanel;
+    const active = newsTabs.find(tab => tab.hash === location.hash) || newsTabs.find(tab=>tab.hash==='#'+initial) || newsTabs[0];
     for (const tab of newsTabs) {
         if (tab === active) tab.setAttribute('aria-current', 'location');
         else tab.removeAttribute('aria-current');

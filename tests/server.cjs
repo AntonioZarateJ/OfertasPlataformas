@@ -90,7 +90,7 @@ test('La guía de precios es accesible desde el catálogo y se sirve en HTML sin
     });
 });
 
-test('El calendario usa un recurso público y las fichas de la colección entregan su contenido en HTML', async () => {
+test('El Radar conserva su calendario y las rutas antiguas llevan a las suscripciones', async () => {
     await withServer(async () => { throw new Error('El servidor no consulta proveedores para renderizar fichas'); }, async base => {
         const radar = await (await fetch(base + '/radar-mexico')).text();
         const script = radar.match(/src="([^"]+radar-mexico-rotation\.js)"/)?.[1];
@@ -99,25 +99,17 @@ test('El calendario usa un recurso público y las fichas de la colección entreg
         assert.equal(calendar.status, 200);
         assert.match(calendar.headers.get('content-type'), /javascript/);
 
-        const collection = await (await fetch(base + '/descubre')).text();
-        assert.match(collection, /Juegos hasta \$300 MXN/);
-        assert.match(collection, /Cómo elegir una edición/);
-        for (const slug of ['gunpoint', 'rocket-league', 'apex-legends', 'stardew-valley', 'monument-valley-android']) {
-            assert.ok(collection.includes('href="/descubre/' + slug + '"'));
-            const response = await fetch(base + '/descubre/' + slug);
-            assert.equal(response.status, 200);
-            const body = await response.text();
-            assert.ok(body.includes('https://salesplataforms.onrender.com/descubre/' + slug));
-            assert.match(body, /property="og:image"/);
-            assert.match(body, /Por qué lo elegimos/);
+        for(const route of ['/descubre','/descubre/stardew-valley']){
+            const response=await fetch(base+route,{redirect:'manual'});
+            assert.equal(response.status,301);assert.equal(response.headers.get('location'),'/suscripciones');
         }
-        assert.equal((await fetch(base + '/descubre/desconocido')).status, 404);
+
     });
 });
 
 test('Novedades, listas y RSS se sirven sin cuenta ni peticiones a tiendas', async () => {
     await withServer(async () => { throw new Error('El servidor no consulta proveedores para estas rutas'); }, async base => {
-        assert.match(await (await fetch(base)).text(), /href="\/novedades"/);
+        assert.match(await (await fetch(base)).text(), /href="\/suscripciones"/);
         const news = await fetch(base + '/novedades');
         assert.equal(news.status, 200);
         const html = await news.text();

@@ -2,11 +2,11 @@ const http = require('node:http');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {renderLegalPage} = require('./legal.cjs');
-const {renderDiscoverPage} = require('./discover.cjs');
 const {renderPriceReport} = require('./price-report.cjs');
 const {recordHistory} = require('./price-history.cjs');
 const {createGooglePlay} = require('./google-play.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
+const {agendaSummary}=require('./agenda-summary.cjs');
 const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
 const {createPublicFetch}=require('./public-fetch.cjs');
@@ -68,16 +68,18 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 res.end(req.method === 'HEAD' ? undefined : renderNewsFeed());
                 return;
             }
-            const publicPage = renderLegalPage(url.pathname) ?? renderDiscoverPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname);
+            if(url.pathname==='/descubre'||url.pathname.startsWith('/descubre/')){res.writeHead(301,{Location:'/suscripciones'});res.end();return;}
+            const publicPage = renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname);
             if (publicPage !== null) {
                 res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache'});
                 res.end(req.method === 'HEAD' ? undefined : publicPage); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
+            if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
             if(url.pathname==='/api/pc-editions'){
                 const appid=url.searchParams.get('appid'),region=url.searchParams.get('region');
                 if(!/^\d{1,10}$/.test(appid||'')||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Juego inválido'});return;}

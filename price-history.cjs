@@ -49,7 +49,7 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
         return work;
     }
 
-    async function record(scope, quotes, now = Date.now()) {
+    async function record(scope, quotes, now = Date.now(),{background=false}={}) {
         if (!quotes.length) return quotes;
         return run(async () => {
             const date = mexicoDay.format(now);
@@ -58,7 +58,7 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
             let changed = false;
             const cutoff=historyCutoff(now);
             for(const [key,entry]of data) {
-                if(entry.checkedAt && mexicoDay.format(entry.checkedAt)<cutoff) {
+                if(entry.checkedAt && mexicoDay.format(entry.accessedAt||entry.checkedAt)<cutoff) {
                     data.delete(key);loaded.delete(key);remoteSaved.delete(key);changed=true;
                 } else {
                     const trimmed=trimHistory(entry,now);
@@ -112,6 +112,9 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
                         {from:entry.price, previousAt:entry.checkedAt, at:now} : null;
                     changed = true;
                 }
+                const priorAccess=entry.accessedAt||entry.checkedAt;
+                if(!background&&priorAccess&&mexicoDay.format(priorAccess)!==date){changed=true;changedKeys.add(id);}
+                entry.accessedAt=background?entry.accessedAt||entry.checkedAt||now:now;
                 Object.assign(entry, {price:quote.price, checkedAt:now});
                 if (quote.kind === 'official') {
                     entry.offer = {platform, region, title:String(quote.title || '').slice(0,240), edition:String(quote.edition || '').slice(0,240),
@@ -169,7 +172,7 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
         .map(entry => ({...entry.offer, price:entry.price, previous:entry.drop.from, checkedAt:entry.checkedAt})));
     record.tracked=()=>run(async()=>{
         const entries=remote?await remote.tracked():[...data.values()].sort((a,b)=>(a.checkedAt||0)-(b.checkedAt||0)).slice(0,36);
-        return entries.filter(entry=>entry.offer && Number.isFinite(entry.checkedAt) && mexicoDay.format(entry.checkedAt)<mexicoDay.format(Date.now())).map(entry=>entry.offer);
+        return entries.filter(entry=>entry.offer && Number.isFinite(entry.checkedAt) && mexicoDay.format(entry.accessedAt||entry.checkedAt)>=historyCutoff() && mexicoDay.format(entry.checkedAt)<mexicoDay.format(Date.now())).map(entry=>entry.offer);
     });
 
     return record;

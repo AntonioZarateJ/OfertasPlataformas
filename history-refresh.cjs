@@ -4,7 +4,7 @@ const {consoleCatalog}=require('./console-sources.cjs');
 const {createGooglePlay}=require('./google-play.cjs');
 
 function startHistoryRefresh({record=recordHistory,fetchImpl=publicFetch,catalog=consoleCatalog}={}) {
-    const play=createGooglePlay(fetchImpl,{record});
+    const play=createGooglePlay(fetchImpl,{record:(scope,quotes)=>record(scope,quotes,Date.now(),{background:true})});
     let stopped=false,running=false;
     const attempts=new Map();
     async function refresh() {
@@ -34,7 +34,7 @@ function startHistoryRefresh({record=recordHistory,fetchImpl=publicFetch,catalog
                         const result=await catalog(offer.platform,offer.region,offer.title,{source:'official',onlyDeals:false});
                         quote=result.items.find(item=>String(item.id)===offer.id&&item.store===offer.store&&item.currency===offer.currency);
                     }
-                    if(quote&&Number.isFinite(quote.price)&&quote.price>=0)await record(offer.platform+'|'+offer.region,[quote]);
+                    if(quote&&Number.isFinite(quote.price)&&quote.price>=0)await record(offer.platform+'|'+offer.region,[quote],Date.now(),{background:true});
                 } catch { /* Retry on a later scheduled refresh, respecting provider limits. */ }
                 await new Promise(resolve=>{const timer=setTimeout(resolve,1200);timer.unref?.();});
             }

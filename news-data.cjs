@@ -1,5 +1,6 @@
 const steamEvents = 'https://partner.steamgames.com/doc/marketing/upcoming_events';
 const events = [
+    ...require('./agenda-extra.cjs'),
     {title:'Black Friday de PlayStation Store',start:'2026-11-16',end:'2026-11-30',platforms:['ps'],kind:'sale',
         note:'Ofertas en juegos digitales de PS4 y PS5. Algunos títulos salen antes del cierre.',
         url:'https://blog.playstation.com/2026/11/03/playstations-black-friday-deals-2026'},

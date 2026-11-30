@@ -274,17 +274,21 @@
                 <span class="catalog-discovery-copy"><strong>Radar<span class="catalog-discovery-long"> de México</span></strong><small>Selección de hoy</small></span>
                 <i class="fa-solid fa-arrow-right catalog-discovery-arrow" aria-hidden="true"></i>
             </a>
-            <a class="catalog-discovery-card catalog-discovery-collection" href="/descubre" aria-label="Colección de juegos">
+            <a class="catalog-discovery-card catalog-discovery-subscriptions" href="/suscripciones" aria-label="Suscripciones">
                 <span class="catalog-discovery-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
-                <span class="catalog-discovery-copy"><strong>Colección<span class="catalog-discovery-long"> de juegos</span></strong><small>Hasta $300 MXN</small></span>
+                <span class="catalog-discovery-copy"><strong>Suscripciones</strong><small>Compara planes y beneficios</small></span>
                 <i class="fa-solid fa-arrow-right catalog-discovery-arrow" aria-hidden="true"></i>
             </a>
-            <a class="catalog-discovery-card catalog-discovery-news" href="/novedades">
+            <a class="catalog-discovery-card catalog-discovery-news" href="/calendario" aria-label="Calendario y agenda">
                 <span class="catalog-discovery-icon" aria-hidden="true"><i class="fa-solid fa-calendar-days"></i></span>
-                <span class="catalog-discovery-copy"><strong>Novedades</strong><small>Calendario y suscripciones</small></span>
+                <span class="catalog-discovery-copy"><strong>Calendario</strong><small>Lanzamientos y agenda gamer</small></span>
                 <i class="fa-solid fa-arrow-right catalog-discovery-arrow" aria-hidden="true"></i>
             </a>
         </nav>
+        <section class="home-agenda" id="homeAgenda" aria-label="Agenda de los próximos días" hidden>
+            <div class="home-agenda-heading"><strong><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Tu próxima semana de juegos</strong><a href="/calendario">Ver calendario →</a></div>
+            <div class="home-agenda-layout"><div class="home-agenda-days"></div><div class="home-agenda-items"></div></div>
+        </section>
 
         <!-- Estado de Carga -->
         <div id="loadingState" class="hidden-el flex flex-col items-center justify-center py-20">
@@ -692,5 +696,6 @@
     <script src="assets/js/wishlist-cloud.js"></script>
     <script src="assets/js/responsive-layout.js"></script>
     <script src="assets/js/ui-events.js"></script>
+    <script src="assets/js/home-agenda.js"></script>
 </body>
 </html>
