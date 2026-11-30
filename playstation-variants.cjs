@@ -1,5 +1,6 @@
 const {publicFetch}=require('./public-fetch.cjs');
 const {playstationData}=require('./console-sources.cjs');
+const {resolveMedia}=require('./product-artwork.cjs');
 function playstationVariants(html,region,selectedId){
  const state=Object.create(null);
  for(const match of html.matchAll(/<script id="env:[^"]*"[^>]*>([\s\S]*?)<\/script>/g)){
@@ -18,7 +19,8 @@ function playstationVariants(html,region,selectedId){
   if(!cta&&!product.price)return [];
   const details=cta?.local?.telemetryMeta?.skuDetail?.skuPriceDetail?.find(q=>!q.offerIsTiedToSubscription);
   const price=product.price|| (cta?.price&&!cta.price.isTiedToSubscription?cta.price:{basePrice:details?.originalPriceFormatted,discountedPrice:details?.discountPriceFormatted});
-  const quotes=playstationData({data:{categoryStrandRetrieve:{products:[{...product,price}]}}},region,{includeAddOns:addOn});
+  const media=resolveMedia(product.media,state),images=resolveMedia(product.images,state);
+  const quotes=playstationData({data:{categoryStrandRetrieve:{products:[{...product,media,images,price}]}}},region,{includeAddOns:addOn});
   return quotes.map(q=>({...q,variantGroup:concept.id,variantType:product.edition?.type==='STANDARD'?'base':'edition'}));
  }
  const editions=concept.products.flatMap(ref=>quoteProduct(ref));

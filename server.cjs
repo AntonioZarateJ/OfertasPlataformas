@@ -75,7 +75,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             }
             if(url.pathname.startsWith('/api/')){
                 if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
-                const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0});return;}
+                const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
             if(url.pathname==='/api/pc-editions'){
@@ -194,13 +194,14 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                         headers: { 'User-Agent': 'SteamPulsePro/1.0 (game price comparison application)', Accept: 'application/json' },
                         signal: AbortSignal.timeout(6500)
                     });
-                    if (!response.ok) return { status: response.status, data: { error: `El proveedor respondió HTTP ${response.status}`,retryAfter:Number(response.headers.get('Retry-After'))||0 } };
+                    if (!response.ok) return { status: response.status, data: { error: `El proveedor respondió HTTP ${response.status}`,retryAfter:Number(response.headers.get('Retry-After'))||0,source:response.headers.get('X-RadarPlay-Limit')||'provider',retryEstimated:response.headers.get('X-RadarPlay-Retry-Estimated')==='true' } };
                     const data = await response.json();
                     const snapshotAt=response.headers.get('X-RadarPlay-Snapshot-At');
                     if(!snapshotAt)cache.set(key, { expires: Date.now() + ttl, data });
                     return { status: 200, data, snapshotAt };
                 });
                 if(result.snapshotAt)res.setHeader('X-RadarPlay-Snapshot-At',result.snapshotAt);
+                if(result.status===429){res.setHeader('X-RadarPlay-Limit',result.data.source);res.setHeader('X-RadarPlay-Retry-Estimated',String(result.data.retryEstimated));}
                 reply(res, result.status, result.data);
                 return;
             }

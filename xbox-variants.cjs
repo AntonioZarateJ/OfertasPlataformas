@@ -11,7 +11,7 @@ function xboxVariants(html,region,selectedId) {
     if(!products?.[selectedId])throw Error('Ediciones no disponibles');
     const channels=state.core2?.channels?.channelData||{};
     const ids=prefix=>(channels[prefix+'_'+selectedId]?.data?.products||[]).map(row=>row.productId);
-    const editionsIds=new Set([selectedId,...ids('COMPAREEDITIONS'),...ids('INTHESEBUNDLES')]);
+    const editionsIds=new Set([selectedId,...ids('COMPAREEDITIONS'),...ids('INTHESEBUNDLES'),...(products[selectedId].editions||[]).filter(id=>typeof id==='string')]);
     const addOnIds=new Set(ids('PRODUCTADDONS'));
     const all=xboxData(state,region,{includeAddOns:true});
     const editions=all.filter(quote=>editionsIds.has(quote.id)&&quote.productType!=='addon')

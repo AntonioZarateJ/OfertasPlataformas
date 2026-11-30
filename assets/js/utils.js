@@ -1,6 +1,14 @@
 // Peticiones acotadas y caché corta: los precios nunca se guardan indefinidamente.
 const responseCache = new Map();
 const pendingJSONRequests = new Map();
+let pcProviderPause=null;
+try{const saved=JSON.parse(sessionStorage.getItem('radarplay.pc-provider-pause'));if(saved?.until>Date.now()&&saved.until<Date.now()+86400000)pcProviderPause=saved;}catch{}
+function providerPauseError(){
+    if(!pcProviderPause||pcProviderPause.until<=Date.now())return null;
+    const error=new Error('El proveedor de PC está en pausa');
+    Object.assign(error,{status:429,retryAfter:Math.ceil((pcProviderPause.until-Date.now())/1000),limitSource:'provider',retryEstimated:pcProviderPause.estimated});
+    return error;
+}
 async function requestJSON(url, options = {}) {
     // Only public, cacheable GETs without caller cancellation or custom fetch options are shared.
     // Searches with AbortSignal retain independent cancellation and Auth config (ttl: 0) stays fresh.
@@ -17,11 +25,15 @@ async function requestJSON(url, options = {}) {
     return structuredClone(await work);
 }
 async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options } = {}) {
+    if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
     const cacheable = !options.method || options.method === 'GET';
     const cached = responseCache.get(url);
     if (cacheable && ttl > 0 && cached && cached.expires > Date.now()) {
         if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError');
         return structuredClone(cached.data);
+    }
+    if(cacheable&&/^\/api\/(?:deals(?:-position)?|games|stores)(?:\?|$)/.test(url)){
+        const pause=providerPauseError();if(pause)throw pause;
     }
     const controller = new AbortController();
     const abort = () => controller.abort(signal.reason);
@@ -30,7 +42,16 @@ async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options 
     const timer = setTimeout(() => controller.abort(new DOMException('Tiempo de espera agotado', 'TimeoutError')), timeout);
     try {
         const response = await fetch(url, { ...options, signal: controller.signal });
-        if (!response.ok){const error=new Error(`HTTP ${response.status}`);error.status=response.status;error.retryAfter=Number(response.headers.get('Retry-After'))||0;throw error;}
+        if (!response.ok){
+            const details=await response.json().catch(()=>({}));
+            const error=new Error(`HTTP ${response.status}`);
+            Object.assign(error,{status:response.status,retryAfter:Number(response.headers.get('Retry-After'))||Number(details.retryAfter)||0,limitSource:response.headers.get('X-RadarPlay-Limit')||details.source||'',retryEstimated:response.headers.get('X-RadarPlay-Retry-Estimated')==='true'||details.retryEstimated===true});
+            if(error.status===429&&error.limitSource==='provider'&&/^\/api\/(?:deals(?:-position)?|games|stores)(?:\?|$)/.test(url)){
+                pcProviderPause={until:Date.now()+Math.max(1,error.retryAfter||60)*1000,estimated:error.retryEstimated};
+                try{sessionStorage.setItem('radarplay.pc-provider-pause',JSON.stringify(pcProviderPause));}catch{}
+            }
+            throw error;
+        }
         const data = await response.json();
         const snapshotAt=Number(response.headers.get('X-RadarPlay-Snapshot-At'));
         if(snapshotAt>0&&data&&typeof data==='object')data.snapshotAt=snapshotAt;
@@ -127,6 +148,7 @@ async function catalogJSON(url,{deadline=Date.now()+45000,...options}={}) {
         try{return await requestJSON(url,{...options,timeout:Math.min(options.timeout||8000,remaining)});}
         catch(error){
             if(options.signal?.aborted)throw error;
+            if(error.status===429&&error.limitSource==='provider')throw error;
             const transient=[429,500,502,503,504].includes(error.status)||['TimeoutError','TypeError'].includes(error.name);
             if(!transient||attempt>=3)throw error;
             const pause = error.status === 429 ? (error.retryAfter || 30) : error.status === 503 ? error.retryAfter : 0;
@@ -159,10 +181,22 @@ function cancelCatalogRequest() {
     loadMoreBtn.classList.remove('hidden-el');
 }
 
-function showCatalogError(message) {
+let catalogRetryTimer;
+function showCatalogError(message,{retryAfter=0}={}) {
     const error = document.getElementById('catalogError');
     error.querySelector('p').textContent = message;
     error.classList.remove('hidden-el');
+    clearInterval(catalogRetryTimer);
+    const button=error.querySelector('button');
+    if(!button)return;
+    const until=Date.now()+retryAfter*1000;
+    const tick=()=>{
+        const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
+        button.disabled=remaining>0;
+        button.textContent=remaining?`Reintentar en ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`:'Reintentar';
+        if(!remaining)clearInterval(catalogRetryTimer);
+    };
+    tick();if(retryAfter>0)catalogRetryTimer=setInterval(tick,1000);
 }
 
 function wishlistPCOffer(item, offers) {

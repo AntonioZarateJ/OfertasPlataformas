@@ -1,5 +1,6 @@
 const {publicFetch}=require('./public-fetch.cjs');
 const {embedded}=require('./console-sources.cjs');
+const {nintendoArtwork}=require('./product-artwork.cjs');
 const currencies={MX:'MXN',US:'USD',ES:'EUR',GB:'GBP',BR:'BRL',JP:'JPY'};
 const locales={MX:'es-mx',US:'us',ES:'es-es',GB:'en-gb',BR:'pt-br',JP:'ja-jp'};
 function nintendoVariants(html,region,url){
@@ -20,9 +21,10 @@ function nintendoVariants(html,region,url){
   if(price?.currency!==currencies[region]||!Number.isFinite(price.finalPrice)||price.finalPrice<0||!/^Nintendo Switch(?: 2)?$/.test(product.platform?.label||''))return [];
   const link=new URL(path||url,'https://www.nintendo.com');
   if(link.hostname!=='www.nintendo.com'||!link.pathname.startsWith('/'+locales[region]+'/store/products/'))return [];
+  const artwork=nintendoArtwork(product,state);
   return [{id:String(product.sku),title:product.name,price:price.finalPrice,regular:price.regularPrice,currency:price.currency,
    discount:price.regularPrice>price.finalPrice?Math.round((1-price.finalPrice/price.regularPrice)*100):0,
-   image:product.productImage?.url||'',url:link.href,edition:product.platform.label,store:'Nintendo eShop',kind:'official',
+   image:artwork[0]||'',imageAlternatives:artwork.slice(1),url:link.href,edition:product.platform.label,store:'Nintendo eShop',kind:'official',
    variantGroup:String(main.sku),variantType:product.sku===baseSku?'base':'edition',baseTitle:main.name}];
  });
 }

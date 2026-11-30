@@ -2,7 +2,7 @@ function editionGrid(editions){
  return '<div class="edition-grid">'+editions.map(q=>{
   const art=safeURL(q.image);
   const discount=Number.isFinite(q.regular)&&q.regular>q.price?Math.round((1-q.price/q.regular)*100):0;
-  return `<article class="edition-card ${q.selected?'edition-selected':''}" data-edition-key="${escapeHTML([q.store,q.id].join('|'))}">${art?`<img class="edition-cover" src="${escapeHTML(art)}" data-image-alternatives="${escapeHTML(JSON.stringify(q.imageAlternatives||[]))}" alt="" loading="lazy">`:''}
+  return `<article class="edition-card ${q.selected?'edition-selected':''}" data-edition-key="${escapeHTML([q.store,q.id].join('|'))}">${art?`<img class="edition-cover" src="${escapeHTML(art)}" data-image-alternatives="${escapeHTML(JSON.stringify(q.imageAlternatives||[]))}" alt="" loading="lazy">`:'<div class="edition-cover-placeholder"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>Portada no disponible</span></div>'}
    <div class="edition-card-label"><span>${q.productType==='addon'?'Complemento · requiere el juego':q.variantType==='base'?'Juego base':q.variantType==='bundle'?'Paquete':'Edición / colección'}</span>${q.selected?'<b>Seleccionada</b>':''}</div>
    <h4>${escapeHTML(q.title)}</h4><p>${escapeHTML(q.edition||'')}</p><div class="edition-price">${discount?`<del>${escapeHTML(nativeMoney(q.regular,q.currency))}</del><span>−${discount}%</span>`:''}<strong>${escapeHTML(nativeMoney(q.price,q.currency))}</strong></div>
    <small>${escapeHTML(q.store)}</small><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ver en la tienda ↗</a></article>`;
@@ -60,7 +60,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
    content.innerHTML = `<p class="comparison-context">Google Play · ${scope}</p><p class="comparison-note">${escapeHTML(data.coverage)}</p>` +
     (quote ? selectedProductCard(item,quote,platform,region) + storeRatings({average:quote.rating,count:quote.ratingCount},'Google Play') + observedPriceHistory(quote,purchaseRegions[region][0]) :
       '<p class="comparison-state">Google Play no confirmó el precio para esta región.</p>');
-   if (quote) addConsoleSaveControls(content,{...item,...quote,checkedAt:data.checkedAt},platform,region);
+   if (quote) {setGameArtwork(content.querySelector('.selected-product img'),{...item,...quote});addConsoleSaveControls(content,{...item,...quote,checkedAt:data.checkedAt},platform,region);}
    return;
   }
   const official=data.offers.filter(q=>q.kind==='official');
@@ -95,6 +95,8 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
   html+='<details><summary>Consultar más tiendas</summary><p class="comparison-note">Enlaces de búsqueda sin precio verificado. Comprueba que sea un juego completo, una clave y la región correcta; evita cuentas y claves aleatorias.</p><div class="comparison-links">'+data.searchLinks.map(link=>`<a href="${escapeHTML(safeURL(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.name)} ↗</a>`).join('')+'</div></details>';
   html+='<p class="comparison-note">'+escapeHTML(data.coverage)+'</p><div class="comparison-sources">'+data.sources.map(s=>`<span>${escapeHTML(s.name)}: ${s.status==='ok'?'consulta completada':s.status==='skipped'?'no consultada':'no se pudo consultar'}</span>`).join('')+'</div>';
   content.innerHTML=html;
+  const heroImage=content.querySelector('.selected-product img');
+  if(heroImage)setGameArtwork(heroImage,{...item,...selectedQuote});
   content.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives),title:img.closest('article').querySelector('h4').textContent}));
   if(editions.length>1){
    const jump=document.createElement('button');jump.type='button';jump.className='edition-jump';jump.textContent=`Ver ${editions.length} versiones y precios ↓`;

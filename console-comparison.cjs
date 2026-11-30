@@ -28,8 +28,11 @@ let variants=variantRequest?await variantRequest:null;
   const official=chosen?.kind==='official'?chosen:candidates.find(q=>q.kind==='official'&&signature(q.title)===canonical);
   if(official)variants=await variantsLoader(official,region).catch(()=>null);
  }
- if(variants)candidates.unshift(...variants.map(quote=>chosen?.productType==='addon'&&quote.id===chosen.id?
-  {...quote,productType:'addon',requiresBaseGame:true}:quote));
+ if(variants)candidates.unshift(...variants.map(quote=>{
+  const known=candidates.find(q=>q.id===quote.id&&q.store===quote.store);
+  const merged={...known,...quote,image:quote.image||known?.image||'',imageAlternatives:[...new Set([...(quote.imageAlternatives||[]),known?.image,...(known?.imageAlternatives||[])].filter(image=>image&&image!==quote.image))].slice(0,8)};
+  return chosen?.productType==='addon'&&quote.id===chosen.id?{...merged,productType:'addon',requiresBaseGame:true}:merged;
+ }));
  const seen=new Set();
  const valid=candidates.filter(q=>{
   const key=q.store+'|'+q.id;
@@ -53,7 +56,7 @@ let variants=variantRequest?await variantRequest:null;
  const rated=offers.find(q=>q.kind==='official'&&Number.isFinite(q.rating)&&q.ratingCount>0);
  const rating=variants?.rating ? {average:variants.rating.averageRating,count:variants.rating.totalRatingsCount,distribution:variants.rating.ratingsDistribution?.map(row=>({stars:row.rating,percent:row.percentageRaw}))||[]} :
   rated?{average:rated.rating,count:rated.ratingCount,distribution:rated.ratingDistribution||[]}:null;
- return {title,platform,region,checkedAt:Date.now(),offers,otherEditions,editions,addOns,rating,editionsStatus:['switch','ps'].includes(platform)?(variants?'ok':'unavailable'):'catalog',sources:result.sources,coverage:source==='official'?'Consultamos la tienda oficial.':'Consultamos la tienda oficial y Eneba. Los demás enlaces son búsquedas externas sin precio verificado.',searchLinks:source==='official'?[]:[
+ return {title,platform,region,checkedAt:Date.now(),offers,otherEditions,editions,addOns,rating,editionsStatus:['switch','ps','xbox'].includes(platform)?(variants?'ok':'unavailable'):'catalog',sources:result.sources,coverage:source==='official'?'Consultamos la tienda oficial.':'Consultamos la tienda oficial y Eneba. Los demás enlaces son búsquedas externas sin precio verificado.',searchLinks:source==='official'?[]:[
   {name:'G2A',url:'https://www.g2a.com/search?query='+encodeURIComponent(title+' '+({xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'}[platform]))},
   {name:'Eneba',url:'https://www.eneba.com/store/all?text='+encodeURIComponent(title+' '+({xbox:'Xbox',ps:'PSN',switch:'Nintendo Switch'}[platform]))},
   {name:'Kinguin',url:'https://www.kinguin.net/listing?phrase='+encodeURIComponent(title+' '+platform)},

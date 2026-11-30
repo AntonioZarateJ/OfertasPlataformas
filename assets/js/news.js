@@ -76,10 +76,17 @@ for(const service of document.querySelectorAll('[data-subscription]')) {
     const tabs=service.querySelector('.membership-tabs');
     tabs.hidden=false;
     const plans=[...service.querySelectorAll('[data-membership-plan]')];
+    const art=service.querySelector('.membership-art');
+    art.addEventListener('error',()=>{art.hidden=true;});
     const select=index=>{
         plans.forEach((plan,i)=>{plan.hidden=i!==index;});
         tabs.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
         service.querySelector('.membership-pass-plan').textContent=plans[index].querySelector('h4').textContent;
+        if(art.getAttribute('src')!==plans[index].dataset.planArt){
+            art.hidden=false;art.src=plans[index].dataset.planArt;
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&art.animate)art.animate([{opacity:.35,transform:'scale(1.03)'},{opacity:1,transform:'scale(1)'}],{duration:280,easing:'ease-out'});
+        }
+        service.querySelector('.membership-art-credit span').textContent=plans[index].dataset.planArtTitle;
     };
     tabs.addEventListener('click',event=>{
         const button=event.target.closest('[data-plan-index]');

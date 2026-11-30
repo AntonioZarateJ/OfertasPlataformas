@@ -83,7 +83,11 @@ async function executeCatalogFetch(resetGrid=true){
             if(currentDeals.length){
                 renderSortedPCCatalog();
             }
-            if(failure&&!currentDeals.length)showCatalogError(failure.status===429?`El proveedor pidió una pausa de aproximadamente ${Math.max(1,Math.ceil((failure.retryAfter||30)/60))} min. Vuelve después de ese tiempo para consultar las ofertas.`:'La tienda sigue sin responder después de varios intentos. Puedes reintentar; no significa que no existan ofertas.');
+            if(failure&&!currentDeals.length)showCatalogError(failure.status===429?
+                failure.limitSource==='site'?'La página recibió demasiadas consultas seguidas. Espera antes de reintentar.':
+                failure.limitSource==='queue'?'Las consultas de PC están ocupadas. Espera un momento para reintentar.':
+                'El servicio de precios de PC limitó las consultas. Respetamos la pausa antes de volver a intentarlo; las otras plataformas siguen disponibles.':
+                'La tienda sigue sin responder después de varios intentos. Puedes reintentar; no significa que no existan ofertas.',{retryAfter:failure.status===429?failure.retryAfter||30:0});
             else if(snapshotAt)catalogNotice('Mostramos una consulta reciente de las '+new Date(snapshotAt).toLocaleTimeString('es-MX')+'. El proveedor está en pausa; confirma el precio final en la tienda.');
             else if(partial)catalogNotice('Mostramos los precios confirmados. Algunas tiendas no permitieron completar la consulta.');
         }

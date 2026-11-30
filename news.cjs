@@ -1,4 +1,5 @@
 const {events,subscriptions,verified} = require('./news-data.cjs');
+const {benefits,benefitsVerified}=require('./subscription-benefits.cjs');
 const schedule = require('./assets/js/radar-mexico-rotation.js');
 const {radarDayMs, radarCalendarDay, radarWeekStart, radarPicksAt} = require('./assets/js/radar-calendar.js');
 
@@ -63,13 +64,19 @@ function renderEvent(event) {
 function renderNews(now) {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
     const calendar = events.filter(event=>(event.end || event.start) >= today).map(renderEvent).join('');
+    const artURL=(image)=>{
+        const url=new URL(image);
+        if(url.hostname==='store-images.s-microsoft.com'){url.searchParams.set('w','640');url.searchParams.set('h','480');url.searchParams.set('q','80');}
+        if(url.hostname==='image.api.playstation.com')url.searchParams.set('w','640');
+        return url.href;
+    };
     const plans = subscriptions.map(service => `<li class="news-membership" data-subscription="${service.platform}" data-news-platform="${service.platform}">
         <header><span class="news-service-icon" aria-hidden="true"><i class="${icons[service.platform]}"></i></span>
         <div><p class="news-platform">${labels[service.platform]}</p><h3>${service.name}</h3></div></header>
-        <div class="membership-stage"><div class="membership-pass" aria-hidden="true"><div class="membership-pass-top"><span>RADARPLAY</span><i class="${icons[service.platform]}"></i></div><div class="membership-orbit"><i class="${icons[service.platform]}"></i><span>+</span></div><strong>${escape(service.name)}</strong><span class="membership-pass-plan">${escape(service.plans[0][0])}</span><div class="membership-pass-bottom"><span>REFERENCIA DE PLAN</span><i class="fa-solid fa-gamepad"></i></div></div><div class="membership-selector"><p class="membership-instruction">Explora los planes y elige el que va contigo</p><div class="membership-tabs" role="group" aria-label="Planes de ${escape(service.name)}" hidden>${service.plans.map(([name],i)=>`<button type="button" data-plan-index="${i}" aria-pressed="${i===0}">${escape(name)}</button>`).join('')}</div>
-        <div class="news-plan-grid">${service.plans.map(([name,note,prices],i)=>`<article data-membership-plan="${i}"><h4>${name}</h4>
-        <p>${note}</p><div class="news-plan-rates">${prices.length ? prices.map(([amount,period])=>`<div><strong>${planMoney.format(amount)}</strong><small>MXN / ${period}</small></div>`).join('') : '<span>Precio en Play Store</span>'}</div></article>`).join('')}</div>
-        <a class="news-cta" href="${escape(service.url)}">Ver suscripción oficial <span aria-hidden="true">↗</span></a></div></div></li>`).join('');
+        <div class="membership-stage"><div class="membership-visual"><div class="membership-pass" aria-hidden="true"><img class="membership-art" src="${escape(artURL(benefits[service.platform].plans[0].art.image))}" width="640" height="480" loading="lazy" decoding="async" alt=""><div class="membership-pass-top"><span>RADARPLAY · ${labels[service.platform]}</span><i class="${icons[service.platform]}"></i></div><strong>${escape(service.name)}</strong><span class="membership-pass-plan">${escape(service.plans[0][0])}</span><div class="membership-pass-bottom"><span>EXPLORA TU PLAN</span><i class="fa-solid fa-gamepad"></i></div></div><p class="membership-art-credit">Arte de <span>${escape(benefits[service.platform].plans[0].art.title)}</span> · ilustrativo</p></div><div class="membership-selector"><p class="membership-instruction">Elige un plan y descubre qué incluye</p><div class="membership-tabs" role="group" aria-label="Planes de ${escape(service.name)}" hidden>${service.plans.map(([name],i)=>`<button type="button" data-plan-index="${i}" aria-pressed="${i===0}">${escape(name)}</button>`).join('')}</div>
+        <div class="news-plan-grid">${service.plans.map(([name,note,prices],i)=>{const detail=benefits[service.platform].plans[i];return `<article data-membership-plan="${i}" data-plan-art="${escape(artURL(detail.art.image))}" data-plan-art-title="${escape(detail.art.title)}"><h4>${name}</h4>
+        <p>${note}</p><div class="news-plan-rates">${prices.length ? prices.map(([amount,period])=>`<div><strong>${planMoney.format(amount)}</strong><small>MXN / ${period}</small></div>`).join('') : '<span>Precio en Play Store</span>'}</div><p class="membership-perks-hint">Toca un beneficio para ver sus detalles.</p><ul class="membership-perks">${detail.features.map(([icon,value,title,note])=>`<li><details class="membership-perk"><summary><i class="fa-solid fa-${icon}" aria-hidden="true"></i><div><strong>${escape(value)}</strong><span>${escape(title)}</span></div><i class="fa-solid fa-chevron-down membership-perk-arrow" aria-hidden="true"></i></summary><small>${escape(note)}</small></details></li>`).join('')}</ul></article>`;}).join('')}</div>
+        <a class="news-cta" href="${escape(service.url)}">Ver suscripción oficial <span aria-hidden="true">↗</span></a><a class="membership-conditions" href="${escape(benefits[service.platform].source)}">Ver condiciones de los beneficios ↗</a></div></div></li>`).join('');
     const week = radarWeeks(now)[0];
     const featured = week ? Object.entries(week.picks).map(([key,pick]) => `<li data-news-platform="${key}">
         <a href="${escape(pick.url)}"><img src="${escape(pick.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">
@@ -105,6 +112,7 @@ function renderNews(now) {
             <ul class="news-cards" id="newsGifts"></ul><a class="news-cta" href="https://store.epicgames.com/es-MX/free-games">Gratis en Epic Games Store <span aria-hidden="true">↗</span></a>
         </section>
         <section id="suscripciones" class="news-panel"><h2>Catálogos de suscripción</h2><p>Precios en pesos mexicanos, revisados el ${dates.format(Date.parse(verified))}. Los cobros y el catálogo pueden cambiar.</p>
+            <p class="membership-disclaimer">Beneficios revisados el ${dates.format(Date.parse(benefitsVerified))}. El arte es ilustrativo y no confirma la inclusión de ese juego en el plan.</p>
             <div id="newsSubscriptionLabel" hidden><label for="newsSubscriptionFilter">Plataforma</label>
                 <select id="newsSubscriptionFilter"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>
             </div>
