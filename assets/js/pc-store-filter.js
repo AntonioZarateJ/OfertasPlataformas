@@ -4,7 +4,7 @@ function getPCStoreIDs() {
     return selected !== 'all' ? [selected] : [...new Set(['1', ...Object.keys(storesMap).filter(id => storesMap[id].active !== false)])];
 }
 function renderPCStoreControls() {
-    document.getElementById('pcStoreBar').classList.toggle('hidden-el', activeEcosystem !== 'pc' || ['free', 'wishlist'].includes(activeChip));
+    document.getElementById('pcStoreBar').classList.toggle('hidden-el', activeEcosystem !== 'pc' || pcDirectMode || ['free', 'wishlist'].includes(activeChip));
     const select = document.getElementById('pcStoreSelect');
     const entries = new Map([['1','Steam'], ['25','Epic Games Store'], ['7','GOG']]);
     for (const [id, store] of Object.entries(storesMap)) if (store.active !== false) entries.set(id, store.name);

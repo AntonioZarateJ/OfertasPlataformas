@@ -61,30 +61,6 @@ test('Los 429 sin Retry-After tienen espera progresiva, identificada como estima
  time+=30000;await request(url);assert.equal(calls,2);
 });
 
-test('Una pausa del proveedor permanece al recargar y permite seguir usando las consolas',async()=>{
- const {createServer}=require('../server.cjs');const {chromium,expect}=require('@playwright/test');
- const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({channel:'chrome',headless:true});
- try{
-  const page=await browser.newPage({viewport:{width:390,height:844}});let deals=0,games=0;
-  await page.route('**/api/**',async route=>{
-   const url=new URL(route.request().url());let data={},status=200,headers={};
-   if(url.pathname==='/api/deals'){deals++;status=429;headers={'Retry-After':'120','X-RadarPlay-Limit':'provider'};data={error:'Pausa',source:'provider'};}
-   if(url.pathname==='/api/stores')data=[];
-   if(url.pathname==='/api/games'){games++;data=[];}
-   if(url.pathname==='/api/console-catalog')data={platform:'xbox',region:'MX',checkedAt:Date.now(),items:[{id:'test',title:'Juego Xbox',kind:'official',store:'Xbox Store',price:50,regular:100,discount:50,currency:'MXN',url:'https://www.xbox.com'}],sources:[],next:null};
-   await route.fulfill({status,headers,json:data});
-  });
-  await page.goto('http://127.0.0.1:'+server.address().port);
-  await expect(page.locator('#catalogError')).toContainText('servicio de precios de PC');
-  await expect(page.locator('#catalogError button')).toBeDisabled();assert.equal(deals,1);
-  assert.equal(await page.evaluate(async()=>{try{await requestJSON('/api/games?title=test');return 0;}catch(e){return e.status;}}),429);
-  assert.equal(games,0);
-  await page.reload();await expect(page.locator('#catalogError button')).toBeDisabled();assert.equal(deals,1);
-  await page.locator('[data-ecosystem="xbox"]').click();await expect(page.locator('#gamesGrid')).toContainText('Juego Xbox');
- }finally{await browser.close();await new Promise(r=>server.close(r));}
-});
-
 test('Las suscripciones cambian beneficios y arte por plan en las cinco plataformas y caben en móvil',async()=>{
  const {createServer}=require('../server.cjs');const {chromium,expect}=require('@playwright/test');
  const {subscriptions}=require('../news-data.cjs');const {benefits}=require('../subscription-benefits.cjs');

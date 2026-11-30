@@ -5,7 +5,7 @@ const sorts = ['DealRating', 'Title', 'Savings', 'Price', 'Metacritic', 'Reviews
 const parameters = {
     '/api/deals': ['desc', 'pageSize', 'pageNumber', 'sortBy', 'storeID', 'title', 'onSale', 'steamRating', 'upperPrice', 'AAA', 'id'],
     '/api/games': ['id', 'title', 'limit'],
-    '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [],
+    '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
     '/api/recent-drops': ['platform', 'region'],
@@ -47,7 +47,7 @@ function securityHeaders(res, secure = false, authDomain = '') {
     const authOrigin=/^(?!.*\.\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(authDomain)?' https://'+authDomain:'';
     const policy = [
         "default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'",
-        "script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/", "script-src-attr 'none'",
+        "script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com/js/", "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
         "img-src 'self' https: data:",

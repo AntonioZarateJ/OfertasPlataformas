@@ -8,6 +8,8 @@ function advancePCStore(){
 }
 async function executeCatalogFetch(resetGrid=true){
     if(activeEcosystem!=='pc')return loadConsoleCatalog(resetGrid);
+    if(pcDirectMode)return loadConsoleCatalog(resetGrid);
+    document.getElementById('pcDirectNotice')?.remove();
     renderPCStoreControls();
     if(resetGrid)cancelCatalogRequest();
     const generation=catalogGeneration,controller=new AbortController();catalogController=controller;
@@ -92,6 +94,7 @@ async function executeCatalogFetch(resetGrid=true){
             else if(partial)catalogNotice('Mostramos los precios confirmados. Algunas tiendas no permitieron completar la consulta.');
         }
     }
+    if(failure?.status===429&&failure.limitSource==='provider'&&generation===catalogGeneration){pcDirectMode=true;await loadConsoleCatalog(true);}
 }
 
 function canonicalPCSort(value){return value==='Deal Rating'?'DealRating':value;}

@@ -50,12 +50,13 @@ test('Inicio muestra fechas; el calendario filtra, navega y exporta una fecha si
   const download=page.waitForEvent('download');await rayman.getByRole('button',{name:'Guardar fecha'}).click();
   const contents=await fs.readFile(await (await download).path(),'utf8');
   assert.match(contents,/DTSTART;VALUE=DATE:20261203/);assert.match(contents,/DTEND;VALUE=DATE:20261204/);assert.match(contents,/SUMMARY:Rayman Legends Retold/);
-  await page.locator('#newsCalendarPlatform').selectOption('android');
+  await page.locator('#newsCalendarPlatform').selectOption('pc');
   await page.getByRole('button',{name:/Próxima fecha/}).click();
   await expect(page.locator('#newsDayEvents')).toContainText('Petit Planet');
   await page.getByRole('button',{name:/Eventos y extras/}).click();
   await expect(page.locator('#newsDayEvents')).not.toContainText('Petit Planet');
   await page.locator('#newsCalendarPlatform').selectOption('');
+  await page.getByRole('button',{name:'Ver mes',exact:true}).click();
   await page.locator('#newsMonthGrid').getByRole('button',{name:/, 10 de diciembre de 2026/}).click();
   await expect(page.locator('#newsDayEvents')).toContainText('The Game Awards 2026');
   await page.setViewportSize({width:1366,height:1000});await page.locator('#newsCalendar').screenshot({path:'test-results/agenda-desktop.png'});

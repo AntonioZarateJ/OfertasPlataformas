@@ -72,7 +72,7 @@ async function fetchLiveSuggestions(query) {
     suggestionsMessage(platform==='android'?'Buscando en Google Play…':'Buscando juegos y ediciones…');
     try {
         let list,partial=false,more=false;
-        if(platform==='pc'){
+        if(platform==='pc'&&!pcDirectMode){
             list=await requestJSON(`${GAMES_API}?title=${encodeURIComponent(expandGameAlias(query))}&limit=6`,{signal:controller.signal});
             if(!Array.isArray(list))throw Error('Respuesta de búsqueda inválida');
         }else{
@@ -98,14 +98,14 @@ async function fetchLiveSuggestions(query) {
         }
         for(const item of list){
             const row=document.createElement('button');row.className='suggestion-row';
-            const title=platform==='pc'?item.external:item.title;
-            const detail=platform==='pc'?'PC · Comparar tiendas y versiones':`${item.store} · ${item.productType==='addon'?'Complemento · ':''}${item.edition||ECOSYSTEM_META[platform].name}${Number.isFinite(item.rating)&&item.ratingCount>0?' · ★ '+item.rating.toFixed(2)+'/5':''}`;
-            const price=platform==='pc'?formatPrice(item.cheapest,true):new Intl.NumberFormat('es-MX',{style:'currency',currency:item.currency,currencyDisplay:'narrowSymbol'}).format(item.price)+' '+item.currency;
-            row.innerHTML=`<img alt="" width="72" height="45"><span class="suggestion-copy"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(detail)}</small></span><span class="suggestion-price"><b>${escapeHTML(price)}</b><small>${platform==='pc'?'Referencia convertida':escapeHTML(purchaseRegions[region][0])}</small></span>`;
-            const game=platform==='pc'?{gameID:item.gameID,steamAppID:item.steamAppID,title:item.external,salePrice:item.cheapest,normalPrice:item.cheapest,thumb:item.thumb}:item;
-            if(platform==='pc')setGameArtwork(row.querySelector('img'),{...game,artwork:item.steamAppID?`${STEAM_HEADER_IMG}${item.steamAppID}/header.jpg`:item.thumb});
+            const title=platform==='pc'&&!pcDirectMode?item.external:item.title;
+            const detail=platform==='pc'&&!pcDirectMode?'PC · Comparar tiendas y versiones':`${item.store} · ${item.productType==='addon'?'Complemento · ':''}${item.edition||ECOSYSTEM_META[platform].name}${Number.isFinite(item.rating)&&item.ratingCount>0?' · ★ '+item.rating.toFixed(2)+'/5':''}`;
+            const price=platform==='pc'&&!pcDirectMode?formatPrice(item.cheapest,true):new Intl.NumberFormat('es-MX',{style:'currency',currency:item.currency,currencyDisplay:'narrowSymbol'}).format(item.price)+' '+item.currency;
+            row.innerHTML=`<img alt="" width="72" height="45"><span class="suggestion-copy"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(detail)}</small></span><span class="suggestion-price"><b>${escapeHTML(price)}</b><small>${platform==='pc'&&!pcDirectMode?'Referencia convertida':escapeHTML(purchaseRegions[region][0])}</small></span>`;
+            const game=platform==='pc'&&!pcDirectMode?{gameID:item.gameID,steamAppID:item.steamAppID,title:item.external,salePrice:item.cheapest,normalPrice:item.cheapest,thumb:item.thumb}:item;
+            if(platform==='pc'&&!pcDirectMode)setGameArtwork(row.querySelector('img'),{...game,artwork:item.steamAppID?`${STEAM_HEADER_IMG}${item.steamAppID}/header.jpg`:item.thumb});
             else setGameArtwork(row.querySelector('img'),item);
-            appendSuggestion(row,()=>platform==='pc'?openAnalyticalModal(game):openConsoleComparison(item,platform,region));
+            appendSuggestion(row,()=>platform==='pc'&&!pcDirectMode?openAnalyticalModal(game):openConsoleComparison(item,platform,region));
         }
         const all=document.createElement('button');all.className='suggestion-all';all.textContent='Ver resultados y filtros para “'+query+'” →';
         appendSuggestion(all,()=>predictiveSearchInput.form.requestSubmit());

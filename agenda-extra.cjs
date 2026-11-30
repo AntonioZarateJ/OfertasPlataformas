@@ -192,7 +192,7 @@ module.exports=[
       "android"
     ],
     "kind": "showcase",
-    "note": "Premios, anuncios y estrenos en una transmisión para la comunidad de videojuegos.",
+    "note": "Premios y estrenos en vivo. Apertura: 10 de diciembre, 6:30 p. m., hora de Ciudad de México.",
     "details": [
       "La emisión comienza a las 6:30 p. m., hora de Ciudad de México.",
       "Es un evento de presentación; no una fecha de lanzamiento."

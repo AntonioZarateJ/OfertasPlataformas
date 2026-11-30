@@ -15,6 +15,7 @@ function catalogLoadingMessage() {
 }
 function loadingLogoKeys() {
     if (activeEcosystem !== 'pc') return [activeEcosystem];
+    if(pcDirectMode)return ['steam'];
     const selected = queryConfig.storeID;
     return selected === '1' ? ['steam'] : selected === '25' ? ['epic'] : selected === '7' ? ['gog'] : ['steam', 'epic', 'gog'];
 }

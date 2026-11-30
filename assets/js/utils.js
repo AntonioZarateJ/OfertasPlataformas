@@ -32,9 +32,8 @@ async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options 
         if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError');
         return structuredClone(cached.data);
     }
-    if(cacheable&&/^\/api\/(?:deals(?:-position)?|games|stores)(?:\?|$)/.test(url)){
-        const pause=providerPauseError();if(pause)throw pause;
-    }
+    // The server owns the provider cooldown. A browser must still be able to read
+    // a restored server cache after a deployment or recovery.
     const controller = new AbortController();
     const abort = () => controller.abort(signal.reason);
     if (signal?.aborted) abort();
@@ -53,6 +52,7 @@ async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options 
             throw error;
         }
         const data = await response.json();
+        if(/^\/api\/(?:deals(?:-position)?|games|stores)(?:\?|$)/.test(url)){pcProviderPause=null;try{sessionStorage.removeItem('radarplay.pc-provider-pause');}catch{}}
         const snapshotAt=Number(response.headers.get('X-RadarPlay-Snapshot-At'));
         if(snapshotAt>0&&data&&typeof data==='object')data.snapshotAt=snapshotAt;
         if (cacheable && ttl > 0) {
@@ -189,7 +189,7 @@ function showCatalogError(message,{retryAfter=0}={}) {
     clearInterval(catalogRetryTimer);
     const button=error.querySelector('button');
     if(!button)return;
-    const until=Date.now()+retryAfter*1000;
+    const until=Date.now()+Math.min(retryAfter,60)*1000;
     const tick=()=>{
         const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));
         button.disabled=remaining>0;

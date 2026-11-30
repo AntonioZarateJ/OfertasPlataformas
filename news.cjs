@@ -52,6 +52,8 @@ function newsPage({title, description, body, script, shared = false}) {
 }
 
 function renderEvent(event) {
+    const platforms=event.platforms.filter(p=>p!=='android');
+    event={...event,platforms,image:event.image||`/assets/events/${event.kind==='sale'?(platforms[0]==='xbox'?'xbox-sale':platforms[0]==='ps'?'ps-sale':'steam-sale'):event.kind==='showcase'?'awards':'festival'}.svg`};
     const end = event.end || event.start;
     const date = saleDates.formatRange(Date.parse(event.start), Date.parse(end));
     const chips = event.platforms.map(platform=>`<span class="news-event-chip" data-news-platform="${platform}"><i class="${icons[platform]}" aria-hidden="true"></i> ${labels[platform]}</span>`).join('');
@@ -59,13 +61,13 @@ function renderEvent(event) {
     return `<article class="news-event" data-start="${event.start}" data-end="${end}" data-kind="${event.kind}" data-platforms="${event.platforms.join(' ')}" data-news-platform="${event.platforms[0]}">
         <div class="news-event-media">${event.image ? `<img src="${escape(event.image)}" loading="lazy" decoding="async" width="640" height="320" alt="">` : `<i class="${icons[event.platforms[0]]}" aria-hidden="true"></i>`}<span class="news-event-type">${category}</span></div>
         <div class="news-event-copy"><small>${escape(date)}</small><h4>${escape(event.title)}</h4><div class="news-event-chips">${chips}</div>
-        ${event.hardware?`<small class="news-event-hardware">${escape(event.hardware)}</small>`:''}${event.note ? `<p>${escape(event.note)}</p>` : ''}
-        ${event.details?.length?`<details class="news-event-details"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Qué debes saber</summary><ul>${event.details.map(note=>`<li>${escape(note)}</li>`).join('')}</ul></details>`:''}
+        ${event.hardware?`<small class="news-event-hardware">${escape(event.hardware)}</small>`:''}${event.kind!=='release'&&event.note ? `<p>${escape(event.note)}</p>` : ''}
+        ${event.details?.length||event.kind==='release'&&event.note?`<details class="news-event-details"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Qué debes saber</summary><ul>${[...(event.kind==='release'&&event.note?[event.note]:[]),...(event.details||[])].map(note=>`<li>${escape(note)}</li>`).join('')}</ul></details>`:''}
         <div class="news-event-actions"><button type="button" class="news-save-date"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Guardar fecha</button><a href="${escape(event.url)}">Fuente oficial ↗</a></div><small class="news-event-source">${escape(event.source||new URL(event.url).hostname.replace('www.',''))} · revisado el 30 nov 2026</small></div></article>`;
 }
 function renderNews(now,section='') {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
-    const calendar = events.filter(event=>(event.end || event.start) >= today).map(renderEvent).join('');
+    const calendar = events.filter(event=>(event.end || event.start) >= today&&event.platforms.some(p=>p!=='android')).map(renderEvent).join('');
     const artURL=(image)=>{
         const url=new URL(image);
         if(url.hostname==='store-images.s-microsoft.com'){url.searchParams.set('w','640');url.searchParams.set('h','480');url.searchParams.set('q','80');}
@@ -101,15 +103,15 @@ function renderNews(now,section='') {
             <div class="news-calendar" id="newsCalendar" data-today="${today}" hidden>
                 <div class="news-calendar-top"><div class="news-calendar-month"><button type="button" id="newsPreviousMonth" aria-label="Mes anterior">‹</button>
                     <h3 id="newsMonthTitle" aria-live="polite"></h3><button type="button" id="newsNextMonth" aria-label="Mes siguiente">›</button></div>
-                    <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
+                    <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).filter(([key])=>key!=='android').map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
                 <div class="news-calendar-stats" role="group" aria-label="Tipo de evento"><button type="button" data-calendar-kind="" aria-pressed="true">Todo <b></b></button><button type="button" data-calendar-kind="release" aria-pressed="false">Lanzamientos <b></b></button><button type="button" data-calendar-kind="sale" aria-pressed="false">Ofertas <b></b></button><button type="button" data-calendar-kind="news" aria-pressed="false">Eventos y extras <b></b></button></div>
-                <div class="news-calendar-body"><div><div class="news-calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+                <p class="calendar-intro">Elige un día y descubre qué llega a tu plataforma.</p><div class="calendar-week-controls"><button type="button" id="newsPreviousWeek" aria-label="Semana anterior">‹</button><strong id="newsWeekRange"></strong><button type="button" id="newsNextWeek" aria-label="Semana siguiente">›</button><button type="button" id="newsMonthToggle" aria-expanded="false">Ver mes</button></div><div id="newsWeekBoard" class="calendar-week-board" aria-label="Lanzamientos por día"></div><small class="calendar-swipe">Desliza para ver más días →</small><p id="newsLiveStatus" role="status">Consultando próximos lanzamientos…</p><div class="news-calendar-body"><div id="newsMonthOverview" hidden><div class="news-calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
                     <div id="newsMonthGrid" class="news-month-grid" role="group" aria-label="Días del mes"></div></div>
                     <div class="news-day-agenda"><div class="news-agenda-heading"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><div><small>Tu agenda gamer</small><h3 id="newsDayTitle" aria-live="polite"></h3></div></div><div class="news-agenda-controls"><button type="button" id="newsPreviousEvent">← Fecha anterior</button><span id="newsDayCount"></span><button type="button" id="newsNextEvent">Próxima fecha →</button></div><div id="newsDayEvents"></div></div></div>
                 <p id="newsCalendarRange"></p>
             </div>
             <div id="newsCalendarData">${calendar || '<p>Aún no hay fechas confirmadas.</p>'}</div>
-            <p class="news-calendar-caption">Selección de fechas confirmadas. Las tiendas pueden cambiar las fechas y la disponibilidad por región.</p>
+            <p class="news-calendar-caption">Fechas de tiendas y anuncios oficiales. La cobertura puede variar; las fechas están sujetas a cambios.</p>
             <h3>Juegos para reclamar</h3>
             <p id="newsGiftsStatus" role="status">Consulta las fechas reportadas y confirma la disponibilidad en la tienda.</p>
             <ul class="news-cards" id="newsGifts"></ul><a class="news-cta" href="https://store.epicgames.com/es-MX/free-games">Gratis en Epic Games Store <span aria-hidden="true">↗</span></a>

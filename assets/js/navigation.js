@@ -3,6 +3,7 @@
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
             activeEcosystem = ecoKey;
+            if(ecoKey!=='pc')document.getElementById('pcDirectNotice')?.remove();
             document.getElementById('loadedCountLabel').textContent = ecoKey === 'android' ? 'Resultados:' : 'Juegos listados:';
             void refreshRecentDrops();
             document.getElementById('pcStoreBar').classList.toggle('hidden-el', ecoKey !== 'pc');

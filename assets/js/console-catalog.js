@@ -5,6 +5,14 @@ let consoleLoading = false;
 // El orden remoto pertenece a la consulta y su cursor. El orden visual puede
 // cambiar sin reiniciar ni mezclar páginas obtenidas con distintos órdenes.
 let consoleFetchSort = 'relevance';
+function showPCDirectNotice(){
+ if(document.getElementById('pcDirectNotice'))return;
+ const panel=document.createElement('aside');panel.id='pcDirectNotice';panel.className='catalog-notice';
+ const copy=document.createElement('p');copy.textContent='El comparador está en pausa. Puedes seguir consultando precios actuales directamente en Steam para tu región. Esta vista temporal no incluye Epic, GOG ni otras tiendas.';
+ const button=document.createElement('button');button.type='button';button.className='console-buy';button.textContent='Comprobar si volvió el comparador';
+ button.onclick=()=>{pcDirectMode=false;panel.remove();document.getElementById('pcStoreBar').classList.remove('hidden-el');document.getElementById('toggleFineTuneBtn').classList.remove('hidden-el');document.getElementById('consoleTools').classList.add('hidden-el');sortContainer.classList.remove('hidden-el');void executeCatalogFetch(true);};
+ panel.append(copy,button);document.getElementById('catalogError').after(panel);
+}
 function changeConsoleOrder() {
     if (consoleResult) renderConsoleCatalog();
 }
@@ -12,7 +20,7 @@ function filteredConsoleItems() {
     if (!consoleResult) return [];
     const onlyDeals = queryConfig.onSale === '1';
     const android = activeEcosystem === 'android';
-    const kind = android ? 'official' : document.getElementById('consoleSource').value;
+    const kind = android||activeEcosystem==='pc' ? 'official' : document.getElementById('consoleSource').value;
     const type = android ? document.getElementById('androidType').value : 'all';
     const price = android ? document.getElementById('androidPrice').value : 'all';
     const filter=getDiscountSettings('console');
@@ -38,6 +46,7 @@ async function loadConsoleCatalog(reset = true) {
     const generation = catalogGeneration;
     const platform = activeEcosystem;
     const android = platform === 'android';
+    const direct=platform==='pc';
     const region = currentRegion;
     const query = currentSearchQuery;
     const controller = new AbortController();
@@ -49,11 +58,12 @@ async function loadConsoleCatalog(reset = true) {
     ratingOption.disabled = !hasRatings;
     ratingOption.textContent = hasRatings ? 'Mejores reseñas disponibles' : 'Reseñas no disponibles en esta fuente';
     if (!hasRatings && document.getElementById('consoleOrder').value === 'rating') document.getElementById('consoleOrder').value = 'relevance';
-    const source = android ? 'official' : document.getElementById('consoleSource').value;
+    const source = android||direct ? 'official' : document.getElementById('consoleSource').value;
     document.getElementById('consoleFiltersCaption').hidden = android;
-    document.getElementById('consoleFiltersTitle').textContent = android ? 'Filtros de Google Play' : 'Tu plataforma, tus preferencias';
+    document.getElementById('consoleFiltersTitle').textContent = direct?'Ofertas consultadas directamente en Steam':android ? 'Filtros de Google Play' : 'Tu plataforma, tus preferencias';
     document.getElementById('consoleOrderHint').textContent = android ? 'Ordena la selección al instante.' : 'Ordena los juegos cargados al instante. Cargar más amplía la lista.';
-    document.getElementById('consoleSourceField').classList.toggle('hidden-el',android);
+    document.getElementById('consoleSourceField').classList.toggle('hidden-el',android||direct);
+    if(direct){document.getElementById('pcStoreBar').classList.add('hidden-el');document.getElementById('toggleFineTuneBtn').classList.add('hidden-el');showPCDirectNotice();}
     document.getElementById('androidFilters').classList.toggle('hidden-el',!android);
     const storeSearch = document.getElementById('androidStoreSearch');
     storeSearch.classList.toggle('hidden-el',!android);
@@ -97,7 +107,7 @@ async function loadConsoleCatalog(reset = true) {
             consoleResult.checkedAt = result.checkedAt;
             consoleResult.partial ||= result.partial;
             consoleNext = result.next || null;
-            if (android) break;
+            if (android||direct) break;
             if(consoleNext&&filteredConsoleItems().length<consoleVisible)await catalogPause(900,controller.signal);
             if(consoleNext && JSON.stringify(consoleNext)===params.get('cursor')){consoleResult.scope+=' La fuente repitió su página; consulta incompleta.';consoleNext=null;break;}
         }
@@ -152,7 +162,7 @@ function renderConsoleCatalog() {
         const platform=ECOSYSTEM_META[activeEcosystem];
         const displayDiscount=Math.round(Number(item.discount)||0);
         const freeDownload = activeEcosystem === 'android' && item.price === 0;
-        card.innerHTML = `<div class="console-art"><img class="console-art-backdrop" src="${escapeHTML(safeURL(item.image))}" alt="" aria-hidden="true" loading="lazy"><img class="console-art-cover" src="${escapeHTML(safeURL(item.image))}" alt="${escapeHTML(item.title)}" loading="lazy"><div class="console-art-shade"></div><div class="console-card-badges"><span class="platform-tag"><i class="${platform.icon}"></i> ${escapeHTML(activeEcosystem==='switch'?'Nintendo':activeEcosystem==='ps'?'PlayStation':activeEcosystem==='android'?'Android':'Xbox')}</span><span class="source-tag ${item.kind==='official'?'source-official':'source-market'}">${item.kind==='official'?'Oficial':'Mercado externo'}</span></div>${item.discount>0&&item.regular>item.price?`<span class="console-discount-badge">-${displayDiscount}%</span>`:'<span class="console-regular-badge">Precio sin rebaja comprobada</span>'}${Number.isFinite(item.rating)&&item.ratingCount>0?`<span class="console-rating-badge">★ ${escapeHTML(item.rating)}/5</span>`:''}</div><div class="console-card-body"><p class="console-store">${escapeHTML(item.store)}</p><h3>${escapeHTML(item.title)}</h3><p class="console-edition" title="${escapeHTML(item.edition)}">${escapeHTML(item.edition)}${item.requiresBaseGame?" · Requiere el juego base":""}</p>${item.seller?`<p>Vendedor: ${escapeHTML(item.seller)}</p>`:''}<div class="console-price"><div><small>${item.regular>item.price?(item.observedDrop?'Antes observado':'Antes'):'Precio publicado'}</small>${item.regular>item.price?`<del>${escapeHTML(format(item.regular))}</del>`:''}</div><strong>${freeDownload ? 'Gratis' : `${escapeHTML(format(item.price))} <small>${escapeHTML(item.currency)}</small>`}</strong></div><div class="console-card-actions"><a class="console-buy" href="${escapeHTML(safeURL(item.url))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-up-right-from-square"></i> ${item.kind==='official'?'Tienda oficial':'Ver tienda'}</a></div></div>`;
+        card.innerHTML = `<div class="console-art"><img class="console-art-backdrop" src="${escapeHTML(safeURL(item.image))}" alt="" aria-hidden="true" loading="lazy"><img class="console-art-cover" src="${escapeHTML(safeURL(item.image))}" alt="${escapeHTML(item.title)}" loading="lazy"><div class="console-art-shade"></div><div class="console-card-badges"><span class="platform-tag"><i class="${platform.icon}"></i> ${escapeHTML(activeEcosystem==='switch'?'Nintendo':activeEcosystem==='ps'?'PlayStation':activeEcosystem==='android'?'Android':activeEcosystem==='pc'?'Steam':'Xbox')}</span><span class="source-tag ${item.kind==='official'?'source-official':'source-market'}">${item.kind==='official'?'Oficial':'Mercado externo'}</span></div>${item.discount>0&&item.regular>item.price?`<span class="console-discount-badge">-${displayDiscount}%</span>`:'<span class="console-regular-badge">Precio sin rebaja comprobada</span>'}${Number.isFinite(item.rating)&&item.ratingCount>0?`<span class="console-rating-badge">★ ${escapeHTML(item.rating)}/5</span>`:''}</div><div class="console-card-body"><p class="console-store">${escapeHTML(item.store)}</p><h3>${escapeHTML(item.title)}</h3><p class="console-edition" title="${escapeHTML(item.edition)}">${escapeHTML(item.edition)}${item.requiresBaseGame?" · Requiere el juego base":""}</p>${item.seller?`<p>Vendedor: ${escapeHTML(item.seller)}</p>`:''}<div class="console-price"><div><small>${item.regular>item.price?(item.observedDrop?'Antes observado':'Antes'):'Precio publicado'}</small>${item.regular>item.price?`<del>${escapeHTML(format(item.regular))}</del>`:''}</div><strong>${freeDownload ? 'Gratis' : `${escapeHTML(format(item.price))} <small>${escapeHTML(item.currency)}</small>`}</strong></div><div class="console-card-actions"><a class="console-buy" href="${escapeHTML(safeURL(item.url))}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-up-right-from-square"></i> ${item.kind==='official'?'Tienda oficial':'Ver tienda'}</a></div></div>`;
         const favorite=document.createElement('button');
         favorite.type='button';favorite.className='console-heart console-card-heart';
         favorite.dataset.consoleWish=consoleWishKey(item);

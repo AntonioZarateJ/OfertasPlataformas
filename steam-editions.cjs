@@ -10,7 +10,7 @@ function purchaseBlocks(html){
  return blocks;
 }
 function steamEditions(data,html,appid,region){
- const currency=currencies[region],quote=data.price_overview;
+ const currency=currencies[region],quote=data.price_overview||(data.is_free?{currency,final:0,initial:0,discount_percent:0}:null);
  if(quote?.currency!==currency)return [];
  const editions=[{id:String(appid),title:data.name,price:quote.final/100,regular:quote.initial/100,discount:quote.discount_percent||0,image:data.header_image||'',currency,edition:'PC · Steam',store:'Steam',kind:'official',variantType:'base',selected:true,url:'https://store.steampowered.com/app/'+appid+'/'}];
  for(const block of purchaseBlocks(html)){

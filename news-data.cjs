@@ -1,6 +1,68 @@
 const steamEvents = 'https://partner.steamgames.com/doc/marketing/upcoming_events';
 const events = [
     ...require('./agenda-extra.cjs'),
+    ...[
+  {
+    "title": "Fate/Extra Record",
+    "start": "2027-01-28",
+    "platforms": [
+      "ps"
+    ],
+    "kind": "release",
+    "hardware": "PS5 / PS4",
+    "image": "https://i.ytimg.com/vi/nr5-XGIkbg4/maxresdefault.jpg",
+    "url": "https://blog.playstation.com/2026/09/03/state-of-play-state-of-play-japan-all-announcements-trailers/",
+    "source": "PlayStation.Blog"
+  },
+  {
+    "title": "Metro 2039",
+    "start": "2027-02-04",
+    "platforms": [
+      "ps"
+    ],
+    "kind": "release",
+    "hardware": "PS5",
+    "image": "https://i.ytimg.com/vi/6OGoAWzNV2s/maxresdefault.jpg",
+    "url": "https://blog.playstation.com/2026/09/03/state-of-play-state-of-play-japan-all-announcements-trailers/",
+    "source": "PlayStation.Blog"
+  },
+  {
+    "title": "Until Dawn 2",
+    "start": "2027-01-28",
+    "platforms": [
+      "ps"
+    ],
+    "kind": "release",
+    "hardware": "PS5",
+    "image": "https://i.ytimg.com/vi/-wjhso38sAY/maxresdefault.jpg",
+    "url": "https://blog.playstation.com/2026/09/03/state-of-play-state-of-play-japan-all-announcements-trailers/",
+    "source": "PlayStation.Blog"
+  },
+  {
+    "title": "Where Winds Meet · Beyond Showcase",
+    "start": "2026-12-04",
+    "platforms": [
+      "ps"
+    ],
+    "kind": "showcase",
+    "image": "https://blog.playstation.com/tachyon/2048/11/6b4ad0b2311cf04ed08dc93f4e04b19f053c7477.jpg?resize=640,360",
+    "url": "https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25/",
+    "note": "Presentación de novedades del juego. 4 de diciembre, 6:30 a. m., hora de Ciudad de México.",
+    "source": "PlayStation.Blog"
+  },
+  {
+    "title": "Where Winds Meet · Jiangnan",
+    "start": "2026-12-25",
+    "platforms": [
+      "ps"
+    ],
+    "kind": "update",
+    "image": "https://blog.playstation.com/tachyon/2048/11/6b4ad0b2311cf04ed08dc93f4e04b19f053c7477.jpg?resize=640,360",
+    "url": "https://blog.playstation.com/2026/11/30/where-winds-meets-jiangnan-expansion-launches-dec-25/",
+    "note": "Nueva expansión con Hangzhou y exploración entre canales.",
+    "source": "PlayStation.Blog"
+  }
+],
     {title:'Black Friday de PlayStation Store',start:'2026-11-16',end:'2026-11-30',platforms:['ps'],kind:'sale',
         note:'Ofertas en juegos digitales de PS4 y PS5. Algunos títulos salen antes del cierre.',
         url:'https://blog.playstation.com/2026/11/03/playstations-black-friday-deals-2026'},
@@ -41,7 +103,7 @@ const events = [
         ['Festival de gestión de tiendas','2027-01-25','2027-02-01','Juegos sobre administrar tu propio negocio.'],
         ['Festival de ovejas','2027-02-04','2027-02-08','Juegos con ovejas, cabras y otros caprinos.'],
         ['Festival de cooperativo local','2027-02-08','2027-02-15','Juegos para compartir la misma pantalla o dispositivo.'],
-        ['Steam Next Fest','2027-02-22','2027-03-01','Demos de juegos en desarrollo.']
+        ['Festival de ritmo','2027-03-08','2027-03-15','Juegos para seguir el ritmo con música y movimiento.']
     ].map(([title,start,end,note])=>({title,start,end,note,platforms:['pc'],kind:'festival',url:steamEvents}))
 ];
 

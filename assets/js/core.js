@@ -1,5 +1,6 @@
         // --- ENDPOINTS ---
         const DEALS_API = "/api/deals";
+        let pcDirectMode=false;
         const GAMES_API = "/api/games";
         const STORES_API = "/api/stores";
         const EXCHANGE_API = "/api/exchange-rates";

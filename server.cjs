@@ -1,4 +1,6 @@
 const http = require('node:http');
+const {gzipSync}=require('node:zlib');
+const {createHash}=require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {renderLegalPage} = require('./legal.cjs');
@@ -7,6 +9,7 @@ const {recordHistory} = require('./price-history.cjs');
 const {createGooglePlay} = require('./google-play.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
+const {createReleases}=require('./releases.cjs');
 const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
 const {createPublicFetch}=require('./public-fetch.cjs');
@@ -16,6 +19,7 @@ const { rememberCatalog, compareGame } = require('./console-comparison.cjs');
 
 const { createCheapSharkClient } = require('./cheapshark-client.cjs');
 const {loadSteamEditions}=require('./steam-editions.cjs');
+const {createSteamCatalog}=require('./steam-catalog.cjs');
 const { discountPosition } = require('./discount-position.cjs');
 const root = __dirname;
 const publicPages = new Set(['index.html', 'como-comparamos.html', 'radar-mexico.html']);
@@ -31,6 +35,9 @@ const upstreams = {
 function createServer({ fetchImpl = fetch, limits = {} } = {}) {
     fetchImpl=createPublicFetch(fetchImpl);
     const googlePlay = createGooglePlay(fetchImpl);
+    const steamCatalog=createSteamCatalog(fetchImpl);
+    const releases=createReleases(fetchImpl);
+    let releasesWire;
     const trustProxy=process.env.TRUST_PROXY==='1';
     const admit=createApiGuard({trustProxy,...limits});
     const cache = new BoundedCache();
@@ -75,9 +82,18 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 res.end(req.method === 'HEAD' ? undefined : publicPage); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
+            }
+            if(url.pathname==='/api/releases'){
+                const data=await releases();
+                if(releasesWire?.data!==data){const body=Buffer.from(JSON.stringify(data));releasesWire={data,body,gzip:gzipSync(body),tag:'"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'};}
+                const zipped=acceptsGzip(req.headers['accept-encoding']);
+                const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300','Vary':'Accept-Encoding',ETag:releasesWire.tag};
+                if(req.headers['if-none-match']===releasesWire.tag){res.writeHead(304,headers);res.end();return;}
+                if(zipped)headers['Content-Encoding']='gzip';
+                res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
             }
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
             if(url.pathname==='/api/pc-editions'){
@@ -122,10 +138,17 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if (url.pathname === '/api/console-comparison') {
                 const platform=url.searchParams.get('platform'), region=url.searchParams.get('region'), title=(url.searchParams.get('title')||'').trim();
                 const source = url.searchParams.get('source') ?? 'all';
-                if(!['xbox','ps','switch','android'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)||!title||title.length>200||!['all','official'].includes(source)){reply(res,400,{error:'Juego inválido'});return;}
+                if(!['pc','xbox','ps','switch','android'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)||!title||title.length>200||!['all','official'].includes(source)){reply(res,400,{error:'Juego inválido'});return;}
+                if(platform==='pc'&&(!/^\d{1,10}$/.test(url.searchParams.get('id')||'')||url.searchParams.get('store')!=='Steam')){reply(res,400,{error:'Juego Steam inválido'});return;}
                 const key='compare:'+url.searchParams.toString();
                 if(cache.get(key)?.expires>Date.now()){reply(res,200,cache.get(key).data);return;}
                 const data = await shared(key, async () => {
+                    if(platform==='pc'){
+                        const id=url.searchParams.get('id'),data=await loadSteamEditions(id,region,fetchImpl);
+                        data.editions=await recordHistory('pc|'+region,data.editions);data.addOns=await recordHistory('pc|'+region,data.addOns||[]);
+                        const result={...data,platform,region,checkedAt:Date.now(),offers:data.editions.filter(q=>q.id===id),otherEditions:[],sources:[{name:'Steam',status:'ok'}],searchLinks:[],editionsStatus:'ok'};
+                        cache.set(key,{data:result,expires:Date.now()+60000});return result;
+                    }
                     const data = platform === 'android' ? await googlePlay.compare(region,url.searchParams.get('id')) :
                         await compareGame(platform,region,title,url.searchParams.get('id'),url.searchParams.get('store'),{source});
                     if (platform === 'android') return data;
@@ -137,7 +160,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 const platform = url.searchParams.get('platform');
                 const region = url.searchParams.get('region');
                 const query = (url.searchParams.get('q') || '').trim();
-                if (!['xbox','ps','switch','android'].includes(platform) || !['MX','US','ES','GB','BR','JP'].includes(region) || query.length > 100) { reply(res,400,{error:'Consulta inválida'}); return; }
+                if (!['pc','xbox','ps','switch','android'].includes(platform) || !['MX','US','ES','GB','BR','JP'].includes(region) || query.length > 100) { reply(res,400,{error:'Consulta inválida'}); return; }
                 const sort = url.searchParams.get('sort') || 'relevance';
                 const source = url.searchParams.get('source') || 'all';
                 const onlyDeals = url.searchParams.get('deals') === '1';
@@ -158,6 +181,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 const data = await shared(key, async () => {
                     const options = {cursor,sort,source,onlyDeals,discount};
                     if (platform === 'android') return googlePlay.catalog(region,query,options);
+                    if(platform==='pc')return steamCatalog(region,query,options);
                     const data = await consoleCatalog(platform,region,query,options);
                     rememberCatalog(data);
                     if (data.sources.every(s => s.status !== 'unavailable')) cache.set(key,{data,expires:Date.now()+60000});
@@ -210,7 +234,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             let name;try{name=decodeURIComponent(url.pathname);}catch{reply(res,400,{error:'Ruta inválida'});return;}
             const relative = name === '/' ? 'index.html' : ['/como-comparamos', '/radar-mexico'].includes(name) ? name.slice(1) + '.html' : name.slice(1);
             // Publicar sólo la interfaz; nunca exponer el servidor ni node_modules.
-            const isPublicAsset = name => /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || name === 'assets/brand/radarplay.svg';
+            const isPublicAsset = name => /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || name === 'assets/brand/radarplay.svg';
             if (!publicPages.has(relative) && !isPublicAsset(relative)) {
                 reply(res, 404, { error: 'Recurso no encontrado' }); return;
             }
