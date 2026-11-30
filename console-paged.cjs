@@ -14,7 +14,15 @@ async function xbox(region,q,cursor,onlyDeals,sort){
  if(orders[sort])filters.orderby={id:'orderby',choices:[{id:orders[sort]}]};
  const data=await request(`https://emerald.xboxservices.com/xboxcomfd/${q?'search/games':'browse'}?locale=${locales[region]}`,{Filters:Buffer.from(JSON.stringify(filters)).toString('base64'),ReturnFilters:false,ChannelId:q?'games':'',ChannelKeyToBeUsedInResponse:'page',Query:q||undefined,EncodedCT:cursor||undefined},{'x-ms-api-version':'1.1','MS-CV':randomBytes(16).toString('base64')+'.0'});
  const channel=data.channels?.page;if(!channel)throw Error('Catálogo vacío');
- const items=xboxData({core2:{products:{productSummaries:data.productSummaries}}},region);
+ const items=xboxData({core2:{products:{productSummaries:data.productSummaries}}},region,{includeAddOns:!!q});
+ if(q&&!cursor&&items[0]) {
+  const {loadXboxVariants}=require('./xbox-variants.cjs');
+  try {
+   const details=await loadXboxVariants(items[0],region);
+   const known=new Set(items.map(item=>item.id));
+   items.push(...(details.addOns||[]).filter(item=>!known.has(item.id)).slice(0,12));
+  } catch { /* The regular search remains available if related content cannot be read. */ }
+ }
  return {items,next:channel.encodedCT||null,total:channel.totalItems,limited:!!q&&!channel.encodedCT&&channel.totalItems>(channel.products?.length||0)};
 }
 async function ps(region,q,cursor,onlyDeals){
@@ -26,9 +34,22 @@ async function ps(region,q,cursor,onlyDeals){
  const data=await request(url,null,{'x-psn-store-locale-override':locales[region],Accept:'application/json',Origin:'https://store.playstation.com'});
  const result=q?data.data?.universalSearch:data.data?.categoryGridRetrieve;
  if(!result)throw Error('Búsqueda no disponible');
- const rows=result.concepts?.length?result.concepts:result.products||result.results||[];
+ const rows=[...(result.concepts||[]),...(result.products||[]),...(result.results||[])];
  const products=rows.map(p=>p.__typename==='Concept'||result.concepts?.includes(p)?{...p,isConcept:true,platforms:p.platforms||['PlayStation'],localizedStoreDisplayClassification:p.localizedStoreDisplayClassification||'Juego / ediciones disponibles'}:p);
- const items=playstationData({data:{categoryStrandRetrieve:{products}}},region);
+ const items=playstationData({data:{categoryStrandRetrieve:{products}}},region,{includeAddOns:!!q});
+ if(q&&offset===0) {
+  const {loadPlaystationVariants}=require('./playstation-variants.cjs');
+  await Promise.all(items.slice(0,2).filter(item=>!item.ratingCount).map(async item=>{
+   try {
+    const details=await loadPlaystationVariants(item,region);
+    const rating=details.rating;
+    if(Number.isFinite(rating?.averageRating)&&Number.isSafeInteger(rating.totalRatingsCount)&&rating.totalRatingsCount>0) {
+     item.rating=rating.averageRating;item.ratingCount=rating.totalRatingsCount;
+     item.ratingDistribution=(rating.ratingsDistribution||[]).map(row=>({stars:row.rating,percent:row.percentageRaw}));
+    }
+   } catch { /* The search remains usable if the review panel is unavailable. */ }
+  }));
+ }
  const last=result.pageInfo?.isLast ?? products.length<24;
  return {items,next:last?null:{offset:offset+24,token:result.next||''},total:result.pageInfo?.totalCount};
 }
@@ -39,7 +60,7 @@ async function nintendo(region,q,cursor,onlyDeals,sort,discount){
  const params=new URLSearchParams({query:q,hitsPerPage:'60',page:String(cursor||0),filters:filters.join(' AND ')});
  const data=await request('https://u3b6gr4ua3-dsn.algolia.net/1/indexes/*/queries',{requests:[{indexName:'store_game_'+locales[region].replace('-','_').toLowerCase(),params:params.toString()}]},{'x-algolia-api-key':'a29c6927638bfd8cee23993e51e721c9','x-algolia-application-id':'U3B6GR4UA3'});
  const result=data.results?.[0];if(!Array.isArray(result?.hits))throw Error('Catálogo no disponible para esta región');
- const items=nintendoSearchItems(result.hits,region);
+ const items=nintendoSearchItems(result.hits,region,{includeAddOns:!!q});
  return {items,next:result.page+1<result.nbPages?result.page+1:null,total:result.nbHits};
 }
 async function external(platform,region,q,page,sort){

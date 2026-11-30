@@ -32,6 +32,8 @@ async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options 
         const response = await fetch(url, { ...options, signal: controller.signal });
         if (!response.ok){const error=new Error(`HTTP ${response.status}`);error.status=response.status;error.retryAfter=Number(response.headers.get('Retry-After'))||0;throw error;}
         const data = await response.json();
+        const snapshotAt=Number(response.headers.get('X-RadarPlay-Snapshot-At'));
+        if(snapshotAt>0&&data&&typeof data==='object')data.snapshotAt=snapshotAt;
         if (cacheable && ttl > 0) {
             if (responseCache.size >= 100) responseCache.delete(responseCache.keys().next().value);
             responseCache.set(url, { expires: Date.now() + ttl, data: structuredClone(data) });

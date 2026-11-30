@@ -66,9 +66,10 @@ function renderNews(now) {
     const plans = subscriptions.map(service => `<li class="news-membership" data-subscription="${service.platform}" data-news-platform="${service.platform}">
         <header><span class="news-service-icon" aria-hidden="true"><i class="${icons[service.platform]}"></i></span>
         <div><p class="news-platform">${labels[service.platform]}</p><h3>${service.name}</h3></div></header>
-        <div class="news-plan-grid">${service.plans.map(([name,note,prices])=>`<article><h4>${name}</h4>
+        <div class="membership-stage"><div class="membership-pass" aria-hidden="true"><div class="membership-pass-top"><span>RADARPLAY</span><i class="${icons[service.platform]}"></i></div><div class="membership-orbit"><i class="${icons[service.platform]}"></i><span>+</span></div><strong>${escape(service.name)}</strong><span class="membership-pass-plan">${escape(service.plans[0][0])}</span><div class="membership-pass-bottom"><span>REFERENCIA DE PLAN</span><i class="fa-solid fa-gamepad"></i></div></div><div class="membership-selector"><p class="membership-instruction">Explora los planes y elige el que va contigo</p><div class="membership-tabs" role="group" aria-label="Planes de ${escape(service.name)}" hidden>${service.plans.map(([name],i)=>`<button type="button" data-plan-index="${i}" aria-pressed="${i===0}">${escape(name)}</button>`).join('')}</div>
+        <div class="news-plan-grid">${service.plans.map(([name,note,prices],i)=>`<article data-membership-plan="${i}"><h4>${name}</h4>
         <p>${note}</p><div class="news-plan-rates">${prices.length ? prices.map(([amount,period])=>`<div><strong>${planMoney.format(amount)}</strong><small>MXN / ${period}</small></div>`).join('') : '<span>Precio en Play Store</span>'}</div></article>`).join('')}</div>
-        <a class="news-cta" href="${escape(service.url)}">Ver suscripción oficial <span aria-hidden="true">↗</span></a></li>`).join('');
+        <a class="news-cta" href="${escape(service.url)}">Ver suscripción oficial <span aria-hidden="true">↗</span></a></div></div></li>`).join('');
     const week = radarWeeks(now)[0];
     const featured = week ? Object.entries(week.picks).map(([key,pick]) => `<li data-news-platform="${key}">
         <a href="${escape(pick.url)}"><img src="${escape(pick.image)}" alt="" width="460" height="215" loading="lazy" decoding="async">

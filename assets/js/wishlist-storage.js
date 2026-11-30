@@ -31,7 +31,8 @@
                 const native=item.native===true;
                 if(native&&(!['xbox','ps','switch','android'].includes(item.platform)||!purchaseRegions[item.region]||item.currency!==purchaseRegions[item.region][1]||!money(item.price)))continue;
                 const clean={gameID:key,title:item.title.slice(0,240),salePrice:Number(item.salePrice).toFixed(2),normalPrice:money(item.normalPrice)?Number(item.normalPrice).toFixed(2):Number(item.salePrice).toFixed(2),savings:Math.max(0,Math.min(100,Number(item.savings)||0)),targetPriceUsd:!native&&money(item.targetPriceUsd)&&Number(item.targetPriceUsd)>0?Number(item.targetPriceUsd).toFixed(2):null,addedAt:validWishlistTimestamp(item.addedAt)?Number(item.addedAt):Date.now()};
-                for(const field of ['dealID','id','edition','store','seller','platform','region','currency'])if(typeof item[field]==='string'||typeof item[field]==='number')clean[field]=String(item[field]).slice(0,350);
+                for(const field of ['dealID','id','edition','store','seller','platform','region','currency','productType'])if(typeof item[field]==='string'||typeof item[field]==='number')clean[field]=String(item[field]).slice(0,350);
+                if(item.requiresBaseGame===true)clean.requiresBaseGame=true;
                 for(const field of ['thumb','image','url','artwork'])if(typeof item[field]==='string')clean[field]=safeURL(item[field].slice(0,4096));
                 if(Array.isArray(item.imageAlternatives))clean.imageAlternatives=[...new Set(item.imageAlternatives.slice(0,8).filter(url=>typeof url==='string').map(url=>safeURL(url.slice(0,4096))).filter(Boolean))];
                 clean.steamAppID=/^\d{1,12}$/.test(String(item.steamAppID))?String(item.steamAppID):null;

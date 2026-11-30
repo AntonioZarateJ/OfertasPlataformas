@@ -81,11 +81,13 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if(url.pathname==='/api/pc-editions'){
                 const appid=url.searchParams.get('appid'),region=url.searchParams.get('region');
                 if(!/^\d{1,10}$/.test(appid||'')||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Juego inválido'});return;}
-                const key='steam-editions:'+appid+':'+region;
+                const addonOffset=Number(url.searchParams.get('addonOffset')||0);
+                const key='steam-editions:'+appid+':'+region+':'+addonOffset;
                 if(cache.get(key)?.expires>Date.now()){reply(res,200,cache.get(key).data);return;}
                 const data = await shared(key, async () => {
-                    const data = await loadSteamEditions(appid,region,fetchImpl);
+                    const data = await loadSteamEditions(appid,region,fetchImpl,addonOffset);
                     data.editions = await recordHistory(`pc|${region}|${appid}`, data.editions);
+                    data.addOns = await recordHistory(`pc|${region}`, data.addOns||[]);
                     cache.set(key,{data,expires:Date.now()+60000}); return data;
                 });
                 reply(res,200,data); return;
@@ -194,9 +196,11 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                     });
                     if (!response.ok) return { status: response.status, data: { error: `El proveedor respondió HTTP ${response.status}`,retryAfter:Number(response.headers.get('Retry-After'))||0 } };
                     const data = await response.json();
-                    cache.set(key, { expires: Date.now() + ttl, data });
-                    return { status: 200, data };
+                    const snapshotAt=response.headers.get('X-RadarPlay-Snapshot-At');
+                    if(!snapshotAt)cache.set(key, { expires: Date.now() + ttl, data });
+                    return { status: 200, data, snapshotAt };
                 });
+                if(result.snapshotAt)res.setHeader('X-RadarPlay-Snapshot-At',result.snapshotAt);
                 reply(res, result.status, result.data);
                 return;
             }
@@ -238,6 +242,10 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
 
 if (require.main === module) {
     const port = Number(process.env.PORT || 3000);
-    createServer().listen(port, process.env.HOST || '127.0.0.1', () => console.log(`SteamPulse: http://localhost:${port}`));
+    const {startHistoryRefresh}=require('./history-refresh.cjs');
+    const app=createServer();
+    const stop=startHistoryRefresh();
+    app.on('close',stop);
+    app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`RadarPlay: http://localhost:${port}`));
 }
 module.exports = { createServer };

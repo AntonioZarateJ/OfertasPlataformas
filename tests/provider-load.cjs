@@ -5,6 +5,19 @@ const {discountPosition}=require('../discount-position.cjs');
 const {nintendoVariants}=require('../nintendo-variants.cjs');
 const {compareGame,rememberCatalog}=require('../console-comparison.cjs');
 
+test('Durante un 429 sirve solo la misma consulta reciente y señala su antigüedad',async()=>{
+ let time=10000,calls=0;
+ const client=createCheapSharkClient(async()=>++calls===1?Response.json([{price:10}]):Response.json({}, {status:429,headers:{'Retry-After':'600'}}),{now:()=>time,sleep:async ms=>{time+=ms;}});
+ const url='https://www.cheapshark.com/api/1.0/deals?title=game';
+ await client(url);time+=301000;
+ const stale=await client(url);
+ assert.equal(stale.status,200);assert.equal(stale.headers.get('X-RadarPlay-Snapshot-At'),'10000');
+ assert.deepEqual(await stale.json(),[{price:10}]);
+ assert.equal((await client(url+'&pageNumber=1')).status,429);assert.equal(calls,2);
+ time+=31*60000;
+ assert.equal((await client(url)).status,429);
+});
+
 test('CheapShark serializa, comparte caché y respeta la pausa del proveedor',async()=>{
  let time=10000,calls=0,active=0,peak=0,limited=false;
  const starts=[];

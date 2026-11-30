@@ -99,7 +99,7 @@ async function fetchLiveSuggestions(query) {
         for(const item of list){
             const row=document.createElement('button');row.className='suggestion-row';
             const title=platform==='pc'?item.external:item.title;
-            const detail=platform==='pc'?'PC · Comparar tiendas y versiones':`${item.store} · ${item.edition||ECOSYSTEM_META[platform].name}`;
+            const detail=platform==='pc'?'PC · Comparar tiendas y versiones':`${item.store} · ${item.productType==='addon'?'Complemento · ':''}${item.edition||ECOSYSTEM_META[platform].name}${Number.isFinite(item.rating)&&item.ratingCount>0?' · ★ '+item.rating.toFixed(2)+'/5':''}`;
             const price=platform==='pc'?formatPrice(item.cheapest,true):new Intl.NumberFormat('es-MX',{style:'currency',currency:item.currency,currencyDisplay:'narrowSymbol'}).format(item.price)+' '+item.currency;
             row.innerHTML=`<img alt="" width="72" height="45"><span class="suggestion-copy"><strong>${escapeHTML(title)}</strong><small>${escapeHTML(detail)}</small></span><span class="suggestion-price"><b>${escapeHTML(price)}</b><small>${platform==='pc'?'Referencia convertida':escapeHTML(purchaseRegions[region][0])}</small></span>`;
             const game=platform==='pc'?{gameID:item.gameID,steamAppID:item.steamAppID,title:item.external,salePrice:item.cheapest,normalPrice:item.cheapest,thumb:item.thumb}:item;

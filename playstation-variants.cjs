@@ -9,17 +9,24 @@ function playstationVariants(html,region,selectedId){
  const concepts=Object.values(state).filter(v=>v.__typename==='Concept'&&Array.isArray(v.products));
  const concept=concepts.find(v=>v.products.some(p=>p.__ref==='Product:'+selectedId))||concepts[0];
  if(!concept)throw Error('Ediciones no disponibles');
- return concept.products.flatMap(ref=>{
+ function quoteProduct(ref,addOn=false){
   const product=state[ref.__ref]||ref;
-  if(product.topCategory!=='GAME'||!['FULL_GAME','GAME_BUNDLE','PREMIUM_EDITION','BUNDLE'].includes(product.storeDisplayClassification))return [];
+  if(!product)return [];
+  if(!addOn&&(product.topCategory!=='GAME'||!['FULL_GAME','GAME_BUNDLE','PREMIUM_EDITION','BUNDLE'].includes(product.storeDisplayClassification)))return [];
   const ctas=[...(product.webctas||[]).map(c=>c.__ref?state[c.__ref]:c),...Object.entries(state).filter(([k,v])=>k.startsWith('GameCTA:ADD_TO_CART:')&&String(v.local?.ctaDataTrack?.sku||v.action?.param?.find(p=>p.name==='skuId')?.value||'').startsWith(product.id+'-')).map(([,v])=>v)];
   const cta=ctas.find(c=>c?.type==='ADD_TO_CART'&&((c.price&&!c.price.isTiedToSubscription)||c.local?.telemetryMeta?.skuDetail?.skuPriceDetail?.some(q=>!q.offerIsTiedToSubscription)));
-  if(!cta)return [];
-  const details=cta.local?.telemetryMeta?.skuDetail?.skuPriceDetail?.find(q=>!q.offerIsTiedToSubscription);
-  const price=cta.price&&!cta.price.isTiedToSubscription?cta.price:{basePrice:details.originalPriceFormatted,discountedPrice:details.discountPriceFormatted};
-  const quotes=playstationData({data:{categoryStrandRetrieve:{products:[{...product,localizedStoreDisplayClassification:product.storeDisplayClassification,price}]}}},region);
+  if(!cta&&!product.price)return [];
+  const details=cta?.local?.telemetryMeta?.skuDetail?.skuPriceDetail?.find(q=>!q.offerIsTiedToSubscription);
+  const price=product.price|| (cta?.price&&!cta.price.isTiedToSubscription?cta.price:{basePrice:details?.originalPriceFormatted,discountedPrice:details?.discountPriceFormatted});
+  const quotes=playstationData({data:{categoryStrandRetrieve:{products:[{...product,price}]}}},region,{includeAddOns:addOn});
   return quotes.map(q=>({...q,variantGroup:concept.id,variantType:product.edition?.type==='STANDARD'?'base':'edition'}));
- });
+ }
+ const editions=concept.products.flatMap(ref=>quoteProduct(ref));
+ const roots=Object.entries(state.ROOT_QUERY||{}).filter(([key])=>key.startsWith('addOnProductsByProductIdRetrieve(')&&key.includes(selectedId));
+ editions.addOns=roots.flatMap(([,value])=>(value.addOnProducts||[]).flatMap(ref=>quoteProduct(ref,true))).slice(0,48);
+ const selected=state['Product:'+selectedId]||Object.values(state).find(product=>product.__typename==='Product'&&product.id===selectedId);
+ editions.rating=selected?.starRating||null;
+ return editions;
 }
 const cache=new Map(),pending=new Map();
 async function loadPlaystationVariants(item,region,fetchImpl=publicFetch){

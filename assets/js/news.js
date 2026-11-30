@@ -72,6 +72,21 @@ async function loadNewsGifts() {
 }
 
 const newsSubscriptionFilter = document.getElementById('newsSubscriptionFilter');
+for(const service of document.querySelectorAll('[data-subscription]')) {
+    const tabs=service.querySelector('.membership-tabs');
+    tabs.hidden=false;
+    const plans=[...service.querySelectorAll('[data-membership-plan]')];
+    const select=index=>{
+        plans.forEach((plan,i)=>{plan.hidden=i!==index;});
+        tabs.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+        service.querySelector('.membership-pass-plan').textContent=plans[index].querySelector('h4').textContent;
+    };
+    tabs.addEventListener('click',event=>{
+        const button=event.target.closest('[data-plan-index]');
+        if(button)select(Number(button.dataset.planIndex));
+    });
+    select(0);
+}
 document.getElementById('newsSubscriptionLabel').hidden = false;
 newsSubscriptionFilter.addEventListener('change', () => {
     for (const row of document.querySelectorAll('[data-subscription]')) {

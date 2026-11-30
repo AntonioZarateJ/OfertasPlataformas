@@ -13,30 +13,32 @@ async function get(url,json=false,headers={}) {
  if(!r.ok)throw Error('HTTP '+r.status);return json?r.json():r.text();
 }
 function walk(o,visit){if(!o||typeof o!=='object')return;visit(o);Object.values(o).forEach(v=>walk(v,visit));}
-function xboxData(state,region){
+function xboxData(state,region,{includeAddOns=false}={}){
  const products=state.core2?.products?.productSummaries;if(!products)throw Error('Catálogo no disponible');
  return Object.values(products).flatMap(p=>{
-  if(!p.availableOn?.some(x=>/XboxOne|XboxSeries/i.test(x))||p.productKind!=='Game')return [];
+  const addOn=['GameConsumable','GameDurable','GameAddon'].includes(p.productKind)||p.productFamily==='Games'&&['Durable','Consumable'].includes(p.productKind);
+  if(!p.availableOn?.some(x=>/XboxOne|XboxSeries/i.test(x))||(p.productKind!=='Game'&&!(includeAddOns&&addOn)))return [];
   const q=p.specificPrices?.purchaseable?.filter(x=>x.currency===currencies[region]&&x.eligibilityInfo?.eligibility==='None'&&Number.isFinite(x.listPrice)).sort((a,b)=>a.listPrice-b.listPrice)[0];if(!q)return [];
-  return [{id:p.productId,title:p.title,price:q.listPrice,regular:q.msrp,currency:q.currency,discount:q.discountPercentage||0,image:p.images?.boxArt?.url||p.images?.poster?.url,url:`https://www.xbox.com/${locales[region]}/games/store/game/${p.productId}`,rating:Number.isFinite(p.averageRating)?p.averageRating:null,ratingCount:p.ratingCount||0,edition:p.availableOn.join(' / '),store:'Xbox Store',kind:'official'}];
+  return [{id:p.productId,title:p.title,price:q.listPrice,regular:q.msrp,currency:q.currency,discount:q.discountPercentage||0,image:p.images?.boxArt?.url||p.images?.poster?.url,url:`https://www.xbox.com/${locales[region]}/games/store/game/${p.productId}`,rating:Number.isFinite(p.averageRating)?p.averageRating:null,ratingCount:p.ratingCount||0,edition:p.availableOn.join(' / ')+(addOn?' · Complemento':''),productType:addOn?'addon':'game',requiresBaseGame:addOn,store:'Xbox Store',kind:'official'}];
  });
 }
 function nintendoData(data,region){const found=new Map();walk(data,p=>{if(!p.name||!p.urlKey||p.prices?.currency!==currencies[region])return;const platform=typeof p.platform==='string'?p.platform:p.platform?.label;if(!/Nintendo Switch/.test(platform||''))return;const q=p.prices;if(!Number.isFinite(q.finalPrice))return;found.set(p.nsuid||p.urlKey,{id:p.nsuid||p.urlKey,title:p.name,price:q.finalPrice,regular:q.regularPrice,currency:q.currency,discount:q.percentOff||0,image:p.productImageSquare?.url||(p.productImage?.publicId?'https://assets.nintendo.com/image/upload/q_auto/f_auto/'+p.productImage.publicId:''),url:`https://www.nintendo.com/${locales[region].toLowerCase()}/store/products/${p.urlKey}/`,edition:platform,store:'Nintendo eShop',kind:'official'});});if(!found.size)throw Error('No se encontraron precios regionales');return [...found.values()];}
 function money(text,region){const parts=new Intl.NumberFormat(locales[region]).formatToParts(1234.5);const group=parts.find(p=>p.type==='group')?.value,decimal=parts.find(p=>p.type==='decimal')?.value;let s=String(text||'');if(group)s=s.split(group).join('');if(decimal)s=s.replace(decimal,'.');s=s.replace(/[^0-9.]/g,'');return s?Number(s):NaN;}
-function nintendoSearchItems(hits,region){
+function nintendoSearchItems(hits,region,{includeAddOns=false}={}){
  return hits.flatMap(p=>{
   const details=p.eshopDetails,type=details?.productType;
   const preorder=details?.isPreorderable===true;
   if((details?.isPurchasable===false||p.isSalableQty===false)&&!preorder)return [];
   // ROM Bundle incluye juegos y ediciones completas; Individual es contenido extra.
-  if(type&&!['TITLE','BUNDLE'].includes(type))return [];
-  if(!type&&p.dlcType&&!/^ROM Bundle$/i.test(p.dlcType))return [];
+  const addOn=['ADD_ON_CONTENT','DLC','ADD_ON'].includes(type)||!type&&/^Individual$/i.test(p.dlcType||'');
+  if(type&&!['TITLE','BUNDLE'].includes(type)&&!(includeAddOns&&addOn))return [];
+  if(!type&&p.dlcType&&!/^ROM Bundle$/i.test(p.dlcType)&&!(includeAddOns&&addOn))return [];
   if(!/^Nintendo Switch(?: 2)?$/.test(p.platform||'')||details?.currency!==currencies[region]||!Number.isFinite(p.price?.finalPrice)||p.price.finalPrice<0)return [];
   let url;try{url=new URL(p.url,'https://www.nintendo.com');if(url.protocol!=='https:'||url.hostname!=='www.nintendo.com')return [];}catch{return [];}
   const bundle=type==='BUNDLE'||/^ROM Bundle$/i.test(p.dlcType||'');
   const square=typeof p.productImageSquare==='string'?p.productImageSquare:p.productImageSquare?.url;
   return [{id:p.objectID||p.urlKey,title:p.title,price:p.price.finalPrice,regular:p.price.regPrice,currency:details.currency,discount:p.price.percentOff||0,
-   image:square||'https://assets.nintendo.com/image/upload/q_auto/f_auto/'+p.productImage,url:url.href,edition:p.platform+(bundle?' · Paquete de juego':''),store:'Nintendo eShop',kind:'official'}];
+   image:square||'https://assets.nintendo.com/image/upload/q_auto/f_auto/'+p.productImage,url:url.href,edition:p.platform+(addOn?' · Complemento':bundle?' · Paquete de juego':''),productType:addOn?'addon':'game',requiresBaseGame:addOn,store:'Nintendo eShop',kind:'official'}];
  });
 }
 function playstationArtwork(product) {
@@ -49,19 +51,23 @@ function playstationArtwork(product) {
  const images=media.filter(item=>item&&(!item.type||String(item.type).toUpperCase()==='IMAGE'))
   .map(item=>({url:validURL(item.url||item.src),priority:priorities[String(item.role||'').toUpperCase()]??6}))
   .filter(item=>item.url).sort((a,b)=>a.priority-b.priority).map(item=>item.url);
- images.push(validURL(typeof product.image==='string'?product.image:product.image?.url),validURL(product.imageUrl),validURL(product.thumbnail?.url));
+ images.push(validURL(typeof product.image==='string'?product.image:product.image?.url),validURL(product.boxArt?.url),validURL(product.imageUrl),validURL(product.thumbnail?.url));
  return [...new Set(images.filter(Boolean))].slice(0,8);
 }
-function playstationData(data,region){
+function playstationData(data,region,{includeAddOns=false}={}){
  const products=data.data?.categoryStrandRetrieve?.products;
  if(!Array.isArray(products))throw Error('Catálogo no disponible');
  return products.flatMap(p=>{
   const classification=p.storeDisplayClassification;
-  if(!p.price||p.price.isTiedToSubscription||p.price.isExclusive||['ADD_ON','ADD_ON_CONTENT','TRACK','CHARACTER','COSTUME','ITEM','LEVEL','MAP','AVATAR','THEME','SERVICE','SUBSCRIPTION','SEASON_PASS','EXPANSION'].includes(classification))return [];
+  const addOn=['ADD_ON','ADD_ON_CONTENT','TRACK','CHARACTER','COSTUME','ITEM','LEVEL','MAP','SEASON_PASS','EXPANSION','VIRTUAL_CURRENCY'].includes(classification);
+  if(!p.price||p.price.isTiedToSubscription||p.price.isExclusive||['AVATAR','THEME','SERVICE','SUBSCRIPTION'].includes(classification)||addOn&&!includeAddOns)return [];
   const price=p.price.isFree?0:money(p.price.discountedPrice,region),regular=money(p.price.basePrice,region);
   if(!Number.isFinite(price))return [];
   const images=playstationArtwork(p);
-  return [{id:p.id,title:p.name,price,regular,currency:currencies[region],discount:Number(String(p.price.discountText||'').replace(/[^0-9]/g,''))||0,image:images[0]||'',imageAlternatives:images.slice(1),url:`https://store.playstation.com/${locales[region].toLowerCase()}/${p.isConcept?'concept':'product'}/${p.id}`,edition:p.platforms?.join(' / ')+' · '+p.localizedStoreDisplayClassification,store:'PlayStation Store',kind:'official'}];
+  const stars=p.starRating;
+  return [{id:p.id,title:p.name,price,regular,currency:currencies[region],discount:regular>price?Math.round((1-price/regular)*100):0,image:images[0]||'',imageAlternatives:images.slice(1),url:`https://store.playstation.com/${locales[region].toLowerCase()}/${p.isConcept?'concept':'product'}/${p.id}`,edition:[p.platforms?.join(' / '),p.localizedStoreDisplayClassification||classification].filter(Boolean).join(' · '),store:'PlayStation Store',kind:'official',
+   productType:addOn?'addon':'game',requiresBaseGame:addOn,rating:Number.isFinite(stars?.averageRating)?stars.averageRating:null,ratingCount:stars?.totalRatingsCount||0,
+   ratingDistribution:(stars?.ratingsDistribution||[]).filter(row=>Number.isInteger(row.rating)&&row.rating>=1&&row.rating<=5&&Number.isFinite(row.percentageRaw)&&row.percentageRaw>=0&&row.percentageRaw<=100).map(row=>({stars:row.rating,percent:row.percentageRaw}))}];
  });
 }
 function enebaData(data,platform,region){return Object.values(data).flatMap(p=>{

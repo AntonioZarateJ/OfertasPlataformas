@@ -344,15 +344,47 @@
 async function loadPCEditions(game,signal,generation){
  const panel=document.createElement('section');panel.id='pcEditions';panel.className='game-editions';panel.innerHTML='<h3>Versiones y paquetes de PC</h3><p class="comparison-note">Consultando versiones en Steam…</p>';historicalLowBanner.after(panel);
  const region=currentRegion,[regionName,currency]=purchaseRegions[region];
- if(!game.steamAppID){panel.innerHTML='<h3>Versiones de PC</h3><p class="comparison-note">No hay otras ediciones verificadas de este producto en las fuentes consultadas.</p>'+bundlePriceComparison(currency,regionName);return;}
+ if(!game.steamAppID){panel.innerHTML='<h3>Versiones de PC</h3><p class="comparison-note">No hay otras ediciones verificadas de este producto en las fuentes consultadas.</p>';return;}
  try{
   const data=await requestJSON('/api/pc-editions?'+new URLSearchParams({appid:String(game.steamAppID),region}),{signal,timeout:15000});
   if(signal.aborted||generation!==modalGeneration)return;
   if(data.image){game.artwork=data.image;setGameArtwork(modalHeaderImg,game);setGameArtwork(modalCoverImg,game);}
   const editions=data.editions||[];
   panel.innerHTML='<h3><i class="fa-solid fa-layer-group"></i> Versiones y paquetes de PC</h3>'+editionGrid(editions)+'<p class="comparison-note">'+escapeHTML(data.coverage||'Solo versiones confirmadas en esta consulta.')+'</p>'+
-   bundlePriceComparison(currency,regionName,editions.find(q=>q.variantType==='bundle'&&q.currency===currency))+
+   addOnSection(data.addOns)+
    editions.map(quote=>observedPriceHistory(quote,regionName)).join('');
+  panel.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives),title:img.closest('article').querySelector('h4').textContent}));
+  if(Number.isInteger(data.addOnsNext)) {
+   let section=panel.querySelector('.game-addons');
+   if(!section) {
+    section=document.createElement('section');section.className='game-addons';
+    section.innerHTML='<h3>Complementos</h3><div class="edition-grid"></div>';
+    panel.append(section);
+   }
+   let offset=data.addOnsNext;
+   const more=document.createElement('button');
+   more.type='button';more.className='console-compare';more.textContent='Cargar más complementos';
+   section.append(more);
+   more.addEventListener('click',async()=>{
+    more.disabled=true;more.textContent='Consultando complementos…';
+    try {
+     const next=await requestJSON('/api/pc-editions?'+new URLSearchParams({appid:String(game.steamAppID),region,addonOffset:String(offset)}),{signal,timeout:18000});
+     if(signal.aborted||generation!==modalGeneration)return;
+     const fragment=document.createElement('div');
+     fragment.innerHTML=editionGrid(next.addOns||[]);
+     const grid=section.querySelector('.edition-grid');
+     const known=new Set([...grid.children].map(card=>card.dataset.editionKey));
+     const cards=[...fragment.querySelectorAll('.edition-card')].filter(card=>!known.has(card.dataset.editionKey));
+     grid.append(...cards);
+     for(const card of cards)card.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives)}));
+     offset=next.addOnsNext;
+     more.hidden=!Number.isInteger(offset);
+     more.textContent='Cargar más complementos';
+    } catch(error) {
+     if(!signal.aborted)more.textContent='Reintentar complementos';
+    } finally {more.disabled=false;}
+   });
+  }
   if(modalLoading.querySelector('[data-detail-error]'))modalLoading.appendChild(panel);
- }catch(error){if(!signal.aborted)panel.innerHTML='<h3>Versiones y paquetes de PC</h3><p class="comparison-note">No se pudieron confirmar otras versiones en Steam en esta consulta.</p>'+bundlePriceComparison(currency,regionName);}
+ }catch(error){if(!signal.aborted)panel.innerHTML='<h3>Versiones y paquetes de PC</h3><p class="comparison-note">No se pudieron confirmar otras versiones en Steam en esta consulta.</p>';}
 }

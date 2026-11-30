@@ -64,6 +64,10 @@
 
 .price-decision h3 { margin: 0 0 4px; color: #e9f7ff; font-size: .9rem; }
 .price-decision p { margin: 0; }
+@media(max-width:360px) {
+    .catalog-mode-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; min-width:0; overflow:visible; }
+    .catalog-mode-tabs .smart-chip { min-width:0; width:100%; white-space:normal; justify-content:center; padding-inline:5px!important; gap:4px!important; font-size:10px!important; transition:background .2s,border-color .2s,color .2s; }
+}
 
 .catalog-guide {
     display: flex;
@@ -84,6 +88,7 @@
 .catalog-guide a:hover { text-decoration: underline; }
 
 @media (max-width: 767px) {
+    .nav-actions > .locale-control { display:none; }
     .catalog-context, #activeEcosystemBadge { display: none; }
     .mobile-catalog-tools { display: block; margin-top: 8px; }
 
@@ -172,3 +177,7 @@
     main > div:first-child { margin-bottom: 8px; }
     #catalogHeaderTitle { font-size: 15px; }
 }
+.selected-product{display:grid;grid-template-columns:minmax(100px,180px) minmax(0,1fr);gap:22px;align-items:center;margin:16px 0 24px;padding:22px;border:1px solid var(--console-accent,#5db9ff);border-radius:20px;background:radial-gradient(ellipse at top right,#336ba52b,transparent 65%),#112133;overflow:hidden}
+.selected-product>img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;box-shadow:0 10px 22px #0005}
+.selected-product h3{margin:8px 0;font-size:1.35rem}.selected-product p,.selected-product small{color:#b1c5da;display:block}.selected-product-label{font-size:.7rem;color:#86c8ff;font-weight:750}.selected-product-price{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}.selected-product-price strong{font-size:1.8rem;color:#67f0c4}.selected-product-price del{color:#9bacc0}.selected-product-price>span{padding:4px 8px;border-radius:6px;background:#acd900;color:#152100;font-weight:800}.selected-product a{display:inline-block;margin-top:14px;padding:10px 18px;border:1px solid #4485b2;border-radius:9px;color:#8edcff;background:#15364d;font-weight:700}
+@media(max-width:520px){.selected-product{grid-template-columns:85px minmax(0,1fr);gap:12px;padding:14px;align-items:start}.selected-product h3{font-size:1.05rem}.selected-product-price strong{font-size:1.4rem}.selected-product-copy{min-width:0}.selected-product p{font-size:.72rem}.selected-product a{font-size:.75rem}}

@@ -39,8 +39,8 @@ function addConsoleSaveControls(container,item,platform,region) {
         saveConsoleWish(item,platform,region,amount);
         panel.querySelector('[role=status]').textContent='Meta guardada: '+nativeMoney(amount,item.currency);
     };
-    const metrics=container.querySelector('.comparison-metrics');
-    if(metrics)metrics.after(panel);else container.prepend(panel);
+    const selected=container.querySelector('.selected-product');
+    if(selected)selected.after(panel);else container.prepend(panel);
     refreshConsoleHearts();
 }
 let consoleWishlistRefresh = null;

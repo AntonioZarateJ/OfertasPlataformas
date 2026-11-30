@@ -4,7 +4,7 @@ const {chromium,expect}=require('@playwright/test');
 const {createServer}=require('../server.cjs');
 const {catalog}=require('../console-paged.cjs');
 
-test('Las búsquedas conservan juegos, bundles, conceptos y páginas, sin añadir DLC o precios de otra región',async()=>{
+test('Las búsquedas conservan juegos, bundles, conceptos y páginas, incluye complementos identificados y rechaza precios de otra región',async()=>{
  const original=global.fetch;const requests=[];
  const n=(id,title,type='BUNDLE')=>({objectID:id,title,platform:'Nintendo Switch',dlcType:type==='BUNDLE'?'ROM Bundle':type==='TITLE'?null:'Individual',price:{finalPrice:100,regPrice:100},isSalableQty:true,eshopDetails:{productType:type,currency:'MXN',isPurchasable:true},url:'/es-mx/store/products/'+id+'/'});
  const ps=(id,type='GAME_BUNDLE')=>({id,name:'Just Dance '+id,__typename:'Product',storeDisplayClassification:type,platforms:['PS5'],price:{discountedPrice:'100 MXN',basePrice:'100 MXN'}});
@@ -17,10 +17,10 @@ test('Las búsquedas conservan juegos, bundles, conceptos y páginas, sin añadi
    return Response.json({productSummaries:{base:xbox('base'),deluxe:xbox('deluxe'),pc:xbox('pc',['PC']),sub:xbox('sub',undefined,'GamePass')},channels:{page:{encodedCT:'next',totalItems:4,products:['base','deluxe','pc','sub']}}});
   };
   const result=await catalog('switch','MX','Just Dance',{source:'official'});
-  assert.equal(result.items.length,5);assert(result.items.some(q=>q.id==='ultimate'));
-  assert(result.items.filter(q=>q.id!=='free').every(q=>q.edition.includes('Paquete de juego')));
+  assert.equal(result.items.length,6);assert(result.items.some(q=>q.id==='ultimate'));
+  assert(result.items.filter(q=>q.productType!=='addon'&&q.id!=='free').every(q=>q.edition.includes('Paquete de juego')));
   const psResult=await catalog('ps','MX','Just Dance',{source:'official'});
-  assert.deepEqual(psResult.items.map(q=>q.id),['standard','premium','42']);
+  assert.deepEqual(psResult.items.map(q=>q.id),['standard','premium','42','song']);
   assert(psResult.items[2].url.includes('/concept/42'));
   assert(!psResult.items[2].edition.includes('undefined'));
   assert.deepEqual(psResult.next.official,{offset:24,token:'next-token'});

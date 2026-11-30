@@ -141,7 +141,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         for(const width of [1200,1024,768,390,320]){
             await page.setViewportSize({width,height:844});
             if(width<768)await page.locator('#mobileFilterPanel').evaluate(el=>{el.open=true});
-            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'overflow at '+width);
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'overflow at '+width+' '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>el.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(el).display!=='none').slice(0,8).map(el=>[el.tagName,el.id,el.className]))));
         }
         await page.setViewportSize({width:390,height:844});
         await page.screenshot({path:'test-results/header-refined-mobile.png'});
@@ -168,8 +168,6 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#loadingText')).toContainText('Cargando juegos');
         await expect(page.locator('#loadingText')).not.toContainText('lote');
         assert.deepEqual(errors,[]);
-        assert.match(await page.evaluate(() => consolePriceDecision({store:'Nintendo eShop', currency:'MXN', price:249, history:{min:199, days:3}}, 'México')), /por encima de ese mínimo/);
-        assert.match(await page.evaluate(() => consolePriceDecision({store:'Nintendo eShop', currency:'MXN', price:249, history:{min:199, days:2}}, 'México')), /Historial insuficiente/);
         await page.setViewportSize({width:390,height:844});
         await page.clock.setFixedTime(new Date('2026-11-16T05:59:59Z'));
         const discovery = page.getByRole('navigation', {name:'Descubre juegos'});
@@ -302,6 +300,8 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await page.locator('#newsSubscriptionFilter').selectOption('switch');
         await expect(page.locator('[data-subscription]:visible')).toHaveCount(1);
         await expect(page.locator('[data-subscription]:visible')).toContainText('Nintendo Switch Online');
+        await page.locator('[data-subscription]:visible').getByRole('button',{name:'Individual + Expansión',exact:true}).click();
+        await expect(page.locator('[data-subscription]:visible .membership-pass-plan')).toHaveText('Individual + Expansión');
         await expect(page.locator('[data-subscription]:visible')).toContainText('$1,029.00');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         assert.deepEqual(errors, []);

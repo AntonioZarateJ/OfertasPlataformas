@@ -14,7 +14,7 @@ async function executeCatalogFetch(resetGrid=true){
     const config=structuredClone(queryConfig),query=currentSearchQuery;
     const restricted=config.discountFilter?.mode!=='any'&&!!config.discountFilter;
     const ascending=restricted&&config.discountFilter.max<=50;
-    const deadline=Date.now()+45000;let partial=false,failure=null;
+    const deadline=Date.now()+45000;let partial=false,failure=null,snapshotAt=0;
     document.getElementById('catalogError').classList.add('hidden-el');catalogNotice();
     if(resetGrid){
         pcFetchSort=canonicalPCSort(config.sortBy);
@@ -60,9 +60,10 @@ async function executeCatalogFetch(resetGrid=true){
             catch(error){if(restricted&&error.status===400){partial=true;advancePCStore();continue;}throw error;}
             if(generation!==catalogGeneration)return;
             if(!Array.isArray(data))throw Error('Respuesta de catálogo inválida');
+            snapshotAt=Math.max(snapshotAt,data.snapshotAt||0);
             currentPage++;
             const seen=new Set([...currentDeals,...pendingPCDeals].map(d=>String(d.gameID||d.dealID)));
-            for(const game of data){const key=String(game.gameID||game.dealID);if(!seen.has(key)&&matchesDiscount(game.savings||0,config.discountFilter)){seen.add(key);pendingPCDeals.push(game);}}
+            for(const game of data){if(data.snapshotAt)game.priceCheckedAt=data.snapshotAt;const key=String(game.gameID||game.dealID);if(!seen.has(key)&&matchesDiscount(game.savings||0,config.discountFilter)){seen.add(key);pendingPCDeals.push(game);}}
             const end=data.length<60||restricted&&data.length&&data.every(d=>ascending?Math.round(Number(d.savings||0))>config.discountFilter.max:Math.round(Number(d.savings||0))<config.discountFilter.min);
             if(end){if(restricted)advancePCStore();else pcSourceHasMore=false;}
             append();
@@ -82,7 +83,8 @@ async function executeCatalogFetch(resetGrid=true){
             if(currentDeals.length){
                 renderSortedPCCatalog();
             }
-            if(failure&&!currentDeals.length)showCatalogError('La tienda sigue sin responder después de varios intentos. Puedes reintentar; no significa que no existan ofertas.');
+            if(failure&&!currentDeals.length)showCatalogError(failure.status===429?`El proveedor pidió una pausa de aproximadamente ${Math.max(1,Math.ceil((failure.retryAfter||30)/60))} min. Vuelve después de ese tiempo para consultar las ofertas.`:'La tienda sigue sin responder después de varios intentos. Puedes reintentar; no significa que no existan ofertas.');
+            else if(snapshotAt)catalogNotice('Mostramos una consulta reciente de las '+new Date(snapshotAt).toLocaleTimeString('es-MX')+'. El proveedor está en pausa; confirma el precio final en la tienda.');
             else if(partial)catalogNotice('Mostramos los precios confirmados. Algunas tiendas no permitieron completar la consulta.');
         }
     }

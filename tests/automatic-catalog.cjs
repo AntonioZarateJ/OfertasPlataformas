@@ -4,6 +4,7 @@ const {chromium,expect}=require('@playwright/test');
 const {createServer}=require('../server.cjs');
 const {steamEditions}=require('../steam-editions.cjs');
 const {playstationVariants}=require('../playstation-variants.cjs');
+const {xboxVariants}=require('../xbox-variants.cjs');
 const {compareGame}=require('../console-comparison.cjs');
 
 test('PC, Xbox y PlayStation separan versiones, DLC y ofertas de suscripción',async()=>{
@@ -16,6 +17,25 @@ test('PC, Xbox y PlayStation separan versiones, DLC y ofertas de suscripción',a
  const state={concept:{__typename:'Concept',id:'1',products:['base','ultimate','dlc','subscription'].map(id=>({__ref:id}))},base:product('base','Game'),ultimate:product('ultimate','Game Ultimate Edition','GAME_BUNDLE'),dlc:product('dlc','Game DLC','ADD_ON'),subscription:product('subscription','Game Plus'), 'cta:base':cta(100),'cta:ultimate':cta(200),'cta:dlc':cta(20),'cta:subscription':cta(0,'UPSELL_PS_PLUS_GAME_CATALOG')};
  const ps=playstationVariants('<script id="env:1" type="application/json">'+JSON.stringify({cache:state})+'</script>','MX','base');
  assert.deepEqual(ps.map(q=>q.price),[100,200]);
+ state.ROOT_QUERY={'addOnProductsByProductIdRetrieve({"productId":"base"})':{addOnProducts:[{__ref:'dlc'}]}};
+ state.base.starRating={averageRating:4.35,totalRatingsCount:100,ratingsDistribution:[{rating:5,percentageRaw:70}]};
+ state.dlc.boxArt={url:'https://images.example/dlc.png'};
+ const extras=playstationVariants('<script id="env:1" type="application/json">'+JSON.stringify({cache:state})+'</script>','MX','base');
+ assert.equal(extras.addOns[0].price,20);
+ assert.equal(extras.addOns[0].productType,'addon');
+ assert.equal(extras.addOns[0].image,'https://images.example/dlc.png');
+ assert.equal(extras.rating.averageRating,4.35);
+ const xboxProduct=(id,kind)=>({productId:id,title:id,productKind:kind,productFamily:'Games',availableOn:['XboxSeriesX'],
+  specificPrices:{purchaseable:[{currency:'MXN',listPrice:50,msrp:100,eligibilityInfo:{eligibility:'None'}}]}});
+ const xboxState={core2:{
+  products:{productSummaries:{base:xboxProduct('base','Game'),extra:xboxProduct('extra','Durable'),unrelated:xboxProduct('unrelated','Durable')}},
+  channels:{channelData:{
+   PRODUCTADDONS_base:{data:{products:[{productId:'extra'}]}},
+   MORELIKE_base:{data:{products:[{productId:'unrelated'}]}}
+  }}
+ }};
+ const xboxExtras=xboxVariants('window.__PRELOADED_STATE__ = '+JSON.stringify(xboxState),'MX','base');
+ assert.deepEqual(xboxExtras.addOns.map(quote=>quote.id),['extra']);
  for(const platform of ['xbox','ps']){
   const quote={id:'base',title:'Cyberpunk 2077',price:100,currency:'MXN',kind:'official',store:platform,edition:platform,url:'https://example.com'};
   const result=await compareGame(platform,'MX',quote.title,'base',platform,{catalog:async()=>({items:[quote,{...quote,id:'ultimate',title:platform==='xbox'?'Cyberpunk 2077: Edición definitiva':'Cyberpunk 2077 Ultimate Edition'},{...quote,id:'addon',title:'Cyberpunk 2077 Phantom Liberty'}],sources:[]}),variantsLoader:async()=>null,recordPrices:async(_,q)=>q});

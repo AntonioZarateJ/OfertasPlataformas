@@ -6,15 +6,23 @@ function createCheapSharkClient(fetchImpl, { spacing=650, maxQueueWait=6000, now
  function limited(seconds){return Response.json({error:'La tienda pidió una pausa',retryAfter:seconds},{status:429,headers:{'Retry-After':String(seconds)}});}
  return async function request(input,options={}){
   const url=new URL(input);url.searchParams.sort();const key=url.href;
+  const fallback=()=>{
+   const saved=cache.get(key);
+   if(!saved||now()-saved.capturedAt>30*60*1000)return null;
+   const response=saved.response.clone();
+   response.headers.set('X-RadarPlay-Snapshot-At',String(saved.capturedAt));
+   response.headers.set('Warning','110 - "Response is stale"');
+   return response;
+  };
   if(cache.get(key)?.expires>now())return cache.get(key).response.clone();
   if(pending.has(key))return (await pending.get(key)).clone();
-  if(cooldown>now())return limited(Math.ceil((cooldown-now())/1000));
+  if(cooldown>now())return fallback()||limited(Math.ceil((cooldown-now())/1000));
   // Do not accept work whose minimum queue wait already exceeds the useful HTTP budget.
   // Keep the same provider spacing and hard queue bound; clients can retry after the queue drains.
   if(queued>=12||queued*spacing>maxQueueWait)return limited(Math.max(3,Math.ceil(queued*spacing/1000)));
   queued++;
   const work=queue.catch(()=>{}).then(async()=>{
-   if(cooldown>now())return limited(Math.ceil((cooldown-now())/1000));
+   if(cooldown>now())return fallback()||limited(Math.ceil((cooldown-now())/1000));
    options.signal?.throwIfAborted();
    const wait=Math.max(0,last+spacing-now());if(wait)await sleep(wait);
    options.signal?.throwIfAborted();last=now();
@@ -25,13 +33,13 @@ function createCheapSharkClient(fetchImpl, { spacing=650, maxQueueWait=6000, now
     const seconds=Number.isFinite(parsed)&&parsed>0?parsed:30;
     // Never shorten the store's requested pause, including pauses longer than five minutes.
     cooldown=Math.min(Number.MAX_SAFE_INTEGER,now()+Math.max(3,seconds)*1000);
-    return limited(Math.ceil((cooldown-now())/1000));
+    return fallback()||limited(Math.ceil((cooldown-now())/1000));
    }
    if(response.ok){
     if(cache.size>=300)cache.delete(cache.keys().next().value);
     const body=await response.arrayBuffer();
     const snapshot=new Response(body,{status:response.status,headers:response.headers});
-    cache.set(key,{response:snapshot.clone(),bytes:body.byteLength,expires:now()+60000});
+    cache.set(key,{response:snapshot.clone(),bytes:body.byteLength,capturedAt:now(),expires:now()+(url.pathname.endsWith('/stores')?6*3600000:5*60000)});
     return snapshot;
    }
    return response;

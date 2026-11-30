@@ -1,59 +1,36 @@
 function observedPriceHistory(quote, region) {
     const history = quote?.history;
-    if (!history?.points?.length) return '';
-    const points = history.points.slice(-30);
-    const ceiling = Math.max(1, ...points.map(point => point.max));
+    if (!Array.isArray(history?.points) || !history.points.length) return '';
+    const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now());
+    const cutoff=new Date(Date.parse(today)-89*86400000).toISOString().slice(0,10);
+    const points = history.points.filter(point=>/^\d{4}-\d{2}-\d{2}$/.test(point.date) && point.date>=cutoff && Number.isFinite(point.min) && Number.isFinite(point.max) && point.min >= 0 && point.max >= point.min).slice(-90);
+    if (!points.length) return '';
+    const min = Math.min(...points.map(point=>point.min));
+    const max = Math.max(...points.map(point=>point.max));
+    const ceiling = max + Math.max(1,(max-min)*.15,max*.03);
+    const floor = Math.max(0,min-Math.max(1,(max-min)*.15,max*.03));
+    const firstTime = Date.parse(points[0].date);
+    const lastTime = Date.parse(points[points.length-1].date);
+    const x = point=>points.length===1?354:58+(Date.parse(point.date)-firstTime)/(lastTime-firstTime)*592;
+    const y = value=>170-(value-floor)/(ceiling-floor)*145;
+    const coordinates=points.map(point=>[x(point),y(point.min)]);
+    const line=coordinates.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const area=points.length>1?`${line} L650,170 L58,170 Z`:'';
     const money = price => escapeHTML(nativeMoney(price, quote.currency));
-    const bars = points.map((point,index) => `<span ${index === points.length - 1 ? 'class="history-bar-current"' : ''} style="--price-height:${Math.max(2, (point.min / ceiling * 100)).toFixed(2)}%"></span>`).join('');
-    const table = points.map(point => `<tr><th scope="row">${escapeHTML(point.date)}</th><td>${money(point.min)}</td><td>${money(point.max)}</td></tr>`).join('');
-    const latest = points[points.length - 1];
-    const drop = history.drop ? `<p class="observed-drop">Bajada observada de ${money(history.drop.from)} a ${money(quote.price)} en las últimas 24 horas.</p>` : '';
+    const grid=[floor,(floor+ceiling)/2,ceiling].map(value=>`<g><line x1="58" y1="${y(value).toFixed(1)}" x2="650" y2="${y(value).toFixed(1)}"/><text x="4" y="${(y(value)+4).toFixed(1)}">${escapeHTML(new Intl.NumberFormat('es-MX',{maximumFractionDigits:0}).format(value))}</text></g>`).join('');
+    const dots=coordinates.map(([x,y],i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===points.length-1?5:3}" class="history-point ${points[i].onSale===true?'history-point-sale':''} ${i===points.length-1?'history-point-current':''}" data-history-point="${i}"><title>${escapeHTML(points[i].date)} · ${money(points[i].min)}</title></circle>`).join('');
+    const sale=point=>point.onSale===true?'En oferta':point.onSale===false?'Precio regular':'Sin referencia de oferta';
+    const table=points.map(point=>`<tr><th scope="row">${escapeHTML(point.date)}</th><td>${money(point.min)}</td><td>${money(point.max)}</td><td>${sale(point)}</td></tr>`).join('');
+    const latest=points[points.length-1];
     return `<details class="price-insight"><summary>Historial de ${escapeHTML(quote.title)} · ${escapeHTML(quote.store)}</summary>
-        <p>${escapeHTML(region)} · ${escapeHTML(quote.currency)} · ${escapeHTML(quote.edition || 'Producto consultado')}</p>
-        ${drop}<p>${points.length} días observados. Cada barra muestra el mínimo que vimos ese día.</p>
-        <div class="price-history-bars" aria-hidden="true">${bars}</div>
-        ${points.length > 1 ? `<label class="history-day-control">Explorar días <input type="range" min="0" max="${points.length - 1}" value="${points.length - 1}" aria-valuetext="${escapeHTML(latest.date)}" data-history-picker></label>` : ''}
-        <output class="history-day-price" aria-live="polite">${escapeHTML(latest.date)} · Mínimo ${money(latest.min)} · Máximo ${money(latest.max)}</output>
-        <details class="price-history-table"><summary>Ver precios por día</summary><table><thead><tr><th>Fecha</th><th>Mínimo</th><th>Máximo</th></tr></thead><tbody>${table}</tbody></table></details>
-        ${history.persistent === false ? '<small>Registro temporal de este servidor.</small>' : ''}
+        <p>Últimos 90 días · ${escapeHTML(region)} · ${escapeHTML(quote.currency)} · ${escapeHTML(quote.edition||'Producto consultado')}</p>
+        <div class="history-summary"><div><span>Menor registrado</span><strong>${money(min)}</strong></div><div><span>Precio consultado</span><strong>${money(quote.price)}</strong></div><div><span>Con datos</span><strong>${points.length} ${points.length===1?'día':'días'}</strong></div></div>
+        <p class="history-legend"><span>● Precio observado</span><span>● Día con oferta</span></p><div class="price-chart"><svg viewBox="0 0 680 210" role="img" aria-label="Evolución del mínimo diario en ${escapeHTML(quote.currency)}"><g class="history-grid">${grid}</g>${area?`<path class="history-area" d="${area}"/>`:''}<path class="history-line" d="${line}"/>${dots}<text x="58" y="198">${escapeHTML(points[0].date)}</text><text x="650" y="198" text-anchor="end">${escapeHTML(latest.date)}</text></svg></div>
+        ${points.length>1?`<label class="history-day-control">Explorar días <input type="range" min="0" max="${points.length-1}" value="${points.length-1}" aria-valuetext="${escapeHTML(latest.date)}" data-history-picker></label>`:'<p>Primera observación. La curva aparecerá cuando se registren más días.</p>'}
+        <output class="history-day-price" aria-live="polite">${escapeHTML(latest.date)} · Mínimo ${money(latest.min)} · Máximo ${money(latest.max)} · ${sale(latest)}</output>
+        <details class="price-history-table"><summary>Ver precios por día</summary><table><thead><tr><th>Fecha</th><th>Mínimo</th><th>Máximo</th><th>Estado</th></tr></thead><tbody>${table}</tbody></table></details>
+        <small>${history.persistent===false?'Las observaciones de este servidor aún necesitan almacenamiento permanente.':'Observaciones guardadas por tienda, región y moneda.'} Solo se muestran días con consultas.</small>
     </details>`;
-}
-
-function bundlePriceComparison(currency, region, bundle) {
-    const value = bundle && Number.isFinite(bundle.price) ? bundle.price : '';
-    const context = [bundle?.store, region, currency].filter(Boolean).join(' · ');
-    return `<details class="price-insight">
-        <summary>Comparar un paquete con compras separadas</summary>
-        <p>${escapeHTML(context)}. Confirma en la tienda qué incluye el paquete y captura sus precios individuales en la misma moneda y región.</p>
-        <div class="bundle-price-inputs" data-bundle-currency="${escapeHTML(currency)}">
-            <label>${escapeHTML(bundle?.title || 'Precio del paquete')}<input data-bundle-total type="number" min="0" step="any" inputmode="decimal" value="${value}"></label>
-            <div class="bundle-components">${bundlePartField(1)}${bundlePartField(2)}</div>
-            <button data-bundle-add type="button">Añadir otro precio</button>
-            <p class="bundle-result" role="status">Captura todos los importes para ver la diferencia.</p>
-        </div>
-    </details>`;
-}
-
-function bundlePartField(index) {
-    return `<label>Producto ${index}<input data-bundle-part type="number" min="0" step="any" inputmode="decimal"></label>`;
-}
-
-function updateBundleComparison(container) {
-    const fields = [...container.querySelectorAll('input')];
-    const outcome = container.querySelector('.bundle-result');
-    if (fields.some(field => field.value === '' || !field.validity.valid || !validWishlistAmount(field.value))) {
-        outcome.textContent = 'Captura todos los importes para ver la diferencia.';
-        return;
-    }
-    const currency = container.dataset.bundleCurrency;
-    const scale = 10 ** new Intl.NumberFormat('es-MX', {style:'currency', currency}).resolvedOptions().maximumFractionDigits;
-    const [bundle, ...parts] = fields.map(field => Math.round(field.valueAsNumber * scale));
-    const total = parts.reduce((sum, price) => sum + price, 0);
-    const difference = total - bundle;
-    const result = difference === 0 ? 'Ambas opciones cuestan lo mismo.' :
-        difference > 0 ? `El paquete cuesta ${nativeMoney(difference / scale, currency)} menos.` :
-            `Por separado cuesta ${nativeMoney(-difference / scale, currency)} menos.`;
-    outcome.textContent = `Por separado: ${nativeMoney(total / scale, currency)}. ${result}`;
 }
 
 document.addEventListener('input', event => {
@@ -62,25 +39,20 @@ document.addEventListener('input', event => {
         const index = event.target.valueAsNumber;
         const row = chart.querySelectorAll('tbody tr')[index];
         if (!row) return;
-        chart.querySelectorAll('.price-history-bars span').forEach((bar, position) => {
-            bar.classList.toggle('history-bar-current', position === index);
+        chart.querySelectorAll('.history-point').forEach((bar, position) => {
+            bar.classList.toggle('history-point-current', position === index);
         });
-        const [date, min, max] = [...row.cells].map(cell => cell.textContent);
-        chart.querySelector('.history-day-price').textContent = `${date} · Mínimo ${min} · Máximo ${max}`;
+        const [date, min, max, sale] = [...row.cells].map(cell => cell.textContent);
+        chart.querySelector('.history-day-price').textContent = `${date} · Mínimo ${min} · Máximo ${max} · ${sale}`;
         event.target.setAttribute('aria-valuetext', date);
     }
-    const container = event.target.closest('[data-bundle-currency]');
-    if (container) updateBundleComparison(container);
 });
-document.addEventListener('click', event => {
-    const button = event.target.closest('[data-bundle-add]');
-    if (!button) return;
-    const container = button.closest('[data-bundle-currency]');
-    const list = container.querySelector('.bundle-components');
-    list.insertAdjacentHTML('beforeend', bundlePartField(list.children.length + 1));
-    button.disabled = list.children.length >= 12;
-    list.lastElementChild.querySelector('input').focus();
-    updateBundleComparison(container);
+
+document.addEventListener('click',event=>{
+    const point=event.target.closest('[data-history-point]');
+    if(!point)return;
+    const slider=point.closest('.price-insight').querySelector('[data-history-picker]');
+    if(slider){slider.value=point.dataset.historyPoint;slider.dispatchEvent(new Event('input',{bubbles:true}));}
 });
 
 const recentDropsPanel = document.getElementById('recentDrops');

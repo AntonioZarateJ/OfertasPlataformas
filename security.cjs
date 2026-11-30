@@ -7,7 +7,7 @@ const parameters = {
     '/api/games': ['id', 'title', 'limit'],
     '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [],
     '/api/steam-prices': ['appids', 'region'],
-    '/api/pc-editions': ['appid', 'region'],
+    '/api/pc-editions': ['appid', 'region', 'addonOffset'],
     '/api/recent-drops': ['platform', 'region'],
     '/api/deals-position': ['discount', 'desc', 'storeID', 'title', 'onSale', 'steamRating', 'AAA'],
     '/api/console-catalog': ['platform', 'region', 'q', 'sort', 'source', 'deals', 'cursor', 'discountMin', 'discountMax'],
@@ -29,6 +29,7 @@ function validateQuery(url) {
         if (key === 'region' && !regions.includes(value)) return false;
         if (key === 'pageNumber' && !validInteger(value, 0, 10000)) return false;
         if (key === 'pageSize' && !validInteger(value, 1, 60)) return false;
+        if (key === 'addonOffset' && !validInteger(value, 0, 5000)) return false;
         if (key === 'limit' && !validInteger(value, 1, 60)) return false;
         if (['steamRating', 'discount', 'discountMin', 'discountMax'].includes(key) && !validInteger(value, 0, 100)) return false;
         if (key === 'storeID' && !/^\d{1,5}(,\d{1,5}){0,9}$/.test(value)) return false;
