@@ -9,6 +9,7 @@ const {recordHistory} = require('./price-history.cjs');
 const {createGooglePlay} = require('./google-play.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
+const {prepareHTML}=require('./adsense.cjs');
 const {createReleases}=require('./releases.cjs');
 const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
@@ -22,7 +23,7 @@ const {loadSteamEditions}=require('./steam-editions.cjs');
 const {createSteamCatalog}=require('./steam-catalog.cjs');
 const { discountPosition } = require('./discount-position.cjs');
 const root = __dirname;
-const publicPages = new Set(['index.html', 'como-comparamos.html', 'radar-mexico.html']);
+const publicPages = new Set(['index.html', 'como-comparamos.html', 'radar-mexico.html', 'ads.txt']);
 const upstreams = {
     '/api/steam-prices': ['https://store.steampowered.com/api/appdetails?cc=mx&filters=price_overview', 60000],
     '/api/deals': ['https://www.cheapshark.com/api/1.0/deals', 60000],
@@ -78,8 +79,10 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if(url.pathname==='/descubre'||url.pathname.startsWith('/descubre/')){res.writeHead(301,{Location:'/suscripciones'});res.end();return;}
             const publicPage = renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname);
             if (publicPage !== null) {
-                res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache'});
-                res.end(req.method === 'HEAD' ? undefined : publicPage); return;
+                const page=prepareHTML(publicPage,req.headers.host);
+                securityHeaders(res,!!req.socket.encrypted||trustProxy&&req.headers['x-forwarded-proto']==='https',firebaseConfig.authDomain,page.nonce,page.ads);
+                res.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'});
+                res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
                 if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
@@ -245,6 +248,14 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if(!publicPages.has(actual)&&!isPublicAsset(actual)){reply(res,403,{error:'Ruta no permitida'});return;}
             const stat = await fs.stat(resolved);
             const version = `${stat.size}-${stat.mtimeMs}`;
+            if(path.extname(file)==='.html'){
+                const page=prepareHTML((await staticAsset(resolved,version,false)).toString('utf8'),req.headers.host);
+                securityHeaders(res,!!req.socket.encrypted||trustProxy&&req.headers['x-forwarded-proto']==='https',firebaseConfig.authDomain,page.nonce,page.ads);
+                const zipped=acceptsGzip(req.headers['accept-encoding']);
+                res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Vary','Accept-Encoding');
+                if(zipped)res.setHeader('Content-Encoding','gzip');
+                res.writeHead(200);res.end(req.method==='HEAD'?undefined:zipped?gzipSync(page.html):page.html);return;
+            }
             const zipped = /\.(html|css|js)$/.test(file) && stat.size >= 1024 && acceptsGzip(req.headers['accept-encoding']);
             const etag = `"${version}${zipped ? '-gzip' : ''}"`;
             res.setHeader('ETag', etag);
@@ -252,7 +263,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if (zipped) res.setHeader('Content-Encoding', 'gzip');
             res.setHeader('Cache-Control', 'no-cache');
             if (req.headers['if-none-match'] === etag) { res.writeHead(304); res.end(); return; }
-            const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
+            const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
             res.setHeader('Content-Type', mime[path.extname(file)]);
             if (req.method === 'HEAD') {res.end(); return;}
             const body = await staticAsset(resolved, version, zipped);

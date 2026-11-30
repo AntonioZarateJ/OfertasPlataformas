@@ -65,12 +65,15 @@ test('Avatares locales se sirven como SVG sin ampliar el acceso a archivos priva
     });
 });
 
-test('HTML, CSS y JS se entregan con MIME correcto y revalidación ETag', async () => {
+test('HTML usa nonce nuevo; CSS y JS conservan MIME y caché', async () => {
     await withServer(async () => {}, async base => {
         const response = await fetch(base);
         assert.match(response.headers.get('content-type'), /text\/html/);
         assert.match(await response.text(), /RadarPlay/i);
-        assert.equal((await fetch(base, { headers: { 'If-None-Match': response.headers.get('etag') } })).status, 304);
+        assert.equal(response.headers.get('cache-control'),'no-store');
+        assert.equal(response.headers.get('etag'),null);
+        const asset=await fetch(base+'/assets/js/core.js');
+        assert.equal((await fetch(base+'/assets/js/core.js',{headers:{'If-None-Match':asset.headers.get('etag')}})).status,304);
         assert.match((await fetch(`${base}/assets/css/tailwind.css`)).headers.get('content-type'), /text\/css/);
         assert.match((await fetch(`${base}/assets/js/core.js`)).headers.get('content-type'), /javascript/);
     });

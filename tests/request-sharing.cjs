@@ -81,8 +81,10 @@ test('Gzip reduce HTML/CSS/JS, conserva el contenido y separa sus validadores de
             const [plain, gzip] = await Promise.all([rawGet(base, route, 'gzip;q=0'), rawGet(base, route, 'br, gzip')]);
             assert.equal(plain.headers['content-encoding'], undefined);
             assert.equal(gzip.headers['content-encoding'], 'gzip');
-            assert.deepEqual(gunzipSync(gzip.body), plain.body);
+            const normalize=body=>route==='/'?body.toString().replace(/nonce="[^"]+"/g,'nonce="request"'):body.toString();
+            assert.equal(normalize(gunzipSync(gzip.body)),normalize(plain.body));
             assert(gzip.body.length < plain.body.length);
+            if(route==='/'){assert.equal(plain.headers['cache-control'],'no-store');assert.equal(plain.headers.etag,undefined);continue;}
             assert.notEqual(plain.headers.etag, gzip.headers.etag);
             assert.equal(gzip.headers.vary, 'Accept-Encoding');
             assert.equal((await rawGet(base, route, 'gzip', gzip.headers.etag)).status, 304);

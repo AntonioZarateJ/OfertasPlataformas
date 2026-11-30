@@ -43,16 +43,17 @@ function validateQuery(url) {
     url.searchParams.sort();
     return true;
 }
-function securityHeaders(res, secure = false, authDomain = '') {
+function securityHeaders(res, secure = false, authDomain = '', nonce = '', ads = false) {
     const authOrigin=/^(?!.*\.\.)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(authDomain)?' https://'+authDomain:'';
+    const scriptPolicy=nonce?"script-src 'nonce-"+nonce+"' 'strict-dynamic'"+(ads?" 'unsafe-eval'":"")+" 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com/js/ https://pagead2.googlesyndication.com":"script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com/js/";
     const policy = [
         "default-src 'self'", "base-uri 'none'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'",
-        "script-src 'self' https://www.gstatic.com https://www.google.com/recaptcha/ https://apis.google.com/js/", "script-src-attr 'none'",
+        scriptPolicy, "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com",
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
         "img-src 'self' https: data:",
-        "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com/recaptcha/" + authOrigin,
-        "frame-src https://*.firebaseapp.com https://*.web.app https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/" + authOrigin
+        (ads?"connect-src 'self' https: wss:":"connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://www.google.com/recaptcha/" + authOrigin),
+        (ads?"frame-src https:":"frame-src https://*.firebaseapp.com https://*.web.app https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/" + authOrigin)
     ];
     res.setHeader('Content-Security-Policy', policy.join('; '));
     res.setHeader('X-Content-Type-Options', 'nosniff');

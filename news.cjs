@@ -34,7 +34,7 @@ function newsPage({title, description, body, script, shared = false}) {
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="${escape(description)}">
-    ${shared ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="google-adsense-account" content="ca-pub-3694361139232800">'}
+    ${shared ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="google-adsense-account" content="ca-pub-3694361139232800"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3694361139232800" crossorigin="anonymous"></script>'}
     <title>${escape(title)} · RadarPlay</title>
     <link rel="icon" href="/assets/brand/radarplay.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
