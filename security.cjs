@@ -7,6 +7,7 @@ const parameters = {
     '/api/games': ['id', 'title', 'limit'],
     '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
+    '/api/pc-search':['q','region'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
     '/api/recent-drops': ['platform', 'region'],
     '/api/deals-position': ['discount', 'desc', 'storeID', 'title', 'onSale', 'steamRating', 'AAA'],

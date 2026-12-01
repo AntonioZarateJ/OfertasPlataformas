@@ -3,12 +3,12 @@
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
             activeEcosystem = ecoKey;
+            clearPCSearchMatches();
             if(ecoKey!=='pc')document.getElementById('pcDirectNotice')?.remove();
             document.getElementById('loadedCountLabel').textContent = ecoKey === 'android' ? 'Resultados:' : 'Juegos listados:';
             void refreshRecentDrops();
             document.getElementById('pcStoreBar').classList.toggle('hidden-el', ecoKey !== 'pc');
             document.documentElement.dataset.platform = ecoKey;
-            modalKeyPlatform = ecoKey;
 
             // Actualizar botones superiores
             document.querySelectorAll('.plat-pill').forEach(btn => {
@@ -47,6 +47,7 @@
 
         // --- 2. NAVEGACIÓN POR PÍLDORAS INTELIGENTES (SMART CHIPS) ---
         function selectSmartChip(chipKey) {
+            clearPCSearchMatches();
             cancelCatalogRequest();
             cancelSuggestions();
             document.getElementById('catalogError').classList.add('hidden-el');

@@ -17,11 +17,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    
+
 
     <link rel="stylesheet" href="assets/css/styles.css">
     <link rel="stylesheet" href="assets/css/catalog-layout.css">
     <link rel="stylesheet" href="assets/css/price-insights.css">
+    <link rel="stylesheet" href="assets/css/pc-catalog.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-steam-blue selection:text-steam-bg">
 
@@ -54,7 +55,7 @@
     <!-- 2. NAVBAR PRINCIPAL (LOGO + BUSCADOR PREDICTIVO + WISHLIST + MONEDA) -->
     <header id="siteHeader" class="bg-[#0e1525]/95 backdrop-blur-md border-b border-white/10 sticky top-0 z-40 shadow-2xl">
         <div class="main-nav max-w-7xl mx-auto px-4 py-3.5 flex flex-col xl:grid xl:grid-cols-[auto_1fr_auto] items-center justify-between gap-4">
-            
+
             <!-- Marca -->
             <div class="nav-brand flex flex-wrap items-center justify-between gap-3 w-full lg:w-auto">
                 <a href="#" data-ui-click="select-smart-chip-top-link" class="radar-brand-link flex items-center gap-3 group" aria-label="RadarPlay, inicio">
@@ -100,7 +101,7 @@
 
             <!-- Selector de Divisa + Botones Cloud / Wishlist (Fase 3) -->
             <div class="nav-actions flex items-center gap-2.5 w-full xl:w-auto justify-end xl:col-start-3 xl:row-start-1">
-                
+
                 <!-- Botón Wishlist & Alertas -->
                 <button type="button" data-ui-click="open-wishlist-drawer"
                     class="bg-[#162032] hover:bg-[#1e2c44] text-white border border-rose-500/40 rounded-xl py-2 px-3.5 text-xs font-bold transition flex items-center gap-2 shadow-lg flex-shrink-0"
@@ -151,9 +152,9 @@
     <!-- 3. BARRA HORIZONTAL DE PÍLDORAS INTELIGENTES (REEMPLAZA A LA BARRA LATERAL CONFUSA) -->
     <section class="bg-[#101726]/90 border-b border-white/10 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 py-3">
-            
+
             <div class="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-                
+
                 <!-- Fila de Píldoras de 1 Clic -->
                 <div class="catalog-mode-tabs flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 no-scrollbar">
                     <button type="button" data-chip="top" data-ui-click="select-smart-chip-top"
@@ -220,8 +221,8 @@
 
             <div id="pcStoreBar" class="pc-store-bar">
               <label for="pcStoreSelect"><i class="fa-solid fa-store"></i> Tienda <select id="pcStoreSelect" class="pc-store-select" data-ui-change="select-pc-store"><option value="all">Todas las tiendas oficiales</option><option value="1">Steam</option><option value="25">Epic Games Store</option><option value="7">GOG</option></select></label>
-              <div id="pcExternalLinks" class="pc-external-links" aria-label="Búsquedas en mercados externos"></div>
-              <small>El selector filtra las tiendas con catálogo disponible. Los mercados externos se abren aparte; confirma allí el precio y la región.</small>
+
+              <small>Filtra las tiendas con precios disponibles.</small>
             </div>
             <!-- SUB-BARRA ESPECIAL PARA JUEGOS 100% GRATIS -->
             <div id="freeGamesSubBar" class="hidden-el mt-3 pt-3 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2">
@@ -331,6 +332,7 @@
           <a class="android-store-search hidden-el" id="androidStoreSearch" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store?hl=es">Ver en Google Play ↗</a>
         </section>
         <!-- Grid de Tarjetas -->
+        <div id="pcOtherStoresHeading" class="pc-other-stores" hidden><h2>Otras tiendas</h2><span>Precios y ediciones de los demás distribuidores</span></div>
         <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
         <section id="catalogBatchBar" class="catalog-batch-bar" hidden aria-label="Juegos recién añadidos">
             <p id="catalogBatchText" role="status" aria-live="polite"></p>
@@ -362,12 +364,12 @@
     <!-- 5. MODAL ANALÍTICO: DETECTOR DE MÍNIMO HISTÓRICO + COMPARADOR MULTITIENDA + ALERTAS (FASE 3) -->
     <div id="analyticsModal" class="hidden-el fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
         <div class="bg-[#101826] border border-sky-500/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl my-auto max-h-[92vh] flex flex-col">
-            
+
             <!-- Banner superior del Modal -->
             <div class="relative h-44 sm:h-52 bg-steam-dark flex-shrink-0 overflow-hidden">
                 <img id="modalHeaderImg" src="" alt="Game Banner" class="w-full h-full object-cover opacity-40 blur-[2px] scale-105">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#101826] via-[#101826]/60 to-transparent"></div>
-                
+
                 <button id="closeAnalyticsModalBtn" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center transition z-10">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -403,19 +405,19 @@
 
             <!-- Cuerpo del Modal -->
             <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
-                
+
                 <div id="modalLoading" class="flex flex-col items-center justify-center py-12">
                     <div class="loader mb-3"></div>
                     <p class="text-xs text-sky-400 animate-pulse">Consultando historial de precios y comparando tiendas...</p>
                 </div>
 
                 <div id="modalDataContent" class="hidden-el space-y-5">
-                    
+
                     <!-- Detector de Mínimo Histórico -->
-                    <div id="historicalLowBanner" class="rounded-xl p-4 border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"></div>
+
 
                     <!-- CONFIGURADOR DE ALERTA DE PRECIO (FASE 3: "AVÍSAME CUANDO BAJE") -->
-                    <div class="bg-gradient-to-r from-[#131d31] via-[#17223b] to-[#131d31] border border-sky-500/30 rounded-xl p-4">
+                    <div id="pcPriceGoal" class="bg-gradient-to-r from-[#131d31] via-[#17223b] to-[#131d31] border border-sky-500/30 rounded-xl p-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex items-start gap-3">
                                 <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -445,83 +447,8 @@
                         </div>
                     </div>
 
-                    <!-- Barras Comparativas de Precio -->
-                    <div class="bg-[#0b0f19] border border-white/10 rounded-xl p-4">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-column text-sky-400"></i>
-                            <span>Comparativa Histórica en <span class="modal-currency-label text-sky-400">MXN</span></span>
-                        </h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="priceComparisonBars"></div>
-                    </div>
-
-                    <!-- SELECTOR DE PESTAÑAS DEL COMPARADOR (FASE 2: TIENDAS OFICIALES VS MERCADOS DE KEYS) -->
-                    <div>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0b0f19] p-1.5 rounded-xl border border-white/10 mb-4">
-                            <button type="button" id="tabOfficialBtn" data-ui-click="switch-modal-comparator-tab-official"
-                                class="flex-1 py-2.5 px-4 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 bg-sky-500 text-gray-950 shadow">
-                                <i class="fa-solid fa-circle-check"></i>
-                                <span>1. Tiendas Oficiales Autorizadas</span>
-                                <span id="modalStoresCount" class="bg-gray-950/25 text-gray-950 px-2 py-0.5 rounded-full text-[10px]">0</span>
-                            </button>
-                            <button type="button" id="tabKeysBtn" data-ui-click="switch-modal-comparator-tab-keys"
-                                class="flex-1 py-2.5 px-4 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-2 text-amber-300 hover:bg-white/5">
-                                <i class="fa-solid fa-key"></i>
-                                <span>2. Mercados de Keys (Eneba / CDKeys / G2A)</span>
-                                <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full text-[10px]">PC & Consolas</span>
-                            </button>
-                        </div>
-
-                        <!-- PESTAÑA 1: TIENDAS OFICIALES -->
-                        <div id="officialStoresPanel">
-                            <p class="text-[11px] text-gray-400 mb-3 flex items-center gap-1.5">
-                                <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                                <span>Distribuidores 100% oficiales con claves directas de los editores (Steam, Epic Games, GOG, Humble, Fanatical).</span>
-                            </p>
-                            <div id="multiStoreList" class="space-y-2"></div>
-                        </div>
-
-                        <!-- PESTAÑA 2: MERCADOS DE KEYS Y CONSEJOS DE COMPRA -->
-                        <div id="keyMarketsPanel" class="hidden-el space-y-4">
-                            
-                            <!-- Orientación de compra; no implica verificación de vendedores -->
-                            <div class="bg-gradient-to-r from-amber-950/60 via-amber-900/25 to-emerald-950/40 border border-amber-500/40 rounded-xl p-3.5">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                        <i class="fa-solid fa-circle-info text-lg"></i>
-                                    </div>
-                                    <div class="text-xs space-y-1">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <span class="font-black text-amber-300 uppercase tracking-wider">Consejos antes de comprar una key</span>
-                                            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold">Confirma la región de activación</span>
-                                        </div>
-                                        <p class="text-gray-300 leading-relaxed">
-                                            Compara opciones para <strong>PC, Xbox, PlayStation y Switch</strong>. RadarPlay muestra información y enlaces; la compra se realiza en la tienda externa. Antes de pagar:
-                                        </p>
-                                        <ul class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1 text-[11px] text-gray-300">
-                                            <li class="flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-emerald-400"></i> Revisa las reseñas recientes del vendedor y los reembolsos.</li>
-                                            <li class="flex items-center gap-1.5"><i class="fa-solid fa-key text-emerald-400"></i> Confirma que sea un código para la edición y plataforma que buscas.</li>
-                                            <li class="flex items-center gap-1.5"><i class="fa-solid fa-globe text-emerald-400"></i> Comprueba tu país de activación y el precio final con cargos.</li>
-                                        </ul>
-                                        <p class="text-gray-300 leading-relaxed">RadarPlay no verifica a los vendedores ni garantiza las transacciones.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Selector rápido de plataforma dentro del comparador de Keys -->
-                            <div class="flex flex-wrap items-center justify-between gap-2 bg-[#0b0f19] px-3.5 py-2.5 rounded-xl border border-white/10">
-                                <span class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-gamepad text-sky-400"></i>
-                                    <span>Buscar Key para plataforma:</span>
-                                </span>
-                                <div class="flex flex-wrap gap-1.5" id="modalKeyPlatformSelector">
-                                    <button type="button" data-ui-click="change-modal-key-platform-pc" data-modal-plat="pc" class="modal-plat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-gray-950">PC (Steam/Epic)</button>
-                                </div>
-                            </div>
-
-                            <!-- Lista de Mercados de Keys Confiables -->
-                            <div id="keyStoresList" class="space-y-2.5"></div>
-                        </div>
-                    </div>
+                    <details class="pc-history-reference"><summary>Referencia histórica de CheapShark</summary><div id="historicalLowBanner"></div><div id="priceComparisonBars"></div></details>
+                    <section id="officialStoresPanel" class="pc-offers-section"><div class="pc-offers-heading"><h3>Precios por tienda <span id="modalStoresCount">0</span></h3><label>Ordenar <select id="pcOfferOrder"><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div><div class="pc-offer-range"><label>Desde <input id="pcOfferMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin mínimo"></label><label>Hasta <input id="pcOfferMax" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin máximo"></label><span class="modal-currency-label">MXN</span></div><p class="comparison-note">Precio regional cuando está disponible; las demás cotizaciones son referencias de USD convertidas.</p><div id="multiStoreList" class="space-y-2"></div></section>
 
                 </div>
             </div>
@@ -689,6 +616,8 @@
     <script src="assets/js/navigation.js"></script>
     <script src="assets/js/filters.js"></script>
     <script src="assets/js/giveaways.js"></script>
+    <script src="assets/js/pc-title.js"></script>
+    <script src="assets/js/pc-offers.js"></script>
     <script src="assets/js/catalog.js"></script>
     <script src="assets/js/search.js"></script>
     <script src="assets/js/comparator.js"></script>

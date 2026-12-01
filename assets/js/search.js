@@ -129,6 +129,6 @@ function searchCatalog(query) {
     document.querySelectorAll('.smart-chip').forEach(button=>button.classList.remove('active','active-free'));
     freeGamesSubBar.classList.add('hidden-el');sortContainer.classList.remove('hidden-el');
     queryConfig.onSale='0';updateScopeNote();queryConfig.minDiscount=0;queryConfig.maxPriceUsd=50;queryConfig.onlyAAA=false;
-    setHeaderInfo(`🔎 Resultados para: "${query}"`,'Mostrando coincidencias con y sin descuento en tiendas oficiales y mercados de keys.','fa-magnifying-glass','sky');
+    setHeaderInfo(`🔎 Resultados para: "${query}"`,'Juegos, ediciones y paquetes con precios consultados.','fa-magnifying-glass','sky');
     executeCatalogFetch(true);
 }

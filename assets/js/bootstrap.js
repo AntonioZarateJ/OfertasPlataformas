@@ -44,6 +44,7 @@
                         };
                     });
                     renderPCStoreControls();
+                    if(analyticsModal.dataset.platform==='pc'&&activeModalGameData&&activeModalDealContext)renderPCOffers(activeModalGameData,activeModalDealContext);
                 }
             } catch (e) {
                 console.warn("Error cargando catálogo de tiendas:", e);

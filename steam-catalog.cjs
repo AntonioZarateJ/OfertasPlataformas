@@ -38,7 +38,7 @@ function createSteamCatalog(fetchImpl){
    const wait=Math.max(0,last+1000-Date.now());if(wait)await new Promise(r=>setTimeout(r,wait));last=Date.now();
    const url=new URL('https://store.steampowered.com/search/results/');
    const sorts={priceAsc:'Price_ASC',priceDesc:'Price_DESC',rating:'Reviews_DESC'};
-   url.search=new URLSearchParams({term:query,start:String(offset),count:'60',dynamic_data:'',infinite:'1',category1:'998',cc:region.toLowerCase(),l:'spanish',ignore_preferences:'1',sort_by:sorts[sort]||'_ASC',...(onlyDeals?{specials:'1'}:{})});
+   url.search=new URLSearchParams({term:query,start:String(offset),count:'60',dynamic_data:'',infinite:'1',...(query?{}:{category1:'998'}),cc:region.toLowerCase(),l:'spanish',ignore_preferences:'1',sort_by:sorts[sort]||'_ASC',...(onlyDeals?{specials:'1'}:{})});
    const response=await fetchImpl(url.href,{signal:AbortSignal.timeout(8000),headers:{'User-Agent':'RadarPlay/1.0 (regional Steam catalogue)'}});
    if(!response.ok){const error=Error('Steam no respondió');error.upstreamStatus=response.status;error.retryAfter=Number(response.headers.get('Retry-After'))||30;throw error;}
    const result=await response.json();if(typeof result.results_html!=='string'||!Number.isFinite(Number(result.total_count)))throw Error('Respuesta Steam inválida');
@@ -50,4 +50,4 @@ function createSteamCatalog(fetchImpl){
   queue=work;pending.set(key,work);return work;
  };
 }
-module.exports={steamSearchItems,createSteamCatalog};
+module.exports={steamSearchItems,createSteamCatalog,amount,currencyMarks};

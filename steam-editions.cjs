@@ -1,4 +1,6 @@
 const {publicFetch}=require('./public-fetch.cjs');
+const {amount:regionalAmount,currencyMarks}=require('./steam-catalog.cjs');
+const {enrichSteamArtwork,steamProductArtwork}=require('./steam-artwork.cjs');
 const currencies={MX:'MXN',US:'USD',ES:'EUR',GB:'GBP',BR:'BRL',JP:'JPY'};
 function text(html){return html.replace(/<[^>]*>/g,' ').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();}
 function purchaseBlocks(html){
@@ -12,34 +14,39 @@ function purchaseBlocks(html){
 function steamEditions(data,html,appid,region){
  const currency=currencies[region],quote=data.price_overview||(data.is_free?{currency,final:0,initial:0,discount_percent:0}:null);
  if(quote?.currency!==currency)return [];
- const editions=[{id:String(appid),title:data.name,price:quote.final/100,regular:quote.initial/100,discount:quote.discount_percent||0,image:data.header_image||'',currency,edition:'PC · Steam',store:'Steam',kind:'official',variantType:'base',selected:true,url:'https://store.steampowered.com/app/'+appid+'/'}];
+ const editions=[{id:String(appid),title:data.name,price:quote.final/100,regular:quote.initial/100,discount:quote.discount_percent||0,image:data.header_image||'',currency,edition:'PC · Steam',store:'Steam',kind:'official',variantType:data.type==='dlc'?'addon':'base',productType:data.type==='dlc'?'addon':'game',requiresBaseGame:data.type==='dlc',selected:true,url:'https://store.steampowered.com/app/'+appid+'/'}];
  for(const block of purchaseBlocks(html)){
-  const title=text(block.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/i)?.[1]||'').replace(/^(comprar|buy)\s+/i,'').replace(/[«»]/g,'');
+  const title=text(block.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/i)?.[1]||'').replace(/^(comprar|buy)\s+/i,'').replace(/[«»]/g,'').replace(/\s+LOTE\s*\(\?\)/g,'');
   const amount=Number(block.match(/data-price-final="(\d+)"/)?.[1]);
-  const bundle=block.match(/data-ds-bundleid="(\d+)"/)?.[1],sub=block.match(/name="subid"\s+value="(\d+)"/)?.[1];
+  const bundle=block.match(/data-ds-bundleid="(\d+)"/)?.[1]||block.match(/(?:addBundleToCart\(\s*|store\.steampowered\.com\/bundle\/)(\d+)/)?.[1],sub=block.match(/name="subid"\s+value="(\d+)"/)?.[1]||block.match(/store\.steampowered\.com\/sub\/(\d+)/)?.[1];
   if(!title||!Number.isFinite(amount)||!bundle&&!sub)continue;
+  const visiblePrice=text(block.match(/class="discount_final_price"[^>]*>([^<]+)</)?.[1]||'');
+  if(visiblePrice&&!currencyMarks[region].test(visiblePrice))continue;
   // Los paquetes de otras franquicias se mantienen fuera del comparador de ediciones.
   if(!title.toLowerCase().includes(data.name.toLowerCase())||/demo|soundtrack|banda sonora/i.test(title))continue;
   const url='https://store.steampowered.com/'+(bundle?'bundle/':'sub/')+(bundle||sub)+'/';
   if(title.toLowerCase()===data.name.toLowerCase())continue;
-  const image=block.match(/<img[^>]*src="(https:\/\/[^"]+)"/)?.[1]||data.header_image||'';
+  const artwork=steamProductArtwork(block,(bundle?'bundle:':'sub:')+(bundle||sub));
+  const image=artwork[0]||'';
   const discount=Number(block.match(/data-discount="(\d+)"/)?.[1])||0;
   const regularText=block.match(/class="discount_original_price"[^>]*>([^<]+)</)?.[1];
-  const regular=regularText?Number(text(regularText).replace(/[^0-9.]/g,'')):amount/100;
-  editions.push({id:(bundle?'bundle:':'sub:')+(bundle||sub),title,price:amount/100,regular:currency==='MXN'||currency==='USD'||currency==='GBP'?regular:null,discount,image,currency,edition:bundle?'PC · Paquete de Steam':'PC · Edición de Steam',store:'Steam',kind:'official',variantType:bundle?'bundle':'edition',selected:false,url});
+  const regular=regularText?regionalAmount(regularText,region):amount/100;
+  editions.push({id:(bundle?'bundle:':'sub:')+(bundle||sub),title,price:amount/100,regular:Number.isFinite(regular)?regular:amount/100,discount,image,currency,edition:bundle?'PC · Paquete de Steam':'PC · Edición de Steam',store:'Steam',kind:'official',variantType:bundle?'bundle':'edition',selected:false,url});
  }
  return editions;
 }
-async function loadSteamEditions(appid,region,fetchImpl=publicFetch,addOnOffset=0){
+async function loadSteamEditions(appid,region,fetchImpl=publicFetch,addOnOffset=0,includeAddOns=true){
  const [api,store]=await Promise.allSettled([
   fetchImpl(`https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region.toLowerCase()}&filters=basic,packages,price_overview,dlc`,{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('Steam no disponible');return r.json();}),
   fetchImpl(`https://store.steampowered.com/app/${appid}/?cc=${region.toLowerCase()}&l=spanish`,{headers:{Cookie:'birthtime=946684801; wants_mature_content=1'},signal:AbortSignal.timeout(6500)}).then(r=>r.ok?r.text():'')
  ]);
  const data=api.status==='fulfilled'&&api.value[appid]?.success?api.value[appid].data:null;
  if(!data)throw Error('Ficha no disponible');
+ const editions=steamEditions(data,store.status==='fulfilled'?store.value:'',appid,region);
+ const artworkPromise=enrichSteamArtwork(editions,region,fetchImpl);
  const addOns=[];
  const allDlc=(Array.isArray(data.dlc)?data.dlc:[]).filter(id=>Number.isSafeInteger(id)&&id>0);
- const dlc=allDlc.slice(addOnOffset,addOnOffset+6);
+ const dlc=includeAddOns?allDlc.slice(addOnOffset,addOnOffset+6):[];
  for(let index=0;index<dlc.length;index+=3){
   const group=await Promise.allSettled(dlc.slice(index,index+3).map(async id=>{
    const response=await fetchImpl(`https://store.steampowered.com/api/appdetails?appids=${id}&cc=${region.toLowerCase()}&filters=basic,price_overview`,{signal:AbortSignal.timeout(4000)});
@@ -54,7 +61,8 @@ async function loadSteamEditions(appid,region,fetchImpl=publicFetch,addOnOffset=
   }));
   addOns.push(...group.filter(result=>result.status==='fulfilled'&&result.value).map(result=>result.value));
  }
- return {editions:steamEditions(data,store.status==='fulfilled'?store.value:'',appid,region),addOns,
-  addOnsNext:addOnOffset+6<allDlc.length?addOnOffset+6:null,image:data.header_image||'',coverage:store.status==='fulfilled'?'Precios públicos de Steam para la región seleccionada. Los paquetes pueden variar según los juegos que ya poseas.':'No se pudieron confirmar todos los paquetes de Steam en esta consulta.'};
+ await artworkPromise;
+ return {editions,addOns,
+  linkedDlcIds:allDlc.map(String),addOnsNext:includeAddOns&&addOnOffset+6<allDlc.length?addOnOffset+6:null,image:data.header_image||'',coverage:store.status==='fulfilled'?'Precios públicos de Steam para la región seleccionada. Los paquetes pueden variar según los juegos que ya poseas.':'No se pudieron confirmar todos los paquetes de Steam en esta consulta.'};
 }
 module.exports={purchaseBlocks,steamEditions,loadSteamEditions};

@@ -18,7 +18,7 @@
 .history-day-price { display: block; margin: 8px 0; color: #bcf5d8; font-size: .75rem; }
 .price-history-table table { width: 100%; margin: 8px 0; font-size: .75rem; }
 .price-history-table th, .price-history-table td { padding: 5px 4px; text-align: left; border-bottom: 1px solid #2e4356; }
-.edition-card .edition-cover { width:100%; height:145px; object-fit:contain; background:#08111e; border-radius:9px; margin-bottom:10px; }
+.edition-card .edition-cover { display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center;padding:6px;background:radial-gradient(ellipse at center,#1c2d42,#08111e 85%);border:1px solid #354a633d;border-radius:9px;margin-bottom:10px; }
 .edition-price { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:auto; }
 .edition-price strong { width:100%; }
 .edition-price del { color:#95aec5; font-size:.75rem; }
@@ -34,7 +34,7 @@
 .rating-distribution meter::-webkit-meter-bar { background:#23374b; border:0; }
 .rating-distribution meter::-webkit-meter-optimum-value { background:#f2cf66; }
 .game-addons { margin:18px 0; }
-@media(max-width:520px){.history-summary{gap:4px}.history-summary div{padding:7px}.history-summary span{font-size:.6rem}.store-ratings{grid-template-columns:1fr}.edition-card .edition-cover{height:130px}}
+@media(max-width:520px){.history-summary{gap:4px}.history-summary div{padding:7px}.history-summary span{font-size:.6rem}.store-ratings{grid-template-columns:1fr}.edition-card .edition-cover{height:auto;aspect-ratio:16/10;padding:4px}}
 #recentDropsItems li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid #31495d; }
 #recentDropsItems a { color: #93e0ff; text-decoration: underline; }
 .history-legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.7rem;color:#9fb9cd}.history-legend span+span{color:#f5d67a}.history-point-sale{fill:#f5d67a;stroke:#f5d67a}.history-point-sale.history-point-current{stroke:#fff;stroke-width:3}.price-history-table{overflow-x:auto}

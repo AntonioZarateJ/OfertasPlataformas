@@ -380,7 +380,7 @@ const server = http.createServer((req, res) => {
             await page.locator('#predictiveSearchInput').press('Enter');
             await expect(cards).toHaveCount(1);
             assert(calls.some(c => { const u = new URL(c.url); return u.pathname === '/api/deals' && u.searchParams.get('title') === 'Portal' && u.searchParams.get('storeID') === '7'; }));
-            await expect(page.locator('#pcExternalLinks a').first()).toHaveAttribute('href', /Portal/);
+            await expect(page.locator('#pcExternalLinks')).toHaveCount(0);
             await reset();
         });
         await test('Juegos gratis y cambio de plataforma funcionan sin romper la navegación', async () => {

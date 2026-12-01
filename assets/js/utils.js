@@ -124,7 +124,7 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 function setGameArtwork(img,game) {
     const alternatives=Array.isArray(game.imageAlternatives)?game.imageAlternatives.slice(0,8):[];
-    setImageFallbacks(img,[safeURL(game.artwork),...imageCandidates(game.steamAppID,game.thumb||game.image),...alternatives]);
+    setImageFallbacks(img,[safeURL(game.image),safeURL(game.artwork),...imageCandidates(game.steamAppID,game.thumb||game.image),...alternatives]);
 }
 function prepareImages(container) {
     container.querySelectorAll('img').forEach(img=>{

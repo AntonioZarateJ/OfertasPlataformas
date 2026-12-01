@@ -71,18 +71,31 @@ async function showSteamRegionalPrice(element, id) {
     if (!element.isConnected) return;
     const box = element.parentElement.querySelector('.price-box');
     if (box && quote) {
-        box.querySelector('span.uppercase')?.replaceChildren(document.createTextNode('Steam '+purchaseRegions[region][0]));
+        box.querySelector('span.uppercase')?.replaceChildren(document.createTextNode(currentCurrency===quote.currency?'Steam '+purchaseRegions[region][0]:'Referencia USD convertida'));
         box.dataset.regionalAmount = quote.amount;
         box.dataset.regionalInitial = quote.initial;
         box.dataset.regionalCurrency = quote.currency;
+        box.dataset.regionalDiscount=quote.discount;
         box.querySelector('.normal-val').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: quote.currency }).format(quote.initial);
         if (currentCurrency === quote.currency) box.querySelector('.sale-val').textContent = new Intl.NumberFormat('es-MX', { style: 'currency', currency: quote.currency }).format(quote.amount) + ' ' + quote.currency;
     }
-    element.textContent = quote
+    if(box)refreshPCPriceLabels(box);
+    if(element.classList.contains('pc-card-note')){element.textContent=quote?'Steam '+purchaseRegions[region][0]+' · '+new Date(quote.checkedAt).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}):'Confirma el precio regional en Steam';}
+    else element.textContent = quote
         ? `Steam ${purchaseRegions[currentRegion][0]}: ${new Intl.NumberFormat('es-MX', { style: 'currency', currency: quote.currency }).format(quote.amount)} ${quote.currency} · ${quote.discount > 0 ? '-' + quote.discount + '%' : 'Sin descuento'} · consultado ${new Date(quote.checkedAt).toLocaleTimeString('es-MX')}. Juego individual; no incluye lotes.`
         : `Steam ${purchaseRegions[currentRegion][0]}: precio regional no disponible. Confirma en la tienda.`;
     if(quote&&element.closest('.steam-card')&&activeEcosystem==='pc'&&queryConfig.sortBy==='Price'){
         const generation=catalogGeneration;clearTimeout(window._priceOrderTimer);
         window._priceOrderTimer=setTimeout(()=>{if(generation===catalogGeneration&&activeEcosystem==='pc'&&queryConfig.sortBy==='Price')renderSortedPCCatalog();},120);
     }
+}
+
+function refreshPCPriceLabels(box){
+ const card=box.closest('.pc-game-card');if(!card)return;
+ const regional=currentCurrency===box.dataset.regionalCurrency;
+ const label=box.querySelector('.pc-price-label');if(label)label.textContent=regional?'Steam '+purchaseRegions[currentRegion][0]:'Referencia USD convertida';
+ box.querySelector('.normal-val')?.classList.toggle('hidden-el',regional?Number(box.dataset.regionalInitial)<=Number(box.dataset.regionalAmount):Number(box.dataset.normalUsd)<=Number(box.dataset.saleUsd));
+ const discount=Math.round(Number(regional?box.dataset.regionalDiscount:box.dataset.originalDiscount)||0);let badge=card.querySelector('.pc-card-discount');
+ if(discount<=0){badge?.remove();return;}
+ if(!badge){badge=document.createElement('span');badge.className='pc-card-discount';card.querySelector('.pc-card-art').append(badge);}badge.textContent='−'+discount+'%';
 }

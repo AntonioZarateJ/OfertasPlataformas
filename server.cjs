@@ -10,6 +10,7 @@ const {createGooglePlay} = require('./google-play.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
 const {prepareHTML}=require('./adsense.cjs');
+const {createPCSearch}=require('./pc-search.cjs');
 const {createReleases}=require('./releases.cjs');
 const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
@@ -37,6 +38,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
     fetchImpl=createPublicFetch(fetchImpl);
     const googlePlay = createGooglePlay(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
+    const pcSearch=createPCSearch(steamCatalog,fetchImpl);
     const releases=createReleases(fetchImpl);
     let releasesWire;
     const trustProxy=process.env.TRUST_PROXY==='1';
@@ -85,7 +87,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
@@ -99,6 +101,11 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
             }
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
+            if(url.pathname==='/api/pc-search'){
+                const q=(url.searchParams.get('q')||'').trim(),region=url.searchParams.get('region');
+                if(!q||q.length>100||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Búsqueda inválida'});return;}
+                reply(res,200,await pcSearch(q,region));return;
+            }
             if(url.pathname==='/api/pc-editions'){
                 const appid=url.searchParams.get('appid'),region=url.searchParams.get('region');
                 if(!/^\d{1,10}$/.test(appid||'')||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Juego inválido'});return;}

@@ -47,6 +47,7 @@ async function loadConsoleCatalog(reset = true) {
     const platform = activeEcosystem;
     const android = platform === 'android';
     const direct=platform==='pc';
+    if(direct&&reset)void loadPCSearchMatches();
     const region = currentRegion;
     const query = currentSearchQuery;
     const controller = new AbortController();

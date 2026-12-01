@@ -1,9 +1,9 @@
-function editionGrid(editions){
+function editionGrid(editions,pc=false){
  return '<div class="edition-grid">'+editions.map(q=>{
   const art=safeURL(q.image);
   const discount=Number.isFinite(q.regular)&&q.regular>q.price?Math.round((1-q.price/q.regular)*100):0;
-  return `<article class="edition-card ${q.selected?'edition-selected':''}" data-edition-key="${escapeHTML([q.store,q.id].join('|'))}">${art?`<img class="edition-cover" src="${escapeHTML(art)}" data-image-alternatives="${escapeHTML(JSON.stringify(q.imageAlternatives||[]))}" alt="" loading="lazy">`:'<div class="edition-cover-placeholder"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>Portada no disponible</span></div>'}
-   <div class="edition-card-label"><span>${q.productType==='addon'?'Complemento · requiere el juego':q.variantType==='base'?'Juego base':q.variantType==='bundle'?'Paquete':'Edición / colección'}</span>${q.selected?'<b>Seleccionada</b>':''}</div>
+  return `<article class="edition-card ${q.selected?'edition-selected':''}" data-price="${escapeHTML(q.price)}" data-edition-key="${escapeHTML([q.store,q.id].join('|'))}">${art?`<img class="edition-cover" src="${escapeHTML(art)}" data-image-alternatives="${escapeHTML(JSON.stringify(q.imageAlternatives||[]))}" alt="${escapeHTML(q.title)}" loading="lazy" decoding="async">`:'<div class="edition-cover-placeholder"><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>Portada no disponible</span></div>'}
+   <div class="edition-card-label"><span>${pc?pcProductBadge(q):q.productType==='addon'?'Complemento · requiere el juego':q.variantType==='base'?'Juego base':q.variantType==='bundle'?'Paquete':'Edición / colección'}</span>${q.selected?'<b>Seleccionada</b>':''}</div>
    <h4>${escapeHTML(q.title)}</h4><p>${escapeHTML(q.edition||'')}</p><div class="edition-price">${discount?`<del>${escapeHTML(nativeMoney(q.regular,q.currency))}</del><span>−${discount}%</span>`:''}<strong>${escapeHTML(nativeMoney(q.price,q.currency))}</strong></div>
    <small>${escapeHTML(q.store)}</small><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ver en la tienda ↗</a></article>`;
  }).join('')+'</div>';

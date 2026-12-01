@@ -46,6 +46,8 @@
 
                 const normalEl = box.querySelector('.normal-val');
                 const saleEl = box.querySelector('.sale-val');
+                refreshPCPriceLabels(box);
+                const label=box.querySelector('.pc-price-label');if(label)label.textContent=currentCurrency===box.dataset.regionalCurrency?'Steam '+purchaseRegions[currentRegion][0]:'Referencia USD convertida';
 
                 if (normalEl && normalUsd) normalEl.textContent = currentCurrency===box.dataset.regionalCurrency?new Intl.NumberFormat('es-MX',{style:'currency',currency:currentCurrency}).format(Number(box.dataset.regionalInitial)):formatPrice(normalUsd, false);
                 if (saleEl && !isFreeCard && saleUsd) saleEl.textContent = currentCurrency === box.dataset.regionalCurrency ? new Intl.NumberFormat('es-MX', { style: 'currency', currency: currentCurrency }).format(Number(box.dataset.regionalAmount)) + ' ' + currentCurrency : formatPrice(saleUsd, true);

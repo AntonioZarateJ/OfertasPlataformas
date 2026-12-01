@@ -11,14 +11,7 @@ function renderPCStoreControls() {
     select.replaceChildren(new Option('Todas las tiendas oficiales', 'all'));
     for (const [id, name] of entries) select.add(new Option(name, id));
     select.value = queryConfig.storeID || 'all';
-    const links = document.getElementById('pcExternalLinks');
-    links.replaceChildren();
-    const label = document.createElement('span'); label.textContent = 'Buscar keys ↗'; links.append(label);
-    for (const market of KEY_MARKETS_CATALOG.slice(0,4)) {
-        const anchor = document.createElement('a'); anchor.textContent = market.name;
-        anchor.href = safeURL(market.buildUrl(currentSearchQuery || '', 'pc'));
-        anchor.target = '_blank'; anchor.rel = 'noopener noreferrer'; links.append(anchor);
-    }
+
 }
 function selectPCStore() {
     const id = document.getElementById('pcStoreSelect').value;

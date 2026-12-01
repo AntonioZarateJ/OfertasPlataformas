@@ -77,8 +77,6 @@
         let storesMap = {};
         let activeChip = 'top'; // 'top', 'free', 'gems', 'aaa', 'deep', 'all', 'custom', 'search'
         let activeEcosystem = 'pc'; // 'pc', 'xbox', 'ps', 'switch'
-        let modalKeyPlatform = 'pc';
-        let activeModalTab = 'official'; // 'official' o 'keys'
         let currentDeals = [];
         let allFreeGamesCache = [];
         let activeFreePlatform = 'all';
@@ -129,65 +127,6 @@
                 searchSuffix: 'Nintendo Switch'
             }
         };
-
-        // Catálogo curado de Mercados de Keys con buena reputación y filtros de seguridad
-        const KEY_MARKETS_CATALOG = [
-            {
-                id: 'eneba',
-                name: 'Eneba',
-                badge: 'Popular en México / LATAM',
-                trustScore: '99.4% Seguro',
-                paymentInfo: 'Acepta OXXO, PayPal, Tarjetas y SPEI',
-                discountFactor: 0.82, // Estimación competitiva respecto al precio oficial
-                color: 'from-purple-600 to-indigo-600',
-                icon: 'fa-solid fa-bolt',
-                buildUrl: (title, plat) => `https://www.eneba.com/latam/store/all?text=${encodeURIComponent(title + ' ' + ECOSYSTEM_META[plat].searchSuffix)}&sortBy=PRICE_ASC`
-            },
-            {
-                id: 'cdkeys',
-                name: 'CDKeys',
-                badge: 'Venta Directa (Sin Vendedores Terceros)',
-                trustScore: '99.8% Seguro',
-                paymentInfo: 'Tienda directa sin comisiones ocultas • Entrega inmediata',
-                discountFactor: 0.80,
-                color: 'from-sky-500 to-blue-600',
-                icon: 'fa-solid fa-shield-heart',
-                buildUrl: (title, plat) => `https://www.cdkeys.com/catalogsearch/result/?q=${encodeURIComponent(title + ' ' + (plat === 'pc' ? 'PC' : plat))}`
-            },
-            {
-                id: 'instantgaming',
-                name: 'Instant Gaming',
-                badge: 'Precios Bajos en lanzamientos AAA',
-                trustScore: '99.2% Seguro',
-                paymentInfo: 'Soporte 24/7 y verificación instantánea de región',
-                discountFactor: 0.84,
-                color: 'from-orange-500 to-rose-600',
-                icon: 'fa-solid fa-fire-flame-simple',
-                buildUrl: (title, plat) => `https://www.instant-gaming.com/es/busquedas/?query=${encodeURIComponent(title + ' ' + (plat === 'pc' ? '' : plat))}`
-            },
-            {
-                id: 'g2a',
-                name: 'G2A Marketplace',
-                badge: 'Mayor Catálogo Mundial de Keys',
-                trustScore: 'Verificar Vendedor >99%',
-                paymentInfo: 'Usa siempre G2A Shield y revisa etiqueta GLOBAL / LATAM',
-                discountFactor: 0.85,
-                color: 'from-amber-500 to-orange-600',
-                icon: 'fa-solid fa-globe',
-                buildUrl: (title, plat) => `https://www.g2a.com/es/search?query=${encodeURIComponent(title + ' ' + ECOSYSTEM_META[plat].searchSuffix)}&sort=price-lowest-first`
-            },
-            {
-                id: 'kinguin',
-                name: 'Kinguin',
-                badge: 'Especialista en Keys de Steam y Xbox',
-                trustScore: '98.9% Seguro',
-                paymentInfo: 'Protección al comprador disponible',
-                discountFactor: 0.86,
-                color: 'from-emerald-500 to-teal-600',
-                icon: 'fa-solid fa-crown',
-                buildUrl: (title, plat) => `https://www.kinguin.net/listing?phrase=${encodeURIComponent(title + ' ' + ECOSYSTEM_META[plat].searchSuffix)}&sort=price.lowest`
-            }
-        ];
 
         // Palabras clave de franquicias frecuentemente disponibles en Game Pass / PS Plus
         const SUBSCRIPTION_HINTS = [
@@ -267,9 +206,5 @@
         const priceComparisonBars = document.getElementById('priceComparisonBars');
         const multiStoreList = document.getElementById('multiStoreList');
         const modalStoresCount = document.getElementById('modalStoresCount');
-        const tabOfficialBtn = document.getElementById('tabOfficialBtn');
-        const tabKeysBtn = document.getElementById('tabKeysBtn');
         const officialStoresPanel = document.getElementById('officialStoresPanel');
-        const keyMarketsPanel = document.getElementById('keyMarketsPanel');
-        const keyStoresList = document.getElementById('keyStoresList');
 
