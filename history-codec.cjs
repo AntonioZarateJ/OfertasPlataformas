@@ -1,4 +1,4 @@
-// Compact persistent representation; public API still returns complete daily points.
+
 function encodeHistory(entry) {
     const {points=[],...meta}=entry;
     const since=points[0]?.date;

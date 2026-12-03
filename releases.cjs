@@ -31,7 +31,7 @@ function createReleases(fetchImpl,{now=Date.now}={}){
    ['PlayStation',async()=>{
     const url=new URL('https://web.np.playstation.com/api/graphql/v1//op');url.searchParams.set('operationName','categoryGridRetrieve');url.searchParams.set('variables',JSON.stringify({id:'3bf499d7-7acf-4931-97dd-2667494ee2c9',pageArgs:{size:100,offset:0},sortBy:{name:'conceptReleaseDate',isAscending:true},filterBy:[],facetOptions:[],maxResults:null}));url.searchParams.set('extensions',JSON.stringify({persistedQuery:{version:1,sha256Hash:'88c0b9a1273c6d320c51cd73e390924e21ae28bf09f01cde8b84b1034b16cd03'}}));
     const data=await json(url,null,{'x-psn-store-locale-override':'es-MX'});const products=data.data?.categoryGridRetrieve?.products;if(!Array.isArray(products))throw Error('Formato PlayStation');
-    // The grid omits release dates. Read a bounded set of exact product pages, in groups of three.
+
     const selected=products.filter(p=>/^[A-Z0-9_-]{10,80}$/.test(p.id)&&!/(?:deluxe|premium|collector|ultimate|digital artbook)/i.test(p.name)).slice(0,24);const rows=[];let failures=0;
     for(let i=0;i<selected.length&&!loadDeadline.aborted;i+=3){const group=await Promise.allSettled(selected.slice(i,i+3).map(async p=>{const r=await fetchImpl('https://store.playstation.com/es-mx/product/'+p.id,{signal:AbortSignal.any([AbortSignal.timeout(4000),loadDeadline])});if(!r.ok)throw Error('Ficha PlayStation');return playstationRelease(await r.text(),p.id);}));for(const result of group){if(result.status==='fulfilled'&&result.value)rows.push(result.value);else failures++;}}
     if(selected.length&&!rows.length)throw Error('Fechas PlayStation');rows.partial=failures>0||loadDeadline.aborted;return rows;

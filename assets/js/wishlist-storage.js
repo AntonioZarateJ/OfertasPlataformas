@@ -1,4 +1,4 @@
-        // --- FUNCIONES DE PERSISTENCIA HÍBRIDA (LOCALSTORAGE + FIREBASE CLOUD) ---
+
         function loadCloudStateFromStorage() {
             try {
                 const rawWish = localStorage.getItem(WISHLIST_STORAGE_KEY);
@@ -178,7 +178,7 @@
             if (mobBadge) mobBadge.textContent = total;
             if (drawerTotal) drawerTotal.textContent = total;
 
-            // Evaluar cuántas alertas de precio ya se cumplieron
+
             const triggered = list.filter(wishlistGoalReached);
             const topAlertBadge = document.getElementById('triggeredAlertsTopBadge');
             const topAlertCount = document.getElementById('triggeredAlertsCount');

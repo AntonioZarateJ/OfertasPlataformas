@@ -1,4 +1,4 @@
-        // --- 4. MOTOR DUAL DE "🎁 JUEGOS 100% GRATIS" (EPIC / STEAM / GOG / CONSOLAS) ---
+
         async function loadFreeGamesMode() {
             cancelCatalogRequest();
             const generation = catalogGeneration;
@@ -28,7 +28,7 @@
                 ]);
 
                 if (generation !== catalogGeneration || activeChip !== 'free') return;
-                // Unificar ambas fuentes en formato común
+
                 const normalizedCS = cheapSharkFree.map(deal => {
                     const stName = storesMap[deal.storeID]?.name || (deal.storeID === '25' ? 'Epic Games Store' : 'Steam / PC');
                     let platKey = 'pc';
@@ -73,7 +73,7 @@
                     };
                 });
 
-                // Combinar evitando títulos duplicados
+
                 const seenTitles = new Set();
                 const merged = [];
                 [...normalizedCS, ...normalizedGP, ...CURATED_FREE_GIVEAWAYS.map(c => ({
@@ -157,13 +157,13 @@
                              class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0d1620] via-transparent to-black/30"></div>
 
-                        <!-- Etiqueta 100% Gratis -->
+
                         <div class="absolute bottom-2.5 left-2.5 bg-emerald-500 text-gray-950 font-black px-2.5 py-1 text-xs rounded-lg shadow-lg flex items-center gap-1">
                             <i class="fa-solid fa-gift"></i>
                             <span>${freeItem.isDirectory ? 'Explorar regalos' : '¡100% GRATIS!'}</span>
                         </div>
 
-                        <!-- Plataforma -->
+
                         <div class="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-md text-emerald-300 border border-emerald-500/40 text-[10px] font-bold px-2.5 py-1 rounded-lg">
                             ${escapeHTML(freeItem.storeName)}
                         </div>

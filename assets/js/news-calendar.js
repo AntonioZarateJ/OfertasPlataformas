@@ -214,5 +214,5 @@ async function loadCalendarReleases(){
  try{const response=await fetch('/api/releases',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Agenda');const data=await response.json();if(!Array.isArray(data.items))throw Error('Agenda');data.items.slice(0,600).forEach(appendCalendarRelease);renderCalendarMonth();status.textContent=data.items.length+' lanzamientos consultados · próximos 90 días · '+(data.stale?'última consulta disponible':new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(data.checkedAt))+' · cobertura parcial';if(data.sources?.some(s=>s.status!=='ok'))status.textContent+=' · alguna tienda no respondió';}
  catch{status.textContent='Mostrando anuncios revisados. No se pudo actualizar la agenda de tiendas.';}
 }
-// Do not request store catalogues while the visitor is viewing subscriptions.
+
 const calendarObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadCalendarReleases();calendarObserver.disconnect();}},{rootMargin:'100px'});calendarObserver.observe(calendarRoot);

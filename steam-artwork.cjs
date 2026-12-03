@@ -30,7 +30,7 @@ async function enrichSteamArtwork(editions,region,fetchImpl){
    cache.set(quote.id,{images,expires:Date.now()+(images.length?86400000:900000)});return images;
   })().finally(()=>pending.delete(quote.id));pending.set(quote.id,work);return work;
  }
- // Trabajo acotado: las portadas nunca disparan un barrido del catálogo.
+
  const targets=editions.filter(q=>/^(?:bundle|sub):\d+$/.test(q.id)&&!q.image).slice(0,8);
  for(let offset=0;offset<targets.length;offset+=3)await Promise.all(targets.slice(offset,offset+3).map(async quote=>{
   const images=await artwork(quote);if(images.length){quote.image=images[0];quote.imageAlternatives=images.slice(1);}

@@ -228,8 +228,8 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             }
             let name;try{name=decodeURIComponent(url.pathname);}catch{reply(res,400,{error:'Ruta inválida'});return;}
             const relative = name === '/' ? 'index.html' : ['/como-comparamos', '/radar-mexico'].includes(name) ? name.slice(1) + '.html' : name.slice(1);
-            // Publicar sólo la interfaz; nunca exponer el servidor ni node_modules.
-            const isPublicAsset = name => /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || name === 'assets/brand/radarplay.svg';
+
+            const isPublicAsset = name => /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || /^assets\/brand\/(radarplay|santa-hat)\.svg$/.test(name);
             if (!publicPages.has(relative) && !isPublicAsset(relative)) {
                 reply(res, 404, { error: 'Recurso no encontrado' }); return;
             }

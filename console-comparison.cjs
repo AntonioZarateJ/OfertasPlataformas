@@ -39,7 +39,7 @@ let variants=variantRequest?await variantRequest:null;
   if(seen.has(key)||(source==='official'&&q.kind!=='official')||!Number.isFinite(q.price)||q.price<0||/random|try to get|account|cuenta/i.test(q.title))return false;
   seen.add(key);return true;
  });
- // Switch y Switch 2 no forman una misma oferta, aunque compartan título.
+
  const hardware=edition=>/switch[ _]*2/i.test(edition||'')?'switch2':/switch/i.test(edition||'')?'switch':null;
  const selectedHardware=platform==='switch'?hardware(chosen?.edition):null;
  const exact=valid.filter(q=>(String(q.id)===String(id)&&q.store===store||signature(q.title)===canonical) &&

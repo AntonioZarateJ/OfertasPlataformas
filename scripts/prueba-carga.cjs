@@ -4,7 +4,7 @@ const path = require('node:path');
 const {performance, monitorEventLoopDelay} = require('node:perf_hooks');
 const {setTimeout: delay} = require('node:timers/promises');
 
-// Solo destinos propios: la carga alta siempre utiliza un servidor aislado con tiendas simuladas.
+
 const RENDER = 'https://salesplataforms.onrender.com';
 const ROOT = path.resolve(__dirname, '..');
 const profiles = {
@@ -61,7 +61,7 @@ async function worker() {
     sampler.unref();
     const cpuStart = process.cpuUsage();
     const server = createServer({fetchImpl: async (input, options) => {
-        // No se utiliza fetch real. Mantiene la cola, caché y controles del servidor de producción.
+
         const url = new URL(input);
         if (url.hostname !== 'www.cheapshark.com' || url.pathname !== '/api/1.0/deals') throw Error('Fuente no simulada');
         upstreamCalls++;
@@ -94,7 +94,7 @@ function childMessage(child, type, timeout = 10000) {
 }
 
 async function localStage(profile, concurrency) {
-    // No heredar configuración de producción, confianza en proxies ni credenciales del proceso padre.
+
     const env = {SystemRoot: process.env.SystemRoot, WINDIR: process.env.WINDIR, TEMP: process.env.TEMP, TMP: process.env.TMP, TRUST_PROXY: '0'};
     const child = fork(__filename, ['--worker'], {env, stdio: ['ignore', 'ignore', 'inherit', 'ipc']});
     try {
@@ -111,7 +111,7 @@ async function localStage(profile, concurrency) {
         const stats = childMessage(child, 'stats'); child.send('stats');
         return {profile, ...result, server: (await stats).data};
     } finally {
-        // Se termina exclusivamente el proceso hijo creado por esta etapa, no el servidor del usuario.
+
         if (child.exitCode === null) {
             await new Promise(resolve => {
                 const timer = setTimeout(() => {child.kill();}, 2000);
@@ -132,7 +132,7 @@ async function run(mode = 'local') {
         : ['Comprobación breve de Render, no prueba máxima ni de carga sostenida.', 'Solo página inicial; no se prueban APIs, Firebase ni tiendas.']};
     if (mode === 'render') {
         console.log('Render: máximo 19 peticiones contando el arranque, 3 simultáneas; se detiene si hay errores. Sin consultas a tiendas ni Firebase.');
-        // Separar el arranque en frío de las muestras de tráfico normal.
+
         report.coldStart = await measure(RENDER, {concurrency: 1, rounds: 1, timeout: 65000, route: () => '/', stopOnFailure: true});
         if (report.coldStart.errorPercent === 0) {
             for (const concurrency of [1, 2, 3]) {
@@ -147,7 +147,7 @@ async function run(mode = 'local') {
         for (const [profile, settings] of Object.entries(profiles)) {
             for (const concurrency of settings.stages) {
                 const row = await localStage(profile, concurrency); report.rows.push(row); printRow(row);
-                // No continuar subiendo cuando aparecen rechazos o una espera excesiva.
+
                 if (row.errorPercent > 0 || row.successP95Ms > 8000) break;
             }
         }

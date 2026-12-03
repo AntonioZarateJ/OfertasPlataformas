@@ -1,4 +1,4 @@
-// Búsqueda reanudable: nunca cae a un barrido de cientos de páginas.
+
 async function discountPosition(params, fetchImpl=fetch, state={}, {maxRequests=4,budgetMs=8000}={}) {
     const target=Number(params.get('discount')),ascending=params.get('desc')==='1';
     if(!Number.isInteger(target)||target<0||target>100)throw Error('Porcentaje inválido');

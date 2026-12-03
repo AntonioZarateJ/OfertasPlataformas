@@ -1,4 +1,4 @@
-// Store selection is sent upstream so pagination covers the selected catalogue.
+
 function getPCStoreIDs() {
     const selected = queryConfig.storeID || 'all';
     return selected !== 'all' ? [selected] : [...new Set(['1', ...Object.keys(storesMap).filter(id => storesMap[id].active !== false)])];

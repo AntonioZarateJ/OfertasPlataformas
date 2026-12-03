@@ -2,7 +2,7 @@
  const titleKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f™®]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
  function familyTitle(value){
   const original=String(value||'').replace(/[™®«»]/g,'').trim();let title=original;
-  // Algunas tiendas repiten el nombre de la saga antes de «Edition».
+
   const repeated=title.match(/^(.*\S)\s+([a-z0-9]+)\s+Edition$/i);
   if(repeated&&titleKey(repeated[1]).endsWith(titleKey(repeated[2])))title=repeated[1];
   title=title.replace(/\s*[:\-–]?\s+(?:(?:digital|edici[oó]n)\s+)*(?:deluxe|ultimate|premium|standard|legendary|gold|complete)\s*(?:(?:edition|edici[oó]n|pack)\b.*)?$/i,'').replace(/\s+steam\s+edition$/i,'').trim();

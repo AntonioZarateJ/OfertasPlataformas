@@ -35,7 +35,7 @@ test('CheapShark serializa, comparte caché y respeta la pausa del proveedor',as
  const before=calls;
  const paused=await client(a+'&pageNumber=4');assert.equal(paused.status,429);assert.equal(paused.headers.get('Retry-After'),'10');
  assert.equal(calls,before);
- assert.equal((await client(a)).status,200); // Se permite leer la caché durante la pausa.
+ assert.equal((await client(a)).status,200);
  time+=11000;limited=false;assert.equal((await client(a+'&pageNumber=4')).status,200);
 });
 
@@ -165,7 +165,7 @@ test('La interfaz continúa la búsqueda sin barridos y muestra ediciones visibl
   await expect(page.locator('#loadingState')).toBeHidden({timeout:10000});
   await expect(page.locator('#catalogError')).not.toBeVisible();
   await page.locator('[data-ecosystem="switch"]').click();
-  // El catálogo completo incluye Minecraft aunque no esté rebajado.
+
   await page.locator('[data-chip="all"]').click();
   await page.locator('.console-compare').click();
   await expect(page.locator('.edition-card')).toHaveCount(3);

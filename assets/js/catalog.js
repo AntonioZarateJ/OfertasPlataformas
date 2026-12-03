@@ -109,7 +109,7 @@ function renderSortedPCCatalog(){
         return box&&box.dataset.regionalCurrency===currentCurrency?Number(box.dataset.regionalAmount):Number(game.salePrice)*(exchangeRates[currentCurrency]||1);
     };
     currentDeals.sort((a,b)=>order==='Price'?price(a)-price(b):(Number(b[field])||0)-(Number(a[field])||0));
-    // Move existing nodes: preserve images, listeners and regional quotes without fetching again.
+
     let cursor=gamesGrid.firstElementChild;
     currentDeals.forEach(game=>{
         const card=cards.get(key(game));
@@ -137,7 +137,7 @@ function renderSortedPCCatalog(){
             updatePCSearchHeading();
         }
 
-        // Botón Cargar más
+
         loadMoreBtn.addEventListener('click', async () => {
             if (isLoadingMore || ['free', 'wishlist'].includes(activeChip)) return;
             isLoadingMore = true;

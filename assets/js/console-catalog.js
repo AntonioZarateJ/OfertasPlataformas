@@ -2,8 +2,8 @@ let consoleResult = null;
 let consoleVisible = 60;
 let consoleNext = {};
 let consoleLoading = false;
-// El orden remoto pertenece a la consulta y su cursor. El orden visual puede
-// cambiar sin reiniciar ni mezclar páginas obtenidas con distintos órdenes.
+
+
 let consoleFetchSort = 'relevance';
 function showPCDirectNotice(){
  if(document.getElementById('pcDirectNotice'))return;

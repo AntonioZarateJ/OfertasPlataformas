@@ -1,4 +1,4 @@
-        // --- INICIO ---
+
         window.addEventListener('DOMContentLoaded', async () => {
             loadCloudStateFromStorage();
             updateDrawerLabels();
@@ -9,12 +9,12 @@
             const platform = params.get('plataforma');
             if (query && Object.hasOwn(sharedPlatforms, platform)) selectEcosystem(platform, query);
             else selectSmartChip('top');
-            // El catálogo no espera a servicios auxiliares.
+
             void loadExchangeRates();
             void loadStoresCatalog();
         });
 
-        // --- CARGA DE TASAS DE CAMBIO Y CATÁLOGO DE TIENDAS ---
+
         async function loadExchangeRates() {
             try {
                 const data = await requestJSON(EXCHANGE_API, { ttl: 3600000 });

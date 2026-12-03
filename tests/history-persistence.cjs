@@ -30,7 +30,7 @@ test('Reconsultar el mismo precio no escribe de nuevo; las revisiones automátic
   const stored=Object.values(JSON.parse(await fs.readFile(file,'utf8')))[0];
   assert.equal(stored.accessedAt,time+10000);assert.equal(writes,2);assert.equal(stored.points.length,2);
   await record('pc|MX',[q],time+86400000+10000);
-  assert.equal(writes,3); // One daily activity update keeps a genuinely consulted series active.
+  assert.equal(writes,3);
   await record('pc|MX',[q],time+86400000+20000);assert.equal(writes,3);
  }finally{await fs.unlink(file).catch(()=>{});}
 });
@@ -117,7 +117,7 @@ test('Firestore autentica en servidor y reintenta conflictos sin sobrescribir ot
     assert.equal(result.get('sample').points.length,2);
     assert.equal(commitCalls,2);
     assert.equal(tokenCalls,1);
-    assert.equal(reads,2); // Initial read is reused; the conflict requires one fresh read.
+    assert.equal(reads,2);
     assert.equal(createFirestoreHistory({env:{}}),null);
 });
 

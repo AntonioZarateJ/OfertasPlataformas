@@ -30,6 +30,6 @@ async function loadHomeAgenda(){
             copy.append(when,title);link.append(icon,copy);list.append(link);
         }
         homeAgenda.hidden=false;
-    }catch{/* The store catalogue remains usable while the agenda is unavailable. */}
+    }catch{ }
 }
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();void loadHomeAgenda();}},{rootMargin:'150px'});observer.observe(document.querySelector('.catalog-discovery'));}else void loadHomeAgenda();

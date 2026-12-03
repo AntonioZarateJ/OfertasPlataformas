@@ -9,13 +9,13 @@
     <meta name="description" content="Encuentra juegos para PC, Xbox, PlayStation y Nintendo Switch. Compara precios de tiendas oficiales y mercados de keys y guarda tus favoritos en RadarPlay.">
     <meta name="theme-color" content="#0e1525">
     <link rel="icon" type="image/svg+xml" href="assets/brand/radarplay.svg">
-    <!-- Tailwind CSS -->
+
     <link rel="stylesheet" href="assets/css/tailwind.css">
-    <!-- FontAwesome Icons -->
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
 
 
@@ -24,10 +24,11 @@
     <link rel="stylesheet" href="assets/css/price-insights.css">
     <link rel="stylesheet" href="assets/css/pc-catalog.css">
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
+<link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-steam-blue selection:text-steam-bg">
 
-    <!-- 1. TOP STATUS BAR -->
+
     <div id="statusStrip" class="bg-[#070a11] border-b border-white/5 text-xs py-1.5 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center gap-3">
@@ -53,11 +54,11 @@
         </div>
     </div>
 
-    <!-- 2. NAVBAR PRINCIPAL (LOGO + BUSCADOR PREDICTIVO + WISHLIST + MONEDA) -->
+
     <header id="siteHeader" class="bg-[#0e1525]/95 backdrop-blur-md border-b border-white/10 sticky top-0 z-40 shadow-2xl">
         <div class="main-nav max-w-7xl mx-auto px-4 py-3.5 flex flex-col xl:grid xl:grid-cols-[auto_1fr_auto] items-center justify-between gap-4">
 
-            <!-- Marca -->
+
             <div class="nav-brand flex flex-wrap items-center justify-between gap-3 w-full lg:w-auto">
                 <a href="#" data-ui-click="select-smart-chip-top-link" class="radar-brand-link flex items-center gap-3 group" aria-label="RadarPlay, inicio">
                     <div class="radar-brand-mark" aria-hidden="true">
@@ -70,7 +71,7 @@
                 </a>
             </div>
 
-            <!-- Selector Global de Plataforma / Ecosistema (Fase 2) -->
+
             <div class="nav-platforms grid grid-cols-2 sm:flex items-center bg-[#090d16] p-1 rounded-xl border border-white/10 w-full lg:w-auto justify-between sm:justify-center gap-1">
                 <button type="button" data-ecosystem="pc" data-ui-click="select-ecosystem-pc"
                     class="plat-pill active-pc flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-extrabold border border-transparent flex items-center justify-center gap-1.5">
@@ -82,7 +83,7 @@
                 <button type="button" class="plat-pill px-3 py-2 text-xs rounded-lg" data-ecosystem="switch" data-ui-click="select-ecosystem-switch"><span class="desktop-label">Nintendo Switch</span><span class="mobile-label">Switch</span></button>
             </div>
 
-            <!-- Buscador Predictivo en Vivo (Cualquier juego con o sin oferta) -->
+
             <div class="nav-search relative w-full xl:col-span-3 xl:row-start-2">
                 <form data-ui-submit="handle-search-submit" class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
@@ -93,16 +94,16 @@
                         <i class="fa-solid fa-circle-xmark"></i>
                     </button>
                 </form>
-                <!-- Dropdown Predictivo -->
+
                 <div id="searchDropdown" class="hidden-el absolute left-0 right-0 mt-1.5 bg-[#0f172a] border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden z-50 divide-y divide-white/5">
                     <div id="searchDropdownContent" role="listbox" aria-label="Sugerencias de juegos"></div>
                 </div>
             </div>
 
-            <!-- Selector de Divisa + Botones Cloud / Wishlist (Fase 3) -->
+
             <div class="nav-actions flex items-center gap-2.5 w-full xl:w-auto justify-end xl:col-start-3 xl:row-start-1">
 
-                <!-- Botón Wishlist & Alertas -->
+
                 <button type="button" data-ui-click="open-wishlist-drawer"
                     class="bg-[#162032] hover:bg-[#1e2c44] text-white border border-rose-500/40 rounded-xl py-2 px-3.5 text-xs font-bold transition flex items-center gap-2 shadow-lg flex-shrink-0"
                     id="wishlistButton" aria-label="Mis favoritos y alertas" title="Mis favoritos y alertas">
@@ -114,7 +115,7 @@
                     <span id="navWishlistCount" class="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">0</span>
                 </button>
 
-                <!-- Botón Cuenta / Cloud -->
+
                 <button type="button" data-ui-click="open-cloud-config-modal"
                     id="userAccountBtn"
                     class="bg-[#162032] hover:bg-[#1e2c44] text-sky-300 border border-sky-500/40 rounded-xl py-2 px-3 text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0"
@@ -124,7 +125,7 @@
                 </button>
 
                 <label class="region-control locale-control"><img id="regionFlag" src="assets/flags/MX.svg" alt="" width="24" height="18"><span>Región de compra</span><select id="regionSelect" aria-label="Región de compra"><option value="MX">México</option><option value="US">Estados Unidos</option><option value="ES">España</option><option value="GB">Reino Unido</option><option value="BR">Brasil</option><option value="JP">Japón</option></select></label>
-                <!-- Selector de Divisa -->
+
                 <label class="currency-control locale-control"><img id="currencyFlag" src="assets/flags/MX.svg" alt="" width="24" height="18"><span>Moneda</span>
                     <select id="currencySelect" aria-label="Seleccionar divisa"
                         class="w-full bg-[#162032] hover:bg-[#1e2c44] text-white border border-sky-500/40 rounded-xl py-2 px-3 text-xs font-semibold focus:outline-none focus:border-sky-400 cursor-pointer transition">
@@ -148,13 +149,13 @@
 
     <div class="catalog-context">
     </div>
-    <!-- 3. BARRA HORIZONTAL DE PÍLDORAS INTELIGENTES (REEMPLAZA A LA BARRA LATERAL CONFUSA) -->
+
     <section class="bg-[#101726]/90 border-b border-white/10 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 py-3">
 
             <div class="catalog-toolbar flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
 
-                <!-- Fila de Píldoras de 1 Clic -->
+
                 <div class="catalog-mode-tabs flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 no-scrollbar">
                     <button type="button" data-chip="top" data-ui-click="select-smart-chip-top"
                         class="smart-chip active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-white/10 bg-steam-base text-gray-200 flex items-center gap-2">
@@ -174,7 +175,7 @@
                     </button>
                 </div>
 
-                <!-- Controles derechos: Ordenar + Botón Filtros Ocultos -->
+
                 <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-1 xl:pt-0 border-t border-white/5 xl:border-none">
                                 <div id="pcStoreBar" class="pc-store-bar">
               <label for="pcStoreSelect"><i class="fa-solid fa-store"></i> Tienda <select id="pcStoreSelect" class="pc-store-select" data-ui-change="select-pc-store"><option value="all">Todas las tiendas oficiales</option><option value="1">Steam</option><option value="25">Epic Games Store</option><option value="7">GOG</option></select></label>
@@ -210,7 +211,7 @@
                 </details>
             </div>
 
-            <!-- CAJÓN DESPLEGABLE OCULTO: "AJUSTES FINOS" (SOLO SE VE SI EL USUARIO LO ABRE) -->
+
             <div id="fineTuneDrawer" class="hidden-el refined-filters">
               <div class="filter-panel-heading"><div><span>AFINA LOS RESULTADOS</span><h3>Elige qué quieres encontrar</h3></div><button type="button" data-ui-click="reset-fine-tune-filters">Restablecer filtros</button></div>
               <div class="refined-filter-grid">
@@ -221,7 +222,7 @@
             </div>
 
 
-            <!-- SUB-BARRA ESPECIAL PARA JUEGOS 100% GRATIS -->
+
             <div id="freeGamesSubBar" class="hidden-el mt-3 pt-3 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-xs font-bold text-emerald-400 mr-1"><i class="fa-solid fa-filter mr-1"></i>Filtrar Regalos:</span>
@@ -242,9 +243,9 @@
         </div>
     </section>
 
-    <!-- 4. CONTENEDOR PRINCIPAL DEL CATÁLOGO -->
+
     <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
-        <!-- Encabezado Dinámico del Catálogo -->
+
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-[#11192a]/90 border border-white/10 rounded-2xl p-4 shadow-lg">
             <div class="flex items-center gap-3.5">
                 <div id="modeIconBox" class="w-11 h-11 rounded-xl border flex items-center justify-center text-xl bg-sky-500/15 border-sky-500/30 text-sky-400">
@@ -289,13 +290,13 @@
             <div class="home-agenda-layout"><div class="home-agenda-days"></div><div class="home-agenda-items"></div></div>
         </section>
 
-        <!-- Estado de Carga -->
+
         <div id="loadingState" class="hidden-el flex flex-col items-center justify-center py-20">
             <div id="catalogLoadingMark" class="catalog-loading-mark" aria-hidden="true"></div>
             <p id="loadingText" role="status" aria-live="polite" class="text-sm text-sky-400 font-semibold">Cargando juegos… Espera un momento.</p>
         </div>
 
-        <!-- Estado Vacío -->
+
         <div id="emptyState" class="hidden-el text-center py-16 bg-[#11192a]/60 border border-white/10 rounded-2xl p-6">
             <div class="w-14 h-14 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center mx-auto mb-3 text-2xl">
                 <i class="fa-solid fa-gamepad"></i>
@@ -321,7 +322,7 @@
           </div>
           <details class="source-details"><summary>Fuentes consultadas y alcance de la búsqueda</summary><div id="consoleSources"></div><p id="consoleScope"></p></details>
         </section>
-        <!-- Grid de Tarjetas -->
+
         <div id="pcOtherStoresHeading" class="pc-other-stores" hidden><h2>Otras tiendas</h2><span>Precios y ediciones de los demás distribuidores</span></div>
         <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
         <section id="catalogBatchBar" class="catalog-batch-bar" hidden aria-label="Juegos recién añadidos">
@@ -329,7 +330,7 @@
             <div><button type="button" id="catalogBatchShowNew" data-ui-click="show-catalog-batch">Ver recién añadidos</button><button type="button" id="catalogBatchShowAll" data-ui-click="show-entire-catalog" hidden>Volver a todos</button><button type="button" class="catalog-batch-dismiss" data-ui-click="dismiss-catalog-batch" aria-label="Cerrar aviso de juegos añadidos">×</button></div>
         </section>
 
-        <!-- Paginación / Cargar Más -->
+
         <div id="loadMoreContainer" class="hidden-el mt-8 flex flex-col items-center gap-2">
             <p id="paginationInfo" class="text-xs text-gray-400"></p>
             <button type="button" id="loadMoreBtn"
@@ -342,11 +343,11 @@
         <p id="catalogEndStatus" class="hidden-el catalog-end-status" role="status">Ya viste los juegos disponibles para esta búsqueda.</p>
     </main>
 
-    <!-- 5. MODAL ANALÍTICO: DETECTOR DE MÍNIMO HISTÓRICO + COMPARADOR MULTITIENDA + ALERTAS (FASE 3) -->
+
     <div id="analyticsModal" class="hidden-el fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
         <div class="bg-[#101826] border border-sky-500/40 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl my-auto max-h-[92vh] flex flex-col">
 
-            <!-- Banner superior del Modal -->
+
             <div class="relative h-44 sm:h-52 bg-steam-dark flex-shrink-0 overflow-hidden">
                 <img id="modalHeaderImg" src="" alt="Game Banner" class="w-full h-full object-cover opacity-40 blur-[2px] scale-105">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#101826] via-[#101826]/60 to-transparent"></div>
@@ -384,7 +385,7 @@
                 </div>
             </div>
 
-            <!-- Cuerpo del Modal -->
+
             <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
 
                 <div id="modalLoading" class="flex flex-col items-center justify-center py-12">
@@ -394,10 +395,10 @@
 
                 <div id="modalDataContent" class="hidden-el space-y-5">
 
-                    <!-- Detector de Mínimo Histórico -->
 
 
-                    <!-- CONFIGURADOR DE ALERTA DE PRECIO (FASE 3: "AVÍSAME CUANDO BAJE") -->
+
+
                     <div id="pcPriceGoal" class="bg-gradient-to-r from-[#131d31] via-[#17223b] to-[#131d31] border border-sky-500/30 rounded-xl p-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="flex items-start gap-3">
@@ -437,7 +438,7 @@
         </div>
     </div>
 
-    <!-- 6. CAJÓN LATERAL (DRAWER) DE WISHLIST Y ALERTAS DE PRECIO (FASE 3) -->
+
     <div id="wishlistDrawerModal" class="hidden-el fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm">
         <div class="bg-[#0e1626] border-l border-white/10 w-full max-w-md h-full flex flex-col shadow-2xl">
             <div class="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-[#090e19]">
@@ -455,7 +456,7 @@
                 </button>
             </div>
 
-            <!-- Barra de acciones rápidas de Wishlist -->
+
             <div class="px-4 py-2.5 bg-[#121c30] border-b border-white/5 flex items-center justify-between text-xs">
                 <span class="text-gray-300"><strong id="drawerWishlistTotal">0</strong> juegos guardados</span>
                 <div class="flex items-center gap-2">
@@ -489,7 +490,7 @@
               <div class="wish-selects"><select id="wishPlatform" aria-label="Plataforma de favoritos" data-ui-change="filter-wishlist"><option value="all">Todas las plataformas</option><option value="pc">PC</option><option value="xbox">Xbox</option><option value="ps">PlayStation</option><option value="switch">Nintendo Switch</option></select><select id="wishOrder" aria-label="Orden o filtro de favoritos" data-ui-change="filter-wishlist"><option value="recent">Más recientes</option><option value="title">Nombre A–Z</option><option value="changed">Solo cambios de precio</option><option value="goals">Con meta de precio</option><option value="reached">Meta alcanzada</option></select></div>
               <label class="wish-hide-owned"><input id="wishHideOwned" type="checkbox" data-ui-change="filter-wishlist"> Ocultar juegos que ya tengo</label>
             </div>
-            <!-- Lista de juegos en Wishlist -->
+
             <div id="wishlistItemsContainer" class="p-4 overflow-y-auto flex-1 space-y-3"></div>
 
             <section id="wishPurchasePanel" class="wish-purchase-panel" aria-label="Lista de compra" hidden>
@@ -529,7 +530,7 @@
         </div>
     </div>
 
-    <!-- 7. MODAL DE ARQUITECTURA CLOUD, FIREBASE & DESPLIEGUE (FASE 3) -->
+
     <div id="cloudConfigModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" class="hidden-el auth-overlay">
       <section class="auth-card">
         <button type="button" class="auth-close" aria-label="Cerrar acceso" data-ui-click="close-cloud-config-modal">×</button>
@@ -563,13 +564,13 @@
     </div>
 
     <dialog id="consoleComparison" aria-labelledby="consoleComparisonTitle" class="comparison-dialog"><div class="comparison-heading"><div><p>COMPARAR OPCIONES DE COMPRA</p><h2 id="consoleComparisonTitle"></h2></div><button type="button" aria-label="Cerrar comparación" data-ui-click="close-console-comparison">×</button></div><div id="consoleComparisonBody"></div></dialog>
-    <!-- TOAST DE NOTIFICACIONES FLOTANTE -->
+
     <div id="toastNotification" class="hidden-el fixed bottom-5 right-5 z-50 bg-[#111c2d] border border-sky-400/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-bold">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
         <span id="toastMessage">Acción completada</span>
     </div>
 
-    <!-- Footer -->
+
     <footer class="bg-[#070a11] border-t border-white/5 py-6 text-center text-xs text-gray-500 mt-auto">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
             <p><strong class="radar-footer-name">Radar<span>Play</span></strong> — Compara precios de juegos. Encuentra tu próxima aventura.</p>
@@ -578,7 +579,7 @@
         <nav aria-label="Información de RadarPlay" class="flex flex-wrap justify-center gap-4 mt-4 px-4 text-sky-400"><a href="/como-comparamos" class="hover:underline">Cómo comparamos</a><a href="/privacidad" class="hover:underline">Aviso de privacidad</a><a href="/contacto" class="hover:underline">Contacto</a><a href="/eliminar-datos" class="hover:underline">Eliminar mis datos</a></nav>
     </footer>
 
-    <!-- LÓGICA JAVASCRIPT -->
+
     <script src="assets/js/core.js"></script>
     <script src="assets/js/catalog-loading.js"></script>
     <script src="assets/js/catalog-batches.js"></script>

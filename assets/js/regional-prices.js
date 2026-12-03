@@ -52,7 +52,7 @@ async function flushRegionalPrices() {
         const group = batch.slice(offset, offset + 40);
         let data = {};
         try { data = await requestJSON(`/api/steam-prices?appids=${group.map(item => item.id).join(',')}&region=${group[0].region}`, { ttl: 60000 }); }
-        catch { /* Nunca sustituir un fallo por un precio inventado. */ }
+        catch {  }
         for (const { id, region, waiters } of group) {
             const price = data?.[id]?.success && data[id]?.data?.price_overview;
             const quote = price?.currency === purchaseRegions[region][1] && Number.isFinite(price.final)

@@ -113,7 +113,7 @@ function createFirestoreHistory({fetchImpl=fetch,env=process.env}={}) {
         },
         async tracked({cleanup=true}={}) {
             const cutoff=historyCutoff();
-            // Independent small cleanup: refreshing a price must not keep unused series forever.
+
             if(cleanup){
             const stale=await request(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{
                 from:[{collectionId:'radarPriceHistory'}],where:{fieldFilter:{field:{fieldPath:'activeAt'},op:'LESS_THAN',value:{timestampValue:cutoff+'T00:00:00Z'}}},limit:36

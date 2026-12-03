@@ -22,7 +22,7 @@ function createStaticAssetCache() {
                 const raw = current?.version === version ? current.raw : await fs.readFile(file);
                 const compressed = zipped ? await compress(raw) : current?.version === version ? current.zipped : undefined;
                 const entry = {version, raw, zipped: compressed, bytes: raw.length + (compressed?.length || 0)};
-                // A simultaneous identity request must not replace an already compressed copy.
+
                 const latest = cache.get(file);
                 if (!(latest?.version === version && latest.zipped && !compressed)) cache.set(file, entry);
                 return zipped ? compressed : raw;

@@ -1,4 +1,4 @@
-        // --- ENDPOINTS ---
+
         const DEALS_API = "/api/deals";
         let pcDirectMode=false;
         const GAMES_API = "/api/games";
@@ -9,7 +9,7 @@
         const STEAM_HEADER_IMG = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/";
         const CHEAPSHARK_REDIRECT = "https://www.cheapshark.com/redirect?dealID=";
 
-        // Tasas de respaldo
+
         const FALLBACK_RATES = {
             USD: 1,
             MXN: 19.85,
@@ -34,7 +34,7 @@
             JPY: { locale: 'ja-JP', decimals: 0 }
         };
 
-        // Respaldo verificado de promociones permanentes/activas en caso de bloqueo CORS de GamerPower
+
         const CURATED_FREE_GIVEAWAYS = [
             {
                 id: "epic-weekly-1",
@@ -71,12 +71,12 @@
             }
         ];
 
-        // --- ESTADO GLOBAL ---
+
         let exchangeRates = { ...FALLBACK_RATES };
         let currentCurrency = 'MXN';
         let storesMap = {};
-        let activeChip = 'top'; // 'top', 'free', 'gems', 'aaa', 'deep', 'all', 'custom', 'search'
-        let activeEcosystem = 'pc'; // 'pc', 'xbox', 'ps', 'switch'
+        let activeChip = 'top';
+        let activeEcosystem = 'pc';
         let currentDeals = [];
         let allFreeGamesCache = [];
         let activeFreePlatform = 'all';
@@ -86,11 +86,11 @@
         let activeModalGameData = null;
         let activeModalDealContext = null;
 
-        // --- ESTADO FASE 3: WISHLIST CLOUD & ALERTAS DE PRECIO ---
+
         const WISHLIST_STORAGE_KEY = 'steampulse_wishlist_v3';
         let userWishlist = Object.create(null);
 
-        // Configuración de Ecosistemas (Fase 2)
+
         const ECOSYSTEM_META = {
             pc: {
                 name: 'PC (Steam / Epic)',
@@ -122,7 +122,7 @@
             }
         };
 
-        // Palabras clave de franquicias frecuentemente disponibles en Game Pass / PS Plus
+
         const SUBSCRIPTION_HINTS = [
             'halo', 'forza', 'gears', 'doom', 'fallout', 'skyrim', 'starfield', 'sea of thieves',
             'age of empires', 'psychonauts', 'dishonored', 'wolfenstein', 'prey', 'fable',
@@ -135,7 +135,7 @@
             return SUBSCRIPTION_HINTS.some(k => lower.includes(k));
         }
 
-        // Parámetros de consulta actuales
+
         let queryConfig = {
             onSale: '1',
             minDiscount: 0,
@@ -145,7 +145,7 @@
             sortBy: 'DealRating'
         };
 
-        // --- ELEMENTOS DOM ---
+
         const currencySelect = document.getElementById('currencySelect');
         const sortSelect = document.getElementById('sortSelect');
         const sortContainer = document.getElementById('sortContainer');
@@ -153,7 +153,7 @@
         const liveCurrencyNotice = document.getElementById('liveCurrencyNotice');
         const noticeCurrencyCode = document.getElementById('noticeCurrencyCode');
 
-        // Cajón Ajustes Finos
+
         const toggleFineTuneBtn = document.getElementById('toggleFineTuneBtn');
         const fineTuneDrawer = document.getElementById('fineTuneDrawer');
         const activeCustomFiltersDot = document.getElementById('activeCustomFiltersDot');
@@ -162,10 +162,10 @@
         const drawerRatingSlider = document.getElementById('drawerRatingSlider');
         const drawerRatingLabel = document.getElementById('drawerRatingLabel');
 
-        // Sub-barra Juegos Gratis
+
         const freeGamesSubBar = document.getElementById('freeGamesSubBar');
 
-        // Catálogo y estados
+
         const gamesGrid = document.getElementById('gamesGrid');
         const loadingState = document.getElementById('loadingState');
         const loadingText = document.getElementById('loadingText');
@@ -179,13 +179,13 @@
         const modeIconBox = document.getElementById('modeIconBox');
         const activeEcosystemBadge = document.getElementById('activeEcosystemBadge');
 
-        // Buscador
+
         const predictiveSearchInput = document.getElementById('predictiveSearchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const searchDropdown = document.getElementById('searchDropdown');
         const searchDropdownContent = document.getElementById('searchDropdownContent');
 
-        // Modal Analítico
+
         const analyticsModal = document.getElementById('analyticsModal');
         const closeAnalyticsModalBtn = document.getElementById('closeAnalyticsModalBtn');
         const modalLoading = document.getElementById('modalLoading');

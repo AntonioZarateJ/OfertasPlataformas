@@ -1,4 +1,4 @@
-// Official announcements reviewed on 2026-11-30. Dates may change.
+
 module.exports=[
   {
     "title": "Hela: of Mice & Magic",

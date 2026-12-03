@@ -84,7 +84,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#currencyFlag')).toHaveAttribute('src','assets/flags/US.svg');
         await page.locator('#regionSelect').selectOption('MX');
         await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(60);
-        // Sorting an already ordered list must leave every node in place.
+
         const moves = await page.evaluate(async()=>{
             let count=0;const observer=new MutationObserver(records=>{count+=records.length});
             observer.observe(gamesGrid,{childList:true});renderSortedPCCatalog();await Promise.resolve();observer.disconnect();return count;

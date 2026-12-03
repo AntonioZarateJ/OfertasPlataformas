@@ -37,7 +37,7 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
                             const entry=Array.isArray(value)?{points:value}:value;
                             if(entry?.offer)entry.offer={...entry.offer,id:String(id)};
                             data.set(canonical,mergeHistory(data.get(canonical),entry));
-                        } catch { /* Skip malformed legacy series. */ }
+                        } catch {  }
                     }
                 } catch {
                     data = new Map();
@@ -79,7 +79,7 @@ function createHistory(file = process.env.PRICE_HISTORY_PATH || defaultPath, {
                         loaded.add(id);
                     }
                 }
-                catch { /* Preserve local observations and retry on the next request. */ }
+                catch {  }
             }
             const recorded = quotes.map(quote => {
                 if (!Number.isFinite(quote.price) || quote.price < 0 || !quote.id || !quote.store || !quote.currency) return {quote};

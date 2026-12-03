@@ -43,6 +43,7 @@ function newsPage({title, description, body, script, shared = false, ads = true}
     ${shared ? '' : '<script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script>'}
     <script src="/assets/js/${script}" defer></script>
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
+<link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
 </head>
 <body class="news-page">
     <header><a class="brand" href="/"><img src="/assets/brand/radarplay.svg" width="40" height="40" alt="">Radar<span>Play</span></a><a href="/">← Volver al catálogo</a></header>

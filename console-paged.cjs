@@ -21,7 +21,7 @@ async function xbox(region,q,cursor,onlyDeals,sort){
    const details=await loadXboxVariants(items[0],region);
    const known=new Set(items.map(item=>item.id));
    items.push(...(details.addOns||[]).filter(item=>!known.has(item.id)).slice(0,12));
-  } catch { /* The regular search remains available if related content cannot be read. */ }
+  } catch {  }
  }
  return {items,next:channel.encodedCT||null,total:channel.totalItems,limited:!!q&&!channel.encodedCT&&channel.totalItems>(channel.products?.length||0)};
 }
@@ -47,14 +47,14 @@ async function ps(region,q,cursor,onlyDeals){
      item.rating=rating.averageRating;item.ratingCount=rating.totalRatingsCount;
      item.ratingDistribution=(rating.ratingsDistribution||[]).map(row=>({stars:row.rating,percent:row.percentageRaw}));
     }
-   } catch { /* The search remains usable if the review panel is unavailable. */ }
+   } catch {  }
   }));
  }
  const last=result.pageInfo?.isLast ?? products.length<24;
  return {items,next:last?null:{offset:offset+24,token:result.next||''},total:result.pageInfo?.totalCount};
 }
 async function nintendo(region,q,cursor,onlyDeals,sort,discount){
- // Clave pública de búsqueda usada por el propio escaparate; no es una clave administrativa.
+
  const filters=onlyDeals?['price.discounted=1']:[];
  if(discount)filters.push(`price.percentOff>=${discount.min-.5} AND price.percentOff<${discount.max+.5}`);
  const params=new URLSearchParams({query:q,hitsPerPage:'60',page:String(cursor||0),filters:filters.join(' AND ')});

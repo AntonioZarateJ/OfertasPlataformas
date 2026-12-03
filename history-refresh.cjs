@@ -31,10 +31,10 @@ function startHistoryRefresh({record=recordHistory,fetchImpl=publicFetch,catalog
                         quote=result.items.find(item=>String(item.id)===offer.id&&item.store===offer.store&&item.currency===offer.currency);
                     }
                     if(quote&&Number.isFinite(quote.price)&&quote.price>=0)await record(offer.platform+'|'+offer.region,[quote],Date.now(),{background:true});
-                } catch { /* Retry on a later scheduled refresh, respecting provider limits. */ }
+                } catch {  }
                 await new Promise(resolve=>{const timer=setTimeout(resolve,1200);timer.unref?.();});
             }
-        } catch { /* Persistence may still need server credentials. */ }
+        } catch {  }
         finally {running=false;}
     }
     const initial=setTimeout(()=>void refresh(),60000);

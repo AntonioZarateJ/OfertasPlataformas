@@ -1,4 +1,4 @@
-        // --- 8. FUNCIONES DE WISHLIST DRAWER, ALERTAS DE PRECIO Y CLOUD MODAL (FASE 3) ---
+
         function syncModalWishlistAndAlertUI(dealItem) {
             if (!dealItem) return;
             const gId = String(dealItem.gameID || dealItem.dealID || dealItem.title);

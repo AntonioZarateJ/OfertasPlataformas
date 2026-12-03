@@ -105,6 +105,6 @@ if (wishShareButton) {
         try {
             await navigator.clipboard.writeText(link.href);
             if (wishShareLink.value === link.href) wishShareStatus.textContent = 'Enlace copiado.';
-        } catch { /* El campo seleccionado sigue disponible. */ }
+        } catch {  }
     });
 }

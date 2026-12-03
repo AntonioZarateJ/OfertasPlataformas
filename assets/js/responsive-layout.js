@@ -1,4 +1,4 @@
-// Mover los mismos controles conserva sus eventos, valores y lógica.
+
 sortContainer.parentElement.classList.add('desktop-filter-actions');
 const mobileLayout = matchMedia('(max-width: 767px)');
 const mobileFilterPanel = document.getElementById('mobileFilterPanel');
@@ -12,7 +12,7 @@ const responsiveControls = [
  document.getElementById('consoleTools'),
  document.getElementById('freeGamesSubBar')
 ].map(element=>{
- const anchor=document.createComment('posición de escritorio');
+ const anchor=document.createTextNode('');
  element.before(anchor);return {element,anchor};
 });
 function applyResponsiveLayout(){

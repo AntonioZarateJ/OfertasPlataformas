@@ -111,7 +111,7 @@ async function configureAccountAppCheck(firebase, siteKey, base, loadModule = ur
     if (!/^6L[A-Za-z0-9_-]{38}$/.test(siteKey || '')) return null;
     const local = ['localhost', '127.0.0.1', '[::1]', '::1'].includes(hostname);
     if (local) {
-        // Explicit opt-in in this local browser only. Firebase generates and stores the private token.
+
         try { if (localStorage.getItem('radarplay_appcheck_debug') !== '1') return null; }
         catch { return null; }
         window.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
@@ -123,7 +123,7 @@ async function configureAccountAppCheck(firebase, siteKey, base, loadModule = ur
             isTokenAutoRefreshEnabled: true
         });
     } catch {
-        // In monitoring mode Auth can still run. Enforced Firebase services reject invalid tokens themselves.
+
         console.warn('No se pudo iniciar App Check. Revisa la configuración y las métricas de Firebase.');
         return null;
     }

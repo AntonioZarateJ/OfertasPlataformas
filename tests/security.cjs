@@ -131,8 +131,8 @@ test('Ordenar PC no llama a la API; CSP y normalización protegen la interfaz', 
         await expect(page.locator('#gamesGrid h3').first()).toHaveText('Nuevo barato');
         assert.equal(await page.locator('[onclick],[onchange],[onsubmit],[oninput]').count(), 0);
         const protectedState = await page.evaluate(async () => {
-            // strict-dynamic deliberately trusts scripts created by already trusted code.
-            // A parser-inserted script from injected HTML still must have the response nonce.
+
+
             await new Promise(resolve=>{const frame=document.createElement('iframe');frame.onload=resolve;frame.srcdoc='<script>parent.cspExecuted=true<'+ '/script>';document.body.appendChild(frame);});
             const button = document.createElement('button'); button.setAttribute('onclick', 'window.attributeExecuted=true'); document.body.appendChild(button); button.click();
             const normalized = normalizeWishlist(JSON.parse('{"__proto__":{"title":"bad","salePrice":1},"1":{"title":"Valid","salePrice":1,"password":"discard","thumb":"javascript:alert(1)"}}'));

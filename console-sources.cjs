@@ -30,7 +30,7 @@ function nintendoSearchItems(hits,region,{includeAddOns=false}={}){
   const details=p.eshopDetails,type=details?.productType;
   const preorder=details?.isPreorderable===true;
   if((details?.isPurchasable===false||p.isSalableQty===false)&&!preorder)return [];
-  // ROM Bundle incluye juegos y ediciones completas; Individual es contenido extra.
+
   const addOn=['ADD_ON_CONTENT','DLC','ADD_ON'].includes(type)||!type&&/^Individual$/i.test(p.dlcType||'');
   if(type&&!['TITLE','BUNDLE'].includes(type)&&!(includeAddOns&&addOn))return [];
   if(!type&&p.dlcType&&!/^ROM Bundle$/i.test(p.dlcType)&&!(includeAddOns&&addOn))return [];

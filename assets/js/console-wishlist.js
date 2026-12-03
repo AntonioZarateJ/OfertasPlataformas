@@ -1,4 +1,4 @@
-// Las metas de consola conservan moneda, tienda y región; nunca se convierten a USD.
+
 function consoleWishKey(item, platform = activeEcosystem, region = currentRegion) {
     return `console:${platform}:${region}:${item.store}:${item.id}`;
 }
@@ -65,7 +65,7 @@ function refreshConsoleWishlistPrices() {
                 current.checkedAt = data.checkedAt;
                 persistWishlistState({sync:changed});
                 if (!document.getElementById('wishlistDrawerModal').classList.contains('hidden-el')) renderWishlistDrawerItems();
-            } catch { /* Conservar el último precio observado. */ }
+            } catch {  }
         }
     })().finally(() => { if (consoleWishlistRefresh?.promise === promise) consoleWishlistRefresh = null; });
     consoleWishlistRefresh = {epoch, promise};

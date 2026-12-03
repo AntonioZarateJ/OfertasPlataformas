@@ -1,4 +1,4 @@
-// Peticiones acotadas y caché corta: los precios nunca se guardan indefinidamente.
+
 const responseCache = new Map();
 const pendingJSONRequests = new Map();
 let pcProviderPause=null;
@@ -10,8 +10,8 @@ function providerPauseError(){
     return error;
 }
 async function requestJSON(url, options = {}) {
-    // Only public, cacheable GETs without caller cancellation or custom fetch options are shared.
-    // Searches with AbortSignal retain independent cancellation and Auth config (ttl: 0) stays fresh.
+
+
     const shareable = typeof url === 'string' && url.startsWith('/api/') && !options.signal &&
         (options.ttl ?? 60000) > 0 && Object.keys(options).every(key => ['ttl', 'timeout'].includes(key));
     if (!shareable) return fetchJSON(url, options);
@@ -32,8 +32,8 @@ async function fetchJSON(url, { signal, ttl = 60000, timeout = 8000, ...options 
         if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError');
         return structuredClone(cached.data);
     }
-    // The server owns the provider cooldown. A browser must still be able to read
-    // a restored server cache after a deployment or recovery.
+
+
     const controller = new AbortController();
     const abort = () => controller.abort(signal.reason);
     if (signal?.aborted) abort();
@@ -81,7 +81,7 @@ function safeURL(value) {
 
 function dealRedirectURL(value) {
     let id = String(value ?? '');
-    try { id = decodeURIComponent(id); } catch { /* Aceptar también IDs sin codificar. */ }
+    try { id = decodeURIComponent(id); } catch {  }
     return `${CHEAPSHARK_REDIRECT}${encodeURIComponent(id)}`;
 }
 
@@ -241,7 +241,7 @@ function refreshWishlistPrices() {
                     const deal = wishlistPCOffer(saved, game.deals);
                     if (deal) updates.push({gameID:saved.gameID, addedAt:saved.addedAt, storeID:deal.storeID,
                         dealID:deal.dealID, salePrice:deal.price, normalPrice:deal.retailPrice, priceCheckedAt:checkedAt});
-                } catch { /* Se conserva el último precio consultado si la API falla. */ }
+                } catch {  }
             }));
         }
         if (epoch !== accountEpoch) return;

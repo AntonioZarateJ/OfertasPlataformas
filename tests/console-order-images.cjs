@@ -83,7 +83,7 @@ test('Las tres consolas ordenan sin peticiones y conservan cursor, precios, tarj
             holdNext=new Promise(resolve=>{releaseNext=resolve});
             await page.locator('#loadMoreBtn').click();
             await expect(page.locator('#loadMoreBtn')).toBeDisabled();
-            // Changing the order during pagination must not abort or start a query.
+
             await page.locator('#consoleOrder').selectOption('priceAsc');
             releaseNext();holdNext=null;
             await expect(page.locator('.console-card')).toHaveCount(120);

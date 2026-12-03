@@ -1,4 +1,4 @@
-        // --- SELECTOR DE PLATAFORMA ---
+
         function selectEcosystem(ecoKey, query = '') {
             if(!Object.hasOwn(ECOSYSTEM_META,ecoKey))return;
             if (!ECOSYSTEM_META[ecoKey]) return;
@@ -11,7 +11,7 @@
             document.getElementById('pcStoreBar').classList.toggle('hidden-el', ecoKey !== 'pc');
             document.documentElement.dataset.platform = ecoKey;
 
-            // Actualizar botones superiores
+
             document.querySelectorAll('.plat-pill').forEach(btn => {
                 const key = btn.getAttribute('data-ecosystem');
                 btn.className = "plat-pill flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold text-gray-300 hover:text-white border border-transparent flex items-center justify-center gap-1.5";
@@ -20,7 +20,7 @@
                 }
             });
 
-            // Actualizar badge de plataforma activa
+
             const meta = ECOSYSTEM_META[ecoKey];
             activeEcosystemBadge.className = `text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${meta.colorClass}`;
             activeEcosystemBadge.innerHTML = `<i class="${meta.icon} mr-1"></i>Modo: ${meta.name}`;
@@ -45,7 +45,7 @@
             } else selectSmartChip('top');
         }
 
-        // --- 2. NAVEGACIÓN POR PÍLDORAS INTELIGENTES (SMART CHIPS) ---
+
         function selectSmartChip(chipKey) {
             clearPCSearchMatches();
             cancelCatalogRequest();
@@ -65,7 +65,7 @@
                 return;
             }
 
-            // Actualizar estilos de las píldoras
+
             document.querySelectorAll('.smart-chip').forEach(btn => {
                 const key = btn.getAttribute('data-chip');
                 btn.classList.remove('active', 'active-free');
@@ -78,7 +78,7 @@
                 }
             });
 
-            // Mostrar u ocultar sub-barra de Juegos Gratis
+
             if (chipKey === 'free') {
                 activeFreePlatform = activeEcosystem === 'pc' ? 'all' : 'console';
                 freeGamesSubBar.classList.remove('hidden-el');
@@ -91,7 +91,7 @@
                 sortContainer.classList.remove('hidden-el');
             }
 
-            // Configurar presets automáticos según la píldora elegida
+
             if (chipKey === 'top') {
                 queryConfig = { ...queryConfig, onSale: '1', minDiscount: 0, maxPriceUsd: 50, onlyAAA: false };
                 sortSelect.value = queryConfig.sortBy;

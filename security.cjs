@@ -70,7 +70,7 @@ function createApiGuard({capacity = 60, refillPerSecond = 3, maxConcurrent = 12,
     return (req, {key = Symbol('request')} = {}) => {
         if (req.headers['sec-fetch-site'] === 'cross-site') return {status: 403};
         let ip = req.socket.remoteAddress || 'unknown';
-        // A forwarded header is trusted only when the operator explicitly enables one proxy hop.
+
         if (trustProxy) {
             const forwarded = String(req.headers['x-forwarded-for'] || '').split(',').at(-1).trim();
             if (net.isIP(forwarded)) ip = forwarded;
@@ -83,7 +83,7 @@ function createApiGuard({capacity = 60, refillPerSecond = 3, maxConcurrent = 12,
         clients.set(ip, client);
         if (client.tokens < 1) return {status: 429, retryAfter: Math.max(1, Math.ceil(1 / (refillPerSecond || 1)))};
         client.tokens--;
-        // Identical public queries share one work slot, but every HTTP request still pays its IP quota.
+
         if (pending >= maxPending || !groups.has(key) && groups.size >= maxConcurrent) return {status: 503, retryAfter: 2};
         groups.set(key, (groups.get(key) || 0) + 1);
         pending++;

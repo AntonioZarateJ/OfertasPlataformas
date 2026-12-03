@@ -1,4 +1,4 @@
-// Resolve artwork from the selected product only, including normalized store references.
+
 function resolveMedia(value,state={},depth=0) {
     if(depth>4||!value)return value;
     if(Array.isArray(value))return value.slice(0,30).map(item=>resolveMedia(item,state,depth+1));

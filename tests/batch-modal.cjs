@@ -67,10 +67,10 @@ test('Novedades de cada carga y cierre exterior del comparador conservan datos y
    await expect.poll(()=>modal.evaluate(el=>el.scrollTop)).toBeGreaterThan(200);
    assert.equal(await page.evaluate(()=>scrollY),scroll);
    const box=await modal.boundingBox();
-   // Empty space inside the border is not an outside click.
+
    await page.mouse.click(box.x+3,box.y+box.height/2);
    await expect(modal).toBeVisible();
-   // Dragging from the contents to the backdrop must not dismiss the modal.
+
    await page.mouse.move(box.x+30,box.y+80);await page.mouse.down();await page.mouse.move(3,3);await page.mouse.up();
    await expect(modal).toBeVisible();
    await page.mouse.click(3,box.y+box.height/2);

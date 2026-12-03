@@ -1,4 +1,4 @@
-// Official store artwork; illustrative, independent of current subscription availability.
+
 module.exports={
   "pc": [
     {

@@ -208,7 +208,7 @@ const server = http.createServer((req, res) => {
             });
             await expect(page.locator('#verifyAccountButton')).toBeHidden();
             await expect(page.locator('#accountVerification')).toContainText('Correo verificado');
-            // A stale unverified session must reload before sending another verification.
+
             await page.evaluate(async () => { window.currentAccount.emailVerified = false; renderAccount(); await sendAccountVerification(); });
             assert.equal(await page.evaluate(() => window.profileTest.verifications), 0);
             await expect(page.locator('#verifyAccountButton')).toBeHidden();

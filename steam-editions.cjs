@@ -22,7 +22,7 @@ function steamEditions(data,html,appid,region){
   if(!title||!Number.isFinite(amount)||!bundle&&!sub)continue;
   const visiblePrice=text(block.match(/class="discount_final_price"[^>]*>([^<]+)</)?.[1]||'');
   if(visiblePrice&&!currencyMarks[region].test(visiblePrice))continue;
-  // Los paquetes de otras franquicias se mantienen fuera del comparador de ediciones.
+
   if(!title.toLowerCase().includes(data.name.toLowerCase())||/demo|soundtrack|banda sonora/i.test(title))continue;
   const url='https://store.steampowered.com/'+(bundle?'bundle/':'sub/')+(bundle||sub)+'/';
   if(title.toLowerCase()===data.name.toLowerCase())continue;

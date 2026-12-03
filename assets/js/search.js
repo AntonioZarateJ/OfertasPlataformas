@@ -76,8 +76,8 @@ async function fetchLiveSuggestions(query) {
             list=await requestJSON(`${GAMES_API}?title=${encodeURIComponent(expandGameAlias(query))}&limit=6`,{signal:controller.signal});
             if(!Array.isArray(list))throw Error('Respuesta de búsqueda inválida');
         }else{
-            // Una sola página, sin barridos ni filtros de descuento. La búsqueda
-            // completa conserva la paginación y los filtros elegidos por el usuario.
+
+
             const params=new URLSearchParams({platform,region,q:expandGameAlias(query),source:'all',sort:'relevance',deals:'0',cursor:'{}'});
             const data=await requestJSON('/api/console-catalog?'+params,{signal:controller.signal,timeout:16000});
             if(data.platform!==platform||data.region!==region||!Array.isArray(data.items))throw Error('Respuesta de búsqueda inválida');

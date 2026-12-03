@@ -1,4 +1,4 @@
-// La selección de novedades sólo cambia la vista; conserva datos y cursores.
+
 let catalogBatchKeys=new Set();
 let catalogBatchOnly=false;
 function catalogCardKey(card){return card.dataset.consoleKey||card.dataset.cardId||'';}
@@ -35,7 +35,7 @@ function announceCatalogBatch(before){
 function showCatalogBatch(onlyNew){
     catalogBatchOnly=onlyNew;syncCatalogBatchView();
     if(onlyNew){
-        // Saltar al primer resultado de la vista nueva evita recorrer lo ya visto.
+
         const first=gamesGrid.querySelector('.catalog-new-card');
         if(first){first.setAttribute('tabindex','-1');first.focus({preventScroll:true});first.scrollIntoView({block:'start',behavior:'auto'});}
     }
