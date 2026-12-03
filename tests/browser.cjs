@@ -386,7 +386,7 @@ const server = http.createServer((req, res) => {
         await test('Juegos gratis y cambio de plataforma funcionan sin romper la navegación', async () => {
             await page.locator('[data-chip="free"]').click();
             await expect(page.locator('#gamesGrid .free-card')).toHaveCount(4);
-            await expect(page.locator('[data-ecosystem]')).toHaveCount(5);
+            await expect(page.locator('[data-ecosystem]')).toHaveCount(4);
             await page.locator('[data-chip="top"]').click();
             await expect(cards).toHaveCount(60);
             await expect(cards.first().locator('a')).toHaveAttribute('href', /cheapshark.*redirect/);

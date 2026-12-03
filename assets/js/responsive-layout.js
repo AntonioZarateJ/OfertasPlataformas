@@ -10,8 +10,7 @@ const responsiveControls = [
  toggleFineTuneBtn,
  fineTuneDrawer,
  document.getElementById('consoleTools'),
- document.getElementById('freeGamesSubBar'),
- document.getElementById('catalogScopeNote')
+ document.getElementById('freeGamesSubBar')
 ].map(element=>{
  const anchor=document.createComment('posición de escritorio');
  element.before(anchor);return {element,anchor};

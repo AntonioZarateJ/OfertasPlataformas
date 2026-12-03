@@ -26,7 +26,6 @@
 [data-news-platform="xbox"] { --news-accent: #a7ee9e; }
 [data-news-platform="ps"] { --news-accent: #a6bdff; }
 [data-news-platform="switch"] { --news-accent: #ffaab9; }
-[data-news-platform="android"] { --news-accent: #85efbe; }
 .news-platform { color: var(--news-accent,#98e8d6); font-size: .6875rem; font-weight: 750; }
 .news-date-tile, .news-service-icon { display: grid; place-content: center; flex: 0 0 46px; height: 46px; border-radius: 8px; background: #23455e; color: #b7ecff; text-align: center; line-height: 1.1; }
 .news-date-tile strong { font-size: 1.15rem; }

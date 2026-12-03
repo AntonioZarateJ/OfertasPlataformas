@@ -33,7 +33,7 @@ test('Porcentajes exactos y rangos inclusivos funcionan en PC y consola con un Ã
   await expect(page.locator('#gamesGrid')).not.toContainText('Descuento 31');
   await page.locator('[data-chip="all"]').click();
   await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(3);
-  await expect(page.locator('#catalogScopeNote')).toContainText('incluye juegos con y sin descuento');
+  await expect(page.locator('[data-chip=all]')).toHaveClass(/active/);await expect(page.locator('#catalogScopeNote')).toHaveCount(0);
   await page.locator('#drawerDiscountMode').selectOption('exact');
   await page.locator('#drawerDiscountSlider').fill('0');
   await page.evaluate(()=>applyCustomDrawerFilters());

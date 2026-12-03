@@ -51,11 +51,5 @@ module.exports={
       "title": "Kirby’s Dream Buffet™",
       "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/176c76f8ce5f4ad69911e03839de2514_1024"
     }
-  ],
-  "android": [
-    {
-      "title": "Monument Valley",
-      "image": "https://play-lh.googleusercontent.com/PSOC0jku9VwvqwGYQvYGmh9BcsCkc-raSp94t1CzOHi6v7MtC-CgqY0MJckRXX2uNCJ7S4p1eWs1d9uACuPfjw"
-    }
   ]
 };

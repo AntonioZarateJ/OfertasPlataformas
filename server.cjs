@@ -6,7 +6,6 @@ const path = require('node:path');
 const {renderLegalPage} = require('./legal.cjs');
 const {renderPriceReport} = require('./price-report.cjs');
 const {recordHistory} = require('./price-history.cjs');
-const {createGooglePlay} = require('./google-play.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
 const {prepareHTML}=require('./adsense.cjs');
@@ -36,7 +35,6 @@ const upstreams = {
 
 function createServer({ fetchImpl = fetch, limits = {} } = {}) {
     fetchImpl=createPublicFetch(fetchImpl);
-    const googlePlay = createGooglePlay(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
     const pcSearch=createPCSearch(steamCatalog,fetchImpl);
     const releases=createReleases(fetchImpl);
@@ -87,7 +85,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions','/api/recent-drops'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
@@ -120,16 +118,6 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 });
                 reply(res,200,data); return;
             }
-            if (url.pathname === '/api/recent-drops') {
-                const platform = url.searchParams.get('platform');
-                const region = url.searchParams.get('region');
-                if (!['pc', 'xbox', 'ps', 'switch', 'android'].includes(platform) || !region) {
-                    reply(res, 400, {error:'Plataforma o región inválida'});
-                    return;
-                }
-                reply(res, 200, {platform, region, items:await recordHistory.recentDrops(platform, region)});
-                return;
-            }
             if (url.pathname === '/api/deals-position') {
                 if(!url.searchParams.has('storeID'))url.searchParams.set('storeID','1');
                 if(!/^\d{1,5}$/.test(url.searchParams.get('storeID')||'')||!/^\d{1,3}$/.test(url.searchParams.get('discount')||'')||Number(url.searchParams.get('discount'))>100||[...url.searchParams].some(([k,v])=>!['discount','desc','storeID','title','onSale','steamRating','AAA'].includes(k)||v.length>250)){reply(res,400,{error:'Filtros inválidos'});return;}
@@ -148,7 +136,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
             if (url.pathname === '/api/console-comparison') {
                 const platform=url.searchParams.get('platform'), region=url.searchParams.get('region'), title=(url.searchParams.get('title')||'').trim();
                 const source = url.searchParams.get('source') ?? 'all';
-                if(!['pc','xbox','ps','switch','android'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)||!title||title.length>200||!['all','official'].includes(source)){reply(res,400,{error:'Juego inválido'});return;}
+                if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)||!title||title.length>200||!['all','official'].includes(source)){reply(res,400,{error:'Juego inválido'});return;}
                 if(platform==='pc'&&(!/^\d{1,10}$/.test(url.searchParams.get('id')||'')||url.searchParams.get('store')!=='Steam')){reply(res,400,{error:'Juego Steam inválido'});return;}
                 const key='compare:'+url.searchParams.toString();
                 if(cache.get(key)?.expires>Date.now()){reply(res,200,cache.get(key).data);return;}
@@ -159,9 +147,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                         const result={...data,platform,region,checkedAt:Date.now(),offers:data.editions.filter(q=>q.id===id),otherEditions:[],sources:[{name:'Steam',status:'ok'}],searchLinks:[],editionsStatus:'ok'};
                         cache.set(key,{data:result,expires:Date.now()+60000});return result;
                     }
-                    const data = platform === 'android' ? await googlePlay.compare(region,url.searchParams.get('id')) :
-                        await compareGame(platform,region,title,url.searchParams.get('id'),url.searchParams.get('store'),{source});
-                    if (platform === 'android') return data;
+                    const data = await compareGame(platform,region,title,url.searchParams.get('id'),url.searchParams.get('store'),{source});
                     cache.set(key,{data,expires:Date.now()+60000}); return data;
                 });
                 reply(res,200,data); return;
@@ -170,7 +156,7 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 const platform = url.searchParams.get('platform');
                 const region = url.searchParams.get('region');
                 const query = (url.searchParams.get('q') || '').trim();
-                if (!['pc','xbox','ps','switch','android'].includes(platform) || !['MX','US','ES','GB','BR','JP'].includes(region) || query.length > 100) { reply(res,400,{error:'Consulta inválida'}); return; }
+                if (!['pc','xbox','ps','switch'].includes(platform) || !['MX','US','ES','GB','BR','JP'].includes(region) || query.length > 100) { reply(res,400,{error:'Consulta inválida'}); return; }
                 const sort = url.searchParams.get('sort') || 'relevance';
                 const source = url.searchParams.get('source') || 'all';
                 const onlyDeals = url.searchParams.get('deals') === '1';
@@ -190,7 +176,6 @@ function createServer({ fetchImpl = fetch, limits = {} } = {}) {
                 if (cache.get(key)?.expires > Date.now()) { rememberCatalog(cache.get(key).data); reply(res,200,cache.get(key).data); return; }
                 const data = await shared(key, async () => {
                     const options = {cursor,sort,source,onlyDeals,discount};
-                    if (platform === 'android') return googlePlay.catalog(region,query,options);
                     if(platform==='pc')return steamCatalog(region,query,options);
                     const data = await consoleCatalog(platform,region,query,options);
                     rememberCatalog(data);

@@ -7,7 +7,7 @@ function production(url){return new Promise((resolve,reject)=>{http.get(url,{hea
 test('AdSense usa el editor correcto y nonce único; ads.txt es público y las páginas de privacidad no cargan anuncios',async()=>{
  const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
  try{const base='http://127.0.0.1:'+server.address().port;let prior;
-  for(const path of ['/','/radar-mexico','/como-comparamos','/novedades','/calendario','/suscripciones']){
+  for(const path of ['/','/radar-mexico','/como-comparamos']){
    const response=await production(base+path),html=await response.text(),policy=response.headers.get('content-security-policy');
    assert.equal(response.status,200);assert.equal(html.split(adScript).length-1,1,path);assert.match(html,/<head>[\s\S]*adsbygoogle.js[\s\S]*<\/head>/);
    const nonce=policy.match(/'nonce-([^']+)'/)[1];assert(nonce!==prior);prior=nonce;assert.match(policy,/'strict-dynamic'/);assert(!/script-src[^;]*unsafe-inline/.test(policy));
@@ -15,7 +15,7 @@ test('AdSense usa el editor correcto y nonce único; ads.txt es público y las p
    assert.equal(response.headers.get('cache-control'),'no-store');assert.equal(response.headers.get('etag'),null);
   }
   const txt=await fetch(base+'/ads.txt');assert.equal(txt.status,200);assert.match(txt.headers.get('content-type'),/^text\/plain/);assert.equal((await txt.text()).trim(),'google.com, pub-3694361139232800, DIRECT, f08c47fec0942fa0');
-  for(const path of ['/privacidad','/contacto','/eliminar-datos','/lista-compartida'])assert(!(await (await production(base+path)).text()).includes(adScript));
+  for(const path of ['/privacidad','/contacto','/eliminar-datos','/lista-compartida','/novedades','/calendario','/suscripciones'])assert(!(await (await production(base+path)).text()).includes(adScript));
   assert(!(await (await fetch(base)).text()).includes(adScript));
   assert((await (await fetch(base+'/privacidad')).text()).includes('RadarPlay utiliza Google AdSense'));
  }finally{await new Promise(r=>server.close(r));}

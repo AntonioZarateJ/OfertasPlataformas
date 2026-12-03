@@ -26,10 +26,7 @@ const plans={
   [['user','1 cuenta','Individual + Expansión','Incluye los beneficios del plan base.'],...expansion,...switchBase],
   [['users','Hasta 8','Cuentas en familia','En un grupo familiar Nintendo.'],...switchBase],
   [['users','Hasta 8','Familiar + Expansión','Beneficios para el grupo familiar.'],...expansion,...switchBase]
- ]},
- android:{source:'https://support.google.com/googleplay/answer/9473027?hl=es-419',plans:[[
-  ['mobile-screen','1,000+','Juegos y aplicaciones','Dentro del catálogo de Play Pass.'],['ban','Sin anuncios','Juega sin interrupciones','En juegos y apps del catálogo.'],['unlock','Contenido','Compras internas desbloqueadas','En los títulos participantes del catálogo.'],['people-group','En familia','Comparte con hasta 5 personas','Mediante el grupo familiar compatible.']
- ]]}
+ ]}
 };
 for(const [platform,service]of Object.entries(plans))service.plans=service.plans.map((features,index)=>({features,art:artwork[platform][index]}));
 module.exports={benefits:plans,benefitsVerified:'2026-11-30'};

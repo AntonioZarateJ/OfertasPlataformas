@@ -176,7 +176,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         assert.equal(await discovery.evaluate(nav => getComputedStyle(nav).gridTemplateColumns.split(' ').length), 3);
         await discovery.getByRole('link', {name:/Radar de México/}).click();
         await expect(page.getByRole('heading', {name:'Radar de México'})).toBeVisible();
-        await expect(page.locator('.pick-platform strong')).toHaveText(['PC', 'Xbox', 'PlayStation', 'Nintendo Switch', 'Android']);
+        await expect(page.locator('.pick-platform strong')).toHaveText(['PC', 'Xbox', 'PlayStation', 'Nintendo Switch']);
         await expect(page.locator('[data-platform="pc"] .pick-price')).toContainText('−80%');
         await expect(page.locator('[data-platform="xbox"] .pick-price')).toContainText('$639.60 MXN');
         await expect(page.locator('[data-platform="xbox"] .pick-price')).toContainText('−60%');
@@ -190,7 +190,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
 
         await page.clock.setFixedTime(new Date('2026-11-16T06:00:00Z'));
         await page.reload();
-        await expect(page.locator('.edition-pick h2')).toHaveText(['Portal 2', 'Rocket League®', 'God of War Ragnarök', 'Mario Kart™ 8 Deluxe', 'Geometry Dash']);
+        await expect(page.locator('.edition-pick h2')).toHaveText(['Portal 2', 'Rocket League®', 'God of War Ragnarök', 'Mario Kart™ 8 Deluxe']);
         await expect(page.locator('.pick-reason').first()).toContainText('los niveles cooperativos');
         await expect(page.locator('#edition-date')).toContainText('16 de noviembre');
         await expect(page.locator('#edition-history-empty')).toBeVisible();
@@ -205,7 +205,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('.edition-history summary').last()).toContainText('16 de noviembre');
         await page.locator('.edition-history summary').last().click();
         await expect(page.locator('.edition-history').getByRole('link', {name:'Portal 2'})).toBeVisible();
-        await expect(page.locator('.edition-history details[open] img')).toHaveCount(5);
+        await expect(page.locator('.edition-history details[open] img')).toHaveCount(4);
         await expect(page.locator('.edition-history details[open] li[data-platform="pc"] .pick-history-price')).toContainText('$24.00 MXN');
         await expect(page.locator('.edition-history details[open] li[data-platform="pc"] .pick-deal')).toHaveText('−80%');
         await page.emulateMedia({reducedMotion:'no-preference'});
@@ -264,7 +264,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await page.goto(root);
         await page.goto(root+'/novedades');
         await expect(page.getByRole('heading', {name:'Novedades de RadarPlay'})).toBeVisible();
-        await expect(page.locator('.news-featured img')).toHaveCount(5);
+        await expect(page.locator('.news-featured img')).toHaveCount(4);
         await expect(page.getByRole('link',{name:'Abrir RSS'})).toHaveCount(0);
         await expect(page.locator('#calendario')).toBeHidden();
         await page.getByRole('link', {name:'Calendario',exact:true}).click();
@@ -275,10 +275,10 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#newsMonthTitle')).toHaveText('diciembre de 2026');
         await page.getByRole('button',{name:'Ver mes',exact:true}).click();
         await page.locator('#newsMonthGrid').getByRole('button',{name:/, 9 de diciembre de 2026/}).click();
-        await expect(page.locator('#newsDayEvents')).toContainText('Dispatch');
+        await expect(page.locator('#newsDayEvents')).toContainText('El profesor Layton');
         await expect(page.locator('#newsDayEvents img').first()).toBeVisible();
         await page.locator('#newsCalendarPlatform').selectOption('pc');
-        await expect(page.locator('#newsDayEvents')).toContainText('Dispatch');
+        await expect(page.locator('#newsDayEvents')).toContainText('El profesor Layton');
         await page.getByRole('link', {name:'Suscripciones',exact:true}).click();
         await page.locator('#newsSubscriptionFilter').selectOption('switch');
         await expect(page.locator('[data-subscription]:visible')).toHaveCount(1);

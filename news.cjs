@@ -1,12 +1,12 @@
-const {events,subscriptions,verified} = require('./news-data.cjs');
-const {benefits,benefitsVerified}=require('./subscription-benefits.cjs');
+const {events,subscriptions} = require('./news-data.cjs');
+const {benefits}=require('./subscription-benefits.cjs');
 const schedule = require('./assets/js/radar-mexico-rotation.js');
 const {radarDayMs, radarCalendarDay, radarWeekStart, radarPicksAt} = require('./assets/js/radar-calendar.js');
 
 const site = 'https://salesplataforms.onrender.com';
 const feedPath = '/novedades/rss.xml';
-const labels = {pc:'PC', xbox:'Xbox', ps:'PlayStation', switch:'Nintendo Switch', android:'Android'};
-const icons = {pc:'fa-solid fa-desktop', xbox:'fa-brands fa-xbox', ps:'fa-brands fa-playstation', switch:'fa-solid fa-gamepad', android:'fa-brands fa-android'};
+const labels = {pc:'PC', xbox:'Xbox', ps:'PlayStation', switch:'Nintendo Switch'};
+const icons = {pc:'fa-solid fa-desktop', xbox:'fa-brands fa-xbox', ps:'fa-brands fa-playstation', switch:'fa-solid fa-gamepad'};
 const dates = new Intl.DateTimeFormat('es-MX', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
 const saleDates = new Intl.DateTimeFormat('es-MX', {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'});
 const planMoney = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
@@ -28,13 +28,13 @@ function radarWeeks(now) {
     return weeks;
 }
 
-function newsPage({title, description, body, script, shared = false}) {
+function newsPage({title, description, body, script, shared = false, ads = true}) {
     return `<!doctype html>
 <html lang="es-MX">
 <head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="${escape(description)}">
-    ${shared ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="google-adsense-account" content="ca-pub-3694361139232800"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3694361139232800" crossorigin="anonymous"></script>'}
+    ${shared ? '<meta name="robots" content="noindex, nofollow">' : !ads ? '' : '<meta name="google-adsense-account" content="ca-pub-3694361139232800"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3694361139232800" crossorigin="anonymous"></script>'}
     <title>${escape(title)} · RadarPlay</title>
     <link rel="icon" href="/assets/brand/radarplay.svg" type="image/svg+xml">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
@@ -42,6 +42,7 @@ function newsPage({title, description, body, script, shared = false}) {
     <link rel="alternate" type="application/rss+xml" title="RadarPlay semanal" href="${feedPath}">
     ${shared ? '' : '<script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script>'}
     <script src="/assets/js/${script}" defer></script>
+<link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 </head>
 <body class="news-page">
     <header><a class="brand" href="/"><img src="/assets/brand/radarplay.svg" width="40" height="40" alt="">Radar<span>Play</span></a><a href="/">← Volver al catálogo</a></header>
@@ -52,7 +53,7 @@ function newsPage({title, description, body, script, shared = false}) {
 }
 
 function renderEvent(event) {
-    const platforms=event.platforms.filter(p=>p!=='android');
+    const platforms=event.platforms;
     event={...event,platforms,image:event.image||`/assets/events/${event.kind==='sale'?(platforms[0]==='xbox'?'xbox-sale':platforms[0]==='ps'?'ps-sale':'steam-sale'):event.kind==='showcase'?'awards':'festival'}.svg`};
     const end = event.end || event.start;
     const date = saleDates.formatRange(Date.parse(event.start), Date.parse(end));
@@ -67,7 +68,7 @@ function renderEvent(event) {
 }
 function renderNews(now,section='') {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
-    const calendar = events.filter(event=>(event.end || event.start) >= today&&event.platforms.some(p=>p!=='android')).map(renderEvent).join('');
+    const calendar = events.filter(event=>(event.end || event.start) >= today).map(renderEvent).join('');
     const artURL=(image)=>{
         const url=new URL(image);
         if(url.hostname==='store-images.s-microsoft.com'){url.searchParams.set('w','640');url.searchParams.set('h','480');url.searchParams.set('q','80');}
@@ -87,6 +88,7 @@ function renderNews(now,section='') {
         <div><span class="news-platform">${labels[key]}</span><strong>${escape(pick.title)}</strong></div></a>
     </li>`).join('') : '';
     return newsPage({
+        ads:false,
         title:section==='suscripciones'?'Suscripciones para jugar':section==='calendario'?'Calendario y agenda gamer':'Novedades de RadarPlay', description:'Tu semana de juegos en México.', script:'news.js',
         body:`<nav class="news-jumps" aria-label="En esta página" data-start-panel="${section}">
             <a href="#resumen"><i class="fa-solid fa-star" aria-hidden="true"></i> Radar semanal</a>
@@ -103,7 +105,7 @@ function renderNews(now,section='') {
             <div class="news-calendar" id="newsCalendar" data-today="${today}" hidden>
                 <div class="news-calendar-top"><div class="news-calendar-month"><button type="button" id="newsPreviousMonth" aria-label="Mes anterior">‹</button>
                     <h3 id="newsMonthTitle" aria-live="polite"></h3><button type="button" id="newsNextMonth" aria-label="Mes siguiente">›</button></div>
-                    <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).filter(([key])=>key!=='android').map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
+                    <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
                 <div class="news-calendar-stats" role="group" aria-label="Tipo de evento"><button type="button" data-calendar-kind="" aria-pressed="true">Todo <b></b></button><button type="button" data-calendar-kind="release" aria-pressed="false">Lanzamientos <b></b></button><button type="button" data-calendar-kind="sale" aria-pressed="false">Ofertas <b></b></button><button type="button" data-calendar-kind="news" aria-pressed="false">Eventos y extras <b></b></button></div>
                 <p class="calendar-intro">Elige un día y descubre qué llega a tu plataforma.</p><div class="calendar-week-controls"><button type="button" id="newsPreviousWeek" aria-label="Semana anterior">‹</button><strong id="newsWeekRange"></strong><button type="button" id="newsNextWeek" aria-label="Semana siguiente">›</button><button type="button" id="newsMonthToggle" aria-expanded="false">Ver mes</button></div><div id="newsWeekBoard" class="calendar-week-board" aria-label="Lanzamientos por día"></div><small class="calendar-swipe">Desliza para ver más días →</small><p id="newsLiveStatus" role="status">Consultando próximos lanzamientos…</p><div class="news-calendar-body"><div id="newsMonthOverview" hidden><div class="news-calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
                     <div id="newsMonthGrid" class="news-month-grid" role="group" aria-label="Días del mes"></div></div>
@@ -116,8 +118,8 @@ function renderNews(now,section='') {
             <p id="newsGiftsStatus" role="status">Consulta las fechas reportadas y confirma la disponibilidad en la tienda.</p>
             <ul class="news-cards" id="newsGifts"></ul><a class="news-cta" href="https://store.epicgames.com/es-MX/free-games">Gratis en Epic Games Store <span aria-hidden="true">↗</span></a>
         </section>
-        <section id="suscripciones" class="news-panel"><h2>Catálogos de suscripción</h2><p>Precios en pesos mexicanos, revisados el ${dates.format(Date.parse(verified))}. Los cobros y el catálogo pueden cambiar.</p>
-            <p class="membership-disclaimer">Beneficios revisados el ${dates.format(Date.parse(benefitsVerified))}. El arte es ilustrativo y no confirma la inclusión de ese juego en el plan.</p>
+        <section id="suscripciones" class="news-panel"><h2>Catálogos de suscripción</h2><p class="membership-date">Consulta del ${dates.format(radarCalendarDay(now))} · Precios en MXN; confirma el importe final en la tienda.</p>
+            <p class="membership-disclaimer">El arte es ilustrativo; no confirma que el juego esté incluido en el plan.</p>
             <div id="newsSubscriptionLabel" hidden><label for="newsSubscriptionFilter">Plataforma</label>
                 <select id="newsSubscriptionFilter"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>
             </div>
@@ -144,7 +146,7 @@ function renderNewsFeed(now = new Date()) {
     }).join('');
     return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>RadarPlay semanal</title>
-<link>${site}/novedades</link><description>Selección semanal para PC, Xbox, PlayStation, Nintendo Switch y Android en México.</description>
+<link>${site}/novedades</link><description>Selección semanal para PC, Xbox, PlayStation y Nintendo Switch en México.</description>
 <language>es-MX</language><atom:link href="${site}${feedPath}" rel="self" type="application/rss+xml"/>${items}</channel></rss>`;
 }
 

@@ -39,17 +39,6 @@ const radarMexicoRotation = {
             "edition": "Juego base",
             "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/a26b05a7d0ee4aaaacfeb0a95e269552_1024",
             "url": "https://www.nintendo.com/es-mx/store/products/pico-park-2-switch/"
-        },
-        "android": {
-            "title": "Monument Valley",
-            "product": "com.ustwo.monumentvalley",
-            "search": "Monument Valley",
-            "store": "Google Play",
-            "image": "https://play-lh.googleusercontent.com/PSOC0jku9VwvqwGYQvYGmh9BcsCkc-raSp94t1CzOHi6v7MtC-CgqY0MJckRXX2uNCJ7S4p1eWs1d9uACuPfjw",
-            "url": "https://play.google.com/store/apps/details?id=com.ustwo.monumentvalley&hl=es&gl=MX",
-            "reason": "Gira edificios y conecta caminos imposibles. Sus puzles se prestan para jugar un par de niveles en ratos cortos.",
-            "system": "Android",
-            "edition": "Juego para Android"
         }
     },
     "rotation": [
@@ -91,17 +80,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/c646e132be2d4dc0aa969ac014cb2610_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "Geometry Dash",
-                "product": "com.robtopx.geometryjump",
-                "search": "Geometry Dash",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/tF6siCn3bM7JmXqB_iLqZm17DCI-C2h5X8I_n1-bqmkMJrN1sm2ZDrj8IAqSFtQcF85QX1Puvhsi_vcnSmmzAOk",
-                "url": "https://play.google.com/store/apps/details?id=com.robtopx.geometryjump&hl=es&gl=MX",
-                "reason": "Aprende cada salto siguiendo la música. El modo de práctica ayuda a repetir los tramos que más cuestan.",
-                "system": "Android",
-                "edition": "Juego para Android"
             }
         },
         {
@@ -142,17 +120,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/a0cf87af83bf4161abd566c127327577_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "Stardew Valley",
-                "product": "com.chucklefish.stardewvalley",
-                "search": "Stardew Valley",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/RwIUSwgsFOjwoKAdwCgpajGa6DrS44muStOLe_EIAA4mdzYMHR2N8fd4TbXYKSEVjD9bH63OPo5fFIrHqP_c_A",
-                "url": "https://play.google.com/store/apps/details?id=com.chucklefish.stardewvalley&hl=es&gl=MX",
-                "reason": "Un día de granja da para fijarte una meta pequeña en el móvil. Alterna cultivos, pesca y exploración.",
-                "system": "Android",
-                "edition": "Juego para Android"
             }
         },
         {
@@ -193,17 +160,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/6aa542e3ec7448dfa025df532a7ede58_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "Minecraft",
-                "product": "com.mojang.minecraftpe",
-                "search": "Minecraft",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/tI4StRSPVhpGJH5R013naszLUawOjao1ya8FvyaNO7XY_cJFHFqo1EFaEJv_7zz3rRJ5lEpLiw14ZqQLCOYc",
-                "url": "https://play.google.com/store/apps/details?id=com.mojang.minecraftpe&hl=es&gl=MX",
-                "reason": "Empieza en creativo si tienes una construcción en mente, o en supervivencia si prefieres buscar primero tus recursos.",
-                "system": "Android",
-                "edition": "Juego para Android"
             }
         },
         {
@@ -244,17 +200,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/a6d7016ff0ac4627be2fe50a6ed97db5_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "Brawl Stars",
-                "product": "com.supercell.brawlstars",
-                "search": "Brawl Stars",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/c0hXyphuxh-gpnhSJGZV1I0IpWbq9IdEc1pautS7SmHlXNBrCff7bMqK-u63pJdfP3KJoxamG7W1dRMKr7ZzWKs",
-                "url": "https://play.google.com/store/apps/details?id=com.supercell.brawlstars&hl=es&gl=MX",
-                "reason": "Sus partidas cortas permiten probar distintas estrategias en equipo. La descarga es gratuita y hay compras dentro del juego.",
-                "system": "Android",
-                "edition": "Juego para Android"
             }
         },
         {
@@ -295,17 +240,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/d1b8c834478f476f9ab7d74f30ae3588_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "VLC for Android",
-                "product": "org.videolan.vlc",
-                "search": "VLC for Android",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/BG5YwziGHjh0wvWg6VO9c3iprYa3vFww1CnNqPvFszUVxcY4yB29dy7t2jsLwwI4jAqX08_--12FmMxgNG1JFg",
-                "url": "https://play.google.com/store/apps/details?id=org.videolan.vlc&hl=es&gl=MX",
-                "reason": "Abre vídeos y audio guardados en el teléfono. Es práctico si llevas una biblioteca de archivos propios.",
-                "system": "Android",
-                "edition": "Aplicación para Android"
             }
         },
         {
@@ -346,17 +280,6 @@ const radarMexicoRotation = {
                 "image": "https://assets.nintendo.com/image/fetch/q_auto/f_auto/https://atum-img-lp1.cdn.nintendo.net/i/c/517172da1a5c4996966c79e16009bb13_1024",
                 "system": "Nintendo Switch",
                 "edition": "Juego base"
-            },
-            "android": {
-                "title": "Adobe Lightroom",
-                "product": "com.adobe.lrmobile",
-                "search": "Adobe Lightroom",
-                "store": "Google Play",
-                "image": "https://play-lh.googleusercontent.com/ALv_YzwUQTXc17qvu2oy7JTl8Qn-zm22M4FoZKVv2Ru541nDa2EltKPSlv_KyQGacLdpHLotR9Z98bamyEd9rKc",
-                "url": "https://play.google.com/store/apps/details?id=com.adobe.lrmobile&hl=es&gl=MX",
-                "reason": "Ajusta luz y color desde el móvil. Consulta en Google Play qué funciones forman parte del plan de pago.",
-                "system": "Android",
-                "edition": "Aplicación para Android"
             }
         }
     ],
@@ -406,17 +329,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.playdigious.deadcells.mobile",
-                "title": "Dead Cells",
-                "search": "Dead Cells",
-                "reason": "Combina armas y aprende patrones en intentos que cambian de ruta. Revisa en la ficha los controles y la compatibilidad del móvil.",
-                "image": "https://play-lh.googleusercontent.com/n0bJeYsKsrAD7hByDv0OmdHuoYQ23kXFsu91iGSLwhVXwlb65xe47TKwdeRGu7vw5IZ25_SoN24wOrZOzrtt_QA",
-                "url": "https://play.google.com/store/apps/details?id=com.playdigious.deadcells.mobile&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -463,17 +375,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.and.games505.TerrariaPaid",
-                "title": "Terraria",
-                "search": "Terraria",
-                "reason": "Excava, construye y prepara equipo antes de bajar más profundo. El mundo guarda materiales y desafíos para muchas sesiones.",
-                "image": "https://play-lh.googleusercontent.com/47ylywbi2wh_pogL2XorXhg5HEbRDW1k_IqacSd3_2t-6sh7PIniak-k2lhTE0Y360TmO0coyJ7U_Ea_g-ym",
-                "url": "https://play.google.com/store/apps/details?id=com.and.games505.TerrariaPaid&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -520,17 +421,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.playdigious.littlenightmare",
-                "title": "Little Nightmares",
-                "search": "Little Nightmares",
-                "reason": "Avanza por escenarios inquietantes combinando sigilo y puzles. Conviene revisar los requisitos del dispositivo antes de comprar.",
-                "image": "https://play-lh.googleusercontent.com/Ieyc0MQHDYJNuBnSlwP-DqQ4iYkKSPy_T2zq_KhFAhoRLSQcgiAlLJMHjLmeSz5WZaIVN2FXLXaI86fFI4c4V8c",
-                "url": "https://play.google.com/store/apps/details?id=com.playdigious.littlenightmare&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -577,17 +467,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.ustwo.monumentvalley2",
-                "title": "Monument Valley 2",
-                "search": "Monument Valley 2",
-                "reason": "Gira escenarios y conecta caminos que parecen imposibles. Sus puzles visuales encajan en sesiones cortas y tranquilas.",
-                "image": "https://play-lh.googleusercontent.com/TWEL-jxgfYY3KPfU0X2bQsGW5ho-n0NR72768VPOsRycD1luFqTG3jjpHUvZlvjPeCpMUI1sx4gmjBwrQ_HP",
-                "url": "https://play.google.com/store/apps/details?id=com.ustwo.monumentvalley2&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -634,17 +513,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.FireproofStudios.TheRoom",
-                "title": "The Room",
-                "search": "The Room",
-                "reason": "Examina mecanismos, busca pistas y abre una caja llena de secretos. La observación de cada detalle forma parte del reto.",
-                "image": "https://play-lh.googleusercontent.com/Fb1LHCIof1pRx7cu4qEJc6UZxEPlSyR8QG03idnRxTtcchpVJ68gRxX8N8IlB4gGA5PtFD1fHwFjwxp_wlnwag",
-                "url": "https://play.google.com/store/apps/details?id=com.FireproofStudios.TheRoom&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -691,17 +559,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.FireproofStudios.TheRoom2",
-                "title": "The Room Two",
-                "search": "The Room Two",
-                "reason": "Investiga objetos y conecta pistas entre escenarios. Una opción para resolver puzles táctiles sin prisas.",
-                "image": "https://play-lh.googleusercontent.com/ocgKKnRBbjTyZOSHrvd4mGli5t9V9YtiwDBxqJYQOwUxqpvprOSYY6-_5aGif-uFdCimYoPtiLJyNzb9vDkULw",
-                "url": "https://play.google.com/store/apps/details?id=com.FireproofStudios.TheRoom2&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -748,17 +605,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.noodlecake.altosodyssey",
-                "title": "Alto's Odyssey",
-                "search": "Alto's Odyssey",
-                "reason": "Deslízate por paisajes y encadena saltos. Puedes dedicar una sesión a mejorar una marca o simplemente practicar el recorrido.",
-                "image": "https://play-lh.googleusercontent.com/9URwm9Pyp4-hf73pD-4Ka9ZnMPLE8--iZ2wddsXm3I0AguLAdyotFkYUl_PPTIrWhHRjl-i-BIdpSicxCZPURbw",
-                "url": "https://play.google.com/store/apps/details?id=com.noodlecake.altosodyssey&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -805,17 +651,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.noodlecake.altosadventure",
-                "title": "Alto's Adventure",
-                "search": "Alto's Adventure",
-                "reason": "Encadena trucos y aprende a leer el terreno. Sus recorridos cortos permiten practicar sin organizar una sesión larga.",
-                "image": "https://play-lh.googleusercontent.com/uR0o6mv4ofozuBaFLKfJXLz8NGYS64khgaunVVtCjqCnAmmMwA04KqSb11Mo_Isopj1EPy-y4rCqeIbU7FBJoQ",
-                "url": "https://play.google.com/store/apps/details?id=com.noodlecake.altosadventure&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -862,17 +697,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.innersloth.spacemafia",
-                "title": "Among Us",
-                "search": "Among Us",
-                "reason": "Investiga lo que ocurre en la nave y conversa con tu grupo. Cada partida depende de observar, explicar y escuchar.",
-                "image": "https://play-lh.googleusercontent.com/pfGArJJx-vtMRVu2-ziedzAhTLsHgks6N3mNyyOC0oxRdsXINGwdd9h4ZutdTG7MfgiqlDXBXnk-kNo-Fns70Q",
-                "url": "https://play.google.com/store/apps/details?id=com.innersloth.spacemafia&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -919,17 +743,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.poncle.vampiresurvivors",
-                "title": "Vampire Survivors",
-                "search": "Vampire Survivors",
-                "reason": "Sobrevive a las oleadas eligiendo mejoras que se combinan. Busca una configuración distinta en cada intento.",
-                "image": "https://play-lh.googleusercontent.com/zd4o5rr_xntwwppSohdJkXarNipn2TeqN8lWqVXmA6AxttvfcGqMXIRL5GbJzGp9kORU48jgig7qcKFK_bB-",
-                "url": "https://play.google.com/store/apps/details?id=com.poncle.vampiresurvivors&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -976,17 +789,6 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.ironhidegames.android.kingdomrush",
-                "title": "Kingdom Rush Tower Defense TD",
-                "search": "Kingdom Rush Tower Defense TD",
-                "reason": "Defiende rutas combinando torres y habilidades. La colocación importa tanto como elegir qué mejorar.",
-                "image": "https://play-lh.googleusercontent.com/d7w1fnJLgVVooMXo6R5yr9RaWuLV6NdyZ_oFuJv9AAN3aAta8kzAE-VzJYS1CL2Pl5DCcX1b9-d981PdMnzQHw",
-                "url": "https://play.google.com/store/apps/details?id=com.ironhidegames.android.kingdomrush&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         },
         {
@@ -1033,20 +835,8 @@ const radarMexicoRotation = {
                 "edition": "Nintendo Switch",
                 "system": "Nintendo Switch",
                 "store": "Nintendo eShop"
-            },
-            "android": {
-                "product": "com.scottgames.fivenightsatfreddys",
-                "title": "Five Nights at Freddy's",
-                "search": "Five Nights at Freddy's",
-                "reason": "Observa cámaras y administra recursos durante la noche. Su tensión surge de decidir dónde prestar atención.",
-                "image": "https://play-lh.googleusercontent.com/AI5JwVmiXgkAvySoyHcIIsQAZjAsX3C0GfOIeTx6MM2AyGP02DwPlx29IZUi4JzGnpUJJhQYwRnu8rd0IwmMbg",
-                "url": "https://play.google.com/store/apps/details?id=com.scottgames.fivenightsatfreddys&hl=es&gl=MX",
-                "edition": "Juego para Android",
-                "system": "Android",
-                "store": "Google Play"
             }
         }
     ]
 };
-
 if (typeof module !== "undefined") module.exports = radarMexicoRotation;

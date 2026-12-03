@@ -61,7 +61,7 @@ test('Los 429 sin Retry-After tienen espera progresiva, identificada como estima
  time+=30000;await request(url);assert.equal(calls,2);
 });
 
-test('Las suscripciones cambian beneficios y arte por plan en las cinco plataformas y caben en móvil',async()=>{
+test('Las suscripciones cambian beneficios y arte por plan en las cuatro plataformas y caben en móvil',async()=>{
  const {createServer}=require('../server.cjs');const {chromium,expect}=require('@playwright/test');
  const {subscriptions}=require('../news-data.cjs');const {benefits}=require('../subscription-benefits.cjs');
  const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -86,7 +86,7 @@ test('Las suscripciones cambian beneficios y arte por plan en las cinco platafor
   const firstPerk=xbox.locator('[data-membership-plan]:visible .membership-perk').first();
   await expect(firstPerk.locator('small')).toBeHidden();await firstPerk.locator('summary').click();await expect(firstPerk.locator('small')).toBeVisible();await firstPerk.locator('summary').click();
   await expect(xbox.getByRole('button',{name:'Essential',exact:true})).toHaveAttribute('aria-pressed','true');
-  await page.evaluate(()=>document.querySelectorAll('*').forEach(node=>{for(const animation of node.getAnimations())animation.finish();}));
+  await page.evaluate(()=>document.querySelectorAll('*').forEach(node=>{for(const animation of node.getAnimations())if(animation.effect.getTiming().iterations!==Infinity)animation.finish();}));
   await xbox.scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/subscriptions-benefits-desktop.png'});
   for(const width of [390,320]){
    await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

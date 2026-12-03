@@ -9,7 +9,6 @@ const parameters = {
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
-    '/api/recent-drops': ['platform', 'region'],
     '/api/deals-position': ['discount', 'desc', 'storeID', 'title', 'onSale', 'steamRating', 'AAA'],
     '/api/console-catalog': ['platform', 'region', 'q', 'sort', 'source', 'deals', 'cursor', 'discountMin', 'discountMax'],
     '/api/console-comparison': ['platform', 'region', 'title', 'id', 'store', 'source']

@@ -151,15 +151,13 @@ module.exports=[
     "title": "Petit Planet",
     "start": "2026-12-04",
     "platforms": [
-      "android",
       "pc"
     ],
-    "hardware": "Android · PC",
+    "hardware": "PC",
     "kind": "release",
     "note": "Cuida un pequeño planeta y comparte una vida tranquila entre las estrellas.",
     "details": [
-      "Lanzamiento global anunciado para el 4 de diciembre.",
-      "También tendrá versión para iOS; aquí mostramos Android y PC."
+      "Lanzamiento global anunciado para el 4 de diciembre."
     ],
     "source": "HoYoverse",
     "url": "https://planet.hoyoverse.com/en-us/home?detail=167105"
@@ -188,8 +186,7 @@ module.exports=[
       "pc",
       "xbox",
       "ps",
-      "switch",
-      "android"
+      "switch"
     ],
     "kind": "showcase",
     "note": "Premios y estrenos en vivo. Apertura: 10 de diciembre, 6:30 p. m., hora de Ciudad de México.",

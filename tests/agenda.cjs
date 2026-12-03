@@ -7,9 +7,9 @@ const {agendaSummary}=require('../agenda-summary.cjs');
 const {events}=require('../news-data.cjs');
 const {chromium,expect}=require('@playwright/test');
 
-test('La agenda tiene anuncios oficiales para las cinco plataformas y un resumen pequeño',async()=>{
+test('La agenda tiene anuncios oficiales para las cuatro plataformas y un resumen pequeño',async()=>{
  const today=Date.parse('2026-11-30'),limit=Date.parse('2027-03-01');
- for(const platform of ['pc','xbox','ps','switch','android']){
+ for(const platform of ['pc','xbox','ps','switch']){
   assert(events.filter(e=>e.kind==='release'&&e.platforms.includes(platform)&&Date.parse(e.start)>=today&&Date.parse(e.start)<limit).length>=2,platform);
  }
  const data=agendaSummary(new Date('2026-11-30T18:00:00Z'));

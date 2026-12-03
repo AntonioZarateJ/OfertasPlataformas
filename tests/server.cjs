@@ -117,7 +117,7 @@ test('Novedades, listas y RSS se sirven sin cuenta ni peticiones a tiendas', asy
         assert.equal(news.status, 200);
         const html = await news.text();
         assert.match(html, /href="\/novedades\/rss\.xml"/);
-        for (const platform of ['pc','xbox','ps','switch','android']) assert.ok(html.includes('data-subscription="' + platform + '"'));
+        for (const platform of ['pc','xbox','ps','switch']) assert.ok(html.includes('data-subscription="' + platform + '"'));
         const shared = await fetch(base + '/lista-compartida');
         assert.equal(shared.status, 200);
         assert.match(await shared.text(), /noindex, nofollow/);

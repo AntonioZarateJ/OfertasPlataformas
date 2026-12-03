@@ -9,8 +9,6 @@
 .edition-pick[data-platform="xbox"] { --platform-accent: #79e08a; }
 .edition-pick[data-platform="ps"] { --platform-accent: #789eff; }
 .edition-pick[data-platform="switch"] { --platform-accent: #ff697e; }
-.edition-pick[data-platform="android"] { --platform-accent: #56e8ae; }
-.edition-pick[data-platform="android"] .pick-cover { object-fit: contain; background: #142c28; }
 @property --pick-sweep {
     syntax: "<angle>";
     inherits: false;
@@ -49,7 +47,6 @@
 [data-platform="xbox"] .pick-platform strong { background: #1c3d2c; color: #b9f3c8; }
 [data-platform="ps"] .pick-platform strong { background: #253a67; color: #d1dfff; }
 [data-platform="switch"] .pick-platform strong { background: #512c3a; color: #ffd0dc; }
-[data-platform="android"] .pick-platform strong { background: #1b4438; color: #a3f8d4; }
 .pick-body .pick-edition { margin-top: auto; margin-bottom: 5px; color: #a8bfd4; font-size: .75rem; }
 .pick-edition + .pick-price { margin-top: 0; }
 .pick-price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: auto 0 12px; }
@@ -60,7 +57,6 @@
 .pick-package-list { display: grid; gap: 5px; margin-top: 5px; color: #b7cee2; }
 .pick-history-price { margin: auto 8px 8px; font-size: .8rem; }
 .edition-history li .pick-history-price strong { padding: 0; color: #f0f9ff; font-size: .75rem; }
-.edition-history li[data-platform="android"] img { object-fit: contain; background: #142c28; }
 .pick-link { display: block; padding: 9px 10px; border: 1px solid #345975; border-radius: 8px; text-align: center; font-size: .8125rem; font-weight: 700; text-decoration: none; }
 .pick-link:hover { background: #1b3549; }
 .edition-date { color: #b9ecff; font-size: .875rem; font-weight: 700; }
@@ -74,7 +70,6 @@
 .edition-history li[data-platform="xbox"] { --history-accent: #b9f3c8; }
 .edition-history li[data-platform="ps"] { --history-accent: #b6c7ff; }
 .edition-history li[data-platform="switch"] { --history-accent: #ffd0dc; }
-.edition-history li[data-platform="android"] { --history-accent: #a3f8d4; }
 .edition-history li strong { display: block; padding: 0 8px; color: var(--history-accent); font-size: .6875rem; }
 .edition-history li a { display: grid; color: #eef6ff; text-decoration: none; }
 .edition-history li a:focus-visible { outline-offset: -3px; }

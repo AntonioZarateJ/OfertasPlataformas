@@ -1,12 +1,13 @@
         // --- SELECTOR DE PLATAFORMA ---
         function selectEcosystem(ecoKey, query = '') {
+            if(!Object.hasOwn(ECOSYSTEM_META,ecoKey))return;
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
             activeEcosystem = ecoKey;
             clearPCSearchMatches();
             if(ecoKey!=='pc')document.getElementById('pcDirectNotice')?.remove();
-            document.getElementById('loadedCountLabel').textContent = ecoKey === 'android' ? 'Resultados:' : 'Juegos listados:';
-            void refreshRecentDrops();
+            document.getElementById('loadedCountLabel').textContent = 'Juegos listados:';
+
             document.getElementById('pcStoreBar').classList.toggle('hidden-el', ecoKey !== 'pc');
             document.documentElement.dataset.platform = ecoKey;
 
@@ -30,7 +31,6 @@
             currentSearchQuery = '';
             predictiveSearchInput.value='';clearSearchBtn.classList.add('hidden-el');
             gamesGrid.replaceChildren();
-            document.getElementById('androidEmptyState').classList.add('hidden-el');
             document.getElementById('platformPriceNotice').classList.add('hidden-el');
             document.getElementById('consoleTools').classList.toggle('hidden-el', ecoKey === 'pc');
             document.querySelectorAll('[data-chip]').forEach(button => {
@@ -42,7 +42,7 @@
                 predictiveSearchInput.value = query;
                 clearSearchBtn.classList.remove('hidden-el');
                 searchCatalog(query);
-            } else selectSmartChip(ecoKey === 'android' ? 'all' : 'top');
+            } else selectSmartChip('top');
         }
 
         // --- 2. NAVEGACIÓN POR PÍLDORAS INTELIGENTES (SMART CHIPS) ---

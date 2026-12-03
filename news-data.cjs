@@ -85,10 +85,6 @@ const events = [
         note:'La aventura de puzles llega a Nintendo Switch y Nintendo Switch 2.',
         image:'https://www.nintendo.com/eu/media/images/10_share_images/games_15/nintendo_switch_4/2x1_NSwitch_ProfessorLaytonAndTheNewWorldOfSteam_esES_image1280w.jpg',
         url:'https://www.nintendo.com/es-es/Juegos/Juegos-de-Nintendo-Switch/El-profesor-Layton-y-el-Nuevo-Mundo-a-vapor-2339757.html'},
-    {title:'Dispatch',start:'2026-12-09',platforms:['android','pc'],kind:'release',
-        note:'La aventura llega a Android y Google Play Juegos para PC, con cuatro episodios iniciales gratis.',
-        image:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2592160/header.jpg',
-        url:'https://adhocstudio.com/news/dispatch-one-year-anniversary'},
     {title:'Titan Quest II',start:'2027-01-19',platforms:['pc','xbox','ps'],kind:'release',
         note:'Lanzamiento de la versión completa en PC, Xbox Series X|S y PS5.',
         image:'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg',
@@ -127,9 +123,6 @@ const subscriptions = [
         ['Individual + Expansión','Añade bibliotecas clásicas y contenido descargable seleccionado.',[[1029,'año']]],
         ['Familiar','Beneficios del plan base para hasta ocho cuentas.',[[719,'año']]],
         ['Familiar + Expansión','Beneficios del paquete de expansión para hasta ocho cuentas.',[[1649,'año']]]
-    ]},
-    {platform:'android', name:'Google Play Pass', url:'https://play.google.com/store/pass?hl=es&gl=MX', plans:[
-        ['Play Pass','Selección de juegos y apps en Android. Consulta las opciones y el precio de México desde la app de Play Store.',[]]
     ]}
 ];
 

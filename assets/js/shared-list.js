@@ -1,5 +1,5 @@
-const sharedPlatforms = {pc:'PC', xbox:'Xbox', ps:'PlayStation', switch:'Nintendo Switch', android:'Android'};
-const sharedPlatformIcons = {pc:'fa-solid fa-desktop', xbox:'fa-brands fa-xbox', ps:'fa-brands fa-playstation', switch:'fa-solid fa-gamepad', android:'fa-brands fa-android'};
+const sharedPlatforms = {pc:'PC', xbox:'Xbox', ps:'PlayStation', switch:'Nintendo Switch'};
+const sharedPlatformIcons = {pc:'fa-solid fa-desktop', xbox:'fa-brands fa-xbox', ps:'fa-brands fa-playstation', switch:'fa-solid fa-gamepad'};
 const sharedLimit = 12;
 const sharedHashLimit = 20000;
 

@@ -15,7 +15,7 @@ function showRadarAmount(container, quote) {
     const badge = container.querySelector('span');
     const percent = Math.round(quote?.discount);
     badge.textContent = quote && quote.regular > quote.price && percent > 0 && percent <= 100 ? `−${percent}%` :
-        quote?.price === 0 ? 'Gratis' : quote?.discount === 0 ? (quote.store === 'Google Play' ? 'Precio publicado' : 'Precio regular') : '';
+        quote?.price === 0 ? 'Gratis' : quote?.discount === 0 ? 'Precio regular' : '';
     badge.hidden = !badge.textContent;
     badge.classList.toggle('pick-deal',!!quote && quote.regular > quote.price && percent > 0);
 }
@@ -24,7 +24,6 @@ function makeEditionOptions(card) {
     const old = card.querySelector('.pick-options');
     old?.remove();
     const {platform,product,store} = card.dataset;
-    if (platform === 'android') return;
     const details = document.createElement('details');
     details.className = 'pick-options';
     const summary = document.createElement('summary');

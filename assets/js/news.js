@@ -6,7 +6,6 @@ const giftStores = {
     'www.xbox.com':'Xbox Store',
     'store.playstation.com':'PlayStation Store',
     'www.nintendo.com':'Nintendo',
-    'play.google.com':'Google Play'
 };
 const giftDates = new Intl.DateTimeFormat('es-MX', {dateStyle:'medium', timeZone:'UTC'});
 const giftMonth = new Intl.DateTimeFormat('es-MX', {month:'short', timeZone:'UTC'});
