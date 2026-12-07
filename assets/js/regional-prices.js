@@ -93,6 +93,7 @@ async function showSteamRegionalPrice(element, id) {
 }
 
 function refreshPCPriceLabels(box){
+ if(typeof scheduleCatalogExplorer==='function')scheduleCatalogExplorer();
  const card=box.closest('.pc-game-card');if(!card)return;
  const regional=currentCurrency===box.dataset.regionalCurrency;
  const label=box.querySelector('.pc-price-label');if(label)label.textContent=regional?'Steam '+purchaseRegions[currentRegion][0]:'Referencia USD convertida';

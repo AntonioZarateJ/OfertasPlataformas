@@ -17,6 +17,8 @@ const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
 const {createPublicFetch}=require('./public-fetch.cjs');
 const {BoundedCache}=require('./bounded-cache.cjs');
+const {createCatalogIndex}=require('./catalog-index.cjs');
+const {createIndexProviders}=require('./catalog-index-providers.cjs');
 const { consoleCatalog } = require('./console-sources.cjs');
 const { rememberCatalog, compareGame } = require('./console-comparison.cjs');
 
@@ -41,7 +43,7 @@ const upstreams = {
     '/api/giveaways': ['https://www.gamerpower.com/api/giveaways?type=game', 60000]
 };
 
-function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null } = {}) {
+function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null,indexService=null,indexOptions={},resumeIndex=false } = {}) {
     const directFetch=fetchImpl;
     fetchImpl=createPublicFetch(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
@@ -57,6 +59,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const firebaseConfig=publicFirebaseConfig();
     const cheapsharkFetch=createCheapSharkClient(fetchImpl);
     const pending = new Map();
+    const catalogIndex=indexService||createCatalogIndex({...indexOptions,loadPage:createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog})});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
     const couponList=()=>readCoupons();
     const decorate=(quotes,platform,region)=>{const coupons=couponList();return (quotes||[]).map(q=>applyCoupon(q,platform,region,coupons));};
@@ -134,7 +137,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
@@ -203,6 +206,15 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                     cache.set(key,{data,expires:Date.now()+60000}); return data;
                 });
                 reply(res,200,data); return;
+            }
+            if(url.pathname==='/api/catalog-index'){
+                const p=url.searchParams,number=(name,fallback)=>p.has(name)?Number(p.get(name)):fallback;
+                const options={platform:p.get('platform')||'pc',region:p.get('region')||'MX',deals:p.get('deals')!=='0',page:number('page',1),size:number('size',100),q:(p.get('q')||'').trim(),source:p.get('source')||'all',store:p.get('store')||'all',type:p.get('type')||'all',genre:p.get('genre')||'all',rating:number('rating',0),min:number('min',null),max:number('max',null),discountMin:number('discountMin',0),discountMax:number('discountMax',100),sort:p.get('sort')||'relevance',currency:p.get('currency')||'USD'};
+                if(options.q.length>150||!Number.isInteger(options.page)||options.page<1||options.page>100000||options.store.length>200||options.genre.length>60){reply(res,400,{error:'Filtros inválidos'});return;}
+                const ratesKey='index-rates',saved=cache.get(ratesKey);options.rates=saved?.data||{USD:1};
+                try{const result=catalogIndex.query(options);const observed={platform:options.platform,region:options.region,items:result.items.filter(q=>q.id&&!q.gameID),checkedAt:result.status.updatedAt||Date.now()};rememberCatalog(observed);products.remember?.(observed);reply(res,200,result);}catch(error){reply(res,error instanceof TypeError?400:503,{error:error instanceof TypeError?'Filtros de catálogo inválidos':'La base del catálogo no está disponible'});return;}
+                if(!saved||saved.expires<Date.now())void shared(ratesKey,async()=>{try{const r=await fetchImpl('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(6000)});if(!r.ok)return;const data=await r.json();if(data.rates?.USD===1){cache.set(ratesKey,{data:data.rates,expires:Date.now()+3600000});catalogIndex.saveRates(data.rates);}}catch{}});
+                return;
             }
             if (url.pathname === '/api/console-catalog') {
                 const platform = url.searchParams.get('platform');
@@ -321,7 +333,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>priceAlerts.start());server.on('close',()=>priceAlerts.stop());
+    server.on('listening',()=>{priceAlerts.start();if(resumeIndex)try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }
@@ -329,7 +341,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
 if (require.main === module) {
     const port = Number(process.env.PORT || 3000);
     const {startHistoryRefresh}=require('./history-refresh.cjs');
-    const app=createServer();
+    const app=createServer({resumeIndex:true});
     const stop=startHistoryRefresh();
     app.on('close',stop);
     app.listen(port, process.env.HOST || '127.0.0.1', () => console.log(`RadarPlay: http://localhost:${port}`));

@@ -1,19 +1,22 @@
 let pcSearchController=null,pcSearchEpoch=0;
 let pcVerifiedTypes=new Map();
-function clearPCSearchMatches(){pcSearchController?.abort();pcSearchEpoch++;pcVerifiedTypes.clear();document.getElementById('pcSearchMatches')?.remove();updatePCSearchHeading();}
+let pcSearchQuotes=[];
+function clearPCSearchMatches(){pcSearchController?.abort();pcSearchEpoch++;pcVerifiedTypes.clear();pcSearchQuotes=[];document.getElementById('pcSearchMatches')?.remove();updatePCSearchHeading();}
 async function loadPCSearchMatches(){
  clearPCSearchMatches();
  if(activeEcosystem!=='pc'||activeChip!=='search'||!currentSearchQuery||(!pcDirectMode&&!['all','1',undefined].includes(queryConfig.storeID)))return;
  const epoch=pcSearchEpoch,region=currentRegion,query=currentSearchQuery,controller=new AbortController();pcSearchController=controller;
- const section=document.createElement('section');section.id='pcSearchMatches';section.className='pc-search-matches';section.innerHTML='<h2>Steam · juegos y paquetes</h2><p class="comparison-note">Consultando ediciones y precios regionales…</p>';gamesGrid.before(section);
+ const section=document.createElement('section');section.id='pcSearchMatches';section.className='pc-search-matches';section.innerHTML='<h2>Steam · juegos y paquetes</h2><p class="comparison-note">Consultando ediciones y precios regionales…</p>';document.getElementById('pcOtherStoresHeading').before(section);
  try{const data=await requestJSON('/api/pc-search?'+new URLSearchParams({q:query,region}),{signal:controller.signal,timeout:18000,ttl:300000});
   if(epoch!==pcSearchEpoch||region!==currentRegion||activeEcosystem!=='pc')return;
   if(!Array.isArray(data.items)||!data.items.length){section.remove();return;}
+  pcSearchQuotes=data.items;
   pcVerifiedTypes=new Map(data.items.filter(q=>q.variantType||q.productType==='addon').map(q=>[pcTitles.titleKey(q.title),q.productType==='addon'?'addon':q.variantType]));
   gamesGrid.querySelectorAll('.pc-game-card').forEach(card=>{const title=card.querySelector('h3')?.textContent,badge=card.querySelector('.pc-type-badge');if(title&&badge)badge.outerHTML=pcProductBadge({title});});
   section.innerHTML='<h2>Steam · '+escapeHTML(purchaseRegions[region][0])+'</h2>'+pcEditionGroups(data.items.map(q=>({...q,selected:false})))+'<p class="comparison-note">'+escapeHTML(data.coverage||'Precios públicos regionales; confirma el importe final en Steam.')+'</p>';
   section.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives)}));
   addPCEditionOrder(section);updatePCSearchHeading();
+  if(typeof registerCatalogCard==='function'){const byKey=new Map(data.items.map(q=>[[q.store,q.id].join('|'),q]));for(const card of section.querySelectorAll('.edition-card')){const item=byKey.get(card.dataset.editionKey);if(item)registerCatalogCard(card,item,'pc',region);}if(catalogPagesActive())catalogRerenderPages();else scheduleCatalogExplorer();}
  }catch(error){if(!controller.signal.aborted)section.innerHTML='<p class="comparison-note">No se pudo completar la búsqueda de paquetes en Steam. Las demás tiendas se muestran abajo.</p>';}
 }
 function pcProductType(q){return q.productType==='addon'||q.variantType==='addon'?'addon':q.variantType||pcVerifiedTypes.get(pcTitles.titleKey(q.title))||pcTitles.titleType(q.title);}

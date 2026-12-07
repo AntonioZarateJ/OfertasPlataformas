@@ -14,6 +14,8 @@ function showPCDirectNotice(){
  panel.append(copy,button);document.getElementById('catalogError').after(panel);
 }
 function changeConsoleOrder() {
+    if(typeof catalogIndexActive==='function'&&catalogIndexActive()){catalogPageReset();void loadIndexedCatalog(1);return;}
+    if(typeof catalogPageReset==='function')catalogPageReset();
     if (consoleResult) renderConsoleCatalog();
 }
 function filteredConsoleItems() {
@@ -24,7 +26,9 @@ function filteredConsoleItems() {
     return consoleResult.items.filter(item => (kind === 'all' || item.kind === kind) &&
         (!onlyDeals || item.discount > 0 && item.regular > item.price) && matchesDiscount(item.discount,filter));
 }
-async function loadConsoleCatalog(reset = true) {
+async function loadConsoleCatalog(reset = true, options = {}) {
+    if(typeof catalogIndexActive==='function'&&catalogIndexActive())return loadIndexedCatalog(reset?1:catalogPages.page+1,{reset});
+    if(reset&&typeof catalogPageReset==='function')catalogPageReset();
     if (!reset && consoleLoading) return;
     const discountFilter=updateDiscountControls('console');if(!discountFilter.valid)return;
     if (reset) {
@@ -70,9 +74,9 @@ async function loadConsoleCatalog(reset = true) {
     loadMoreContainer.classList.add('hidden-el');
     sortContainer.classList.add('hidden-el');
     setHeaderInfo(`${ECOSYSTEM_META[platform].name} · ${purchaseRegions[region][0]}${query ? ' · ' + query : ''}`,
-        'Busca juegos con o sin oferta. Mostramos hasta 60 resultados por carga.', 'fa-gamepad', 'sky');
+        'Precios y ofertas de las fuentes disponibles para tu región.', 'fa-gamepad', 'sky');
     try {
-        let scans = 0,sourceRetries=0;const scanStarted=Date.now();const deadline=scanStarted+45000;
+        let scans = 0,sourceRetries=0;const scanStarted=Date.now();const deadline=Math.min(scanStarted+45000,options.deadline||Infinity);
         showLoader('Comparando precios de esta plataforma…');
         while (consoleNext !== null && filteredConsoleItems().length < consoleVisible && scans++ < 240 && Date.now()<deadline) {
             const params = new URLSearchParams({ platform, region, q: query, source, sort, deals: onlyDeals ? '1' : '0', cursor: JSON.stringify(consoleNext) });
@@ -103,7 +107,7 @@ async function loadConsoleCatalog(reset = true) {
         if(consoleResult?.items.length)catalogNotice('Mostramos los precios confirmados. Una tienda no pudo completar su consulta.');else showCatalogError('La tienda sigue sin responder tras varios intentos. Puedes reintentar.');
         if (consoleResult) renderConsoleCatalog();
     } finally {
-        if (generation === catalogGeneration) { consoleLoading = false; loadMoreBtn.disabled = false; }
+        if (generation === catalogGeneration) { consoleLoading = false; loadMoreBtn.disabled = false;if(reset&&typeof catalogPagesActive==='function'&&catalogPagesActive()&&!catalogPages.busy&&consoleResult?.items?.length)void goCatalogPage(1,{scroll:false}); }
     }
 }
 function renderConsoleCatalog() {
@@ -115,7 +119,7 @@ function renderConsoleCatalog() {
     const order = document.getElementById('consoleOrder').value;
     const sorters = { priceAsc: (a,b) => a.price-b.price, priceDesc:(a,b)=>b.price-a.price, discountAsc:(a,b)=>a.discount-b.discount, discountDesc:(a,b)=>b.discount-a.discount, rating:(a,b)=>(b.rating ?? -1)-(a.rating ?? -1) || (b.ratingCount||0)-(a.ratingCount||0) };
     if (sorters[order]) filtered.sort(sorters[order]);
-    const visible = filtered.slice(0, consoleVisible);
+    const visible = typeof catalogIndexState!=='undefined'&&catalogIndexState.rendering?filtered:typeof catalogPagesActive==='function'&&catalogPagesActive()?catalogPageSlice(filtered):filtered.slice(0, consoleVisible);
     paginationInfo.textContent = `Mostrando ${visible.length} de ${filtered.length} coincidencias cargadas${consoleNext ? ' · hay más páginas por consultar' : ''}`;
     loadMoreContainer.classList.toggle('hidden-el', !(filtered.length > consoleVisible || consoleNext));
     updateCatalogEndStatus(!!(filtered.length > consoleVisible || consoleNext) || sources.some(s=>s.status==='unavailable'),visible.length);
@@ -135,7 +139,7 @@ function renderConsoleCatalog() {
     visible.forEach(item => {
         item.checkedAt=checkedAt;
         const key = [activeEcosystem,currentRegion,item.store,item.id].join(':');
-        const signature = JSON.stringify([item.title,item.price,item.regular,item.discount,item.currency,item.edition,item.image,item.imageAlternatives,item.url,item.seller,item.rating,item.ratingCount,item.kind,item.productType]);
+        const signature = JSON.stringify([item.title,item.price,item.regular,item.discount,item.currency,item.edition,item.image,item.imageAlternatives,item.url,item.seller,item.rating,item.ratingCount,item.kind,item.productType,item.variantType,item.requiresBaseGame,item.genres,item.genre]);
         const existing = existingCards.get(key);
         if(existing?.dataset.quoteSignature === signature){orderedCards.push(existing);return;}
         const format = value => new Intl.NumberFormat('es-MX', { style:'currency', currency:item.currency }).format(value);
@@ -157,6 +161,7 @@ function renderConsoleCatalog() {
         card.querySelector('.console-art').addEventListener('click',()=>openConsoleComparison(item));
         card.querySelector('h3').addEventListener('click',()=>openConsoleComparison(item));
         card.querySelectorAll('img').forEach(img => setGameArtwork(img,item));
+        if(typeof registerCatalogCard==='function')registerCatalogCard(card,item,activeEcosystem,currentRegion);
         addProductPageLink(card.querySelector('.console-card-body'),item,activeEcosystem,currentRegion);
         orderedCards.push(card);
     });
@@ -172,4 +177,5 @@ function renderConsoleCatalog() {
     if(!filtered.length&&unavailable)showCatalogError('Una tienda no pudo responder. La consulta está incompleta; reintenta para comprobar sus ofertas.');
     if (!filtered.length) document.getElementById('consoleScope').textContent += ' No hay coincidencias con estos filtros en las páginas cargadas. Prueba Catálogo completo, cambia el porcentaje o carga más resultados.';
     syncCatalogBatchView();
+    document.dispatchEvent(new Event('radarplay:catalog-rendered'));
 }

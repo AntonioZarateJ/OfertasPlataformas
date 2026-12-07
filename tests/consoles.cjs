@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium, expect } = require('@playwright/test');
@@ -39,11 +40,11 @@ test('Cambiar consola reemplaza el catálogo; filtros y región usan datos propi
  await new Promise(r=>setTimeout(r,250));
  await expect(page.locator('#gamesGrid')).not.toContainText('xbox');
  await expect(page.locator('#gamesGrid')).not.toContainText('exclusivo PC');
- await page.locator('#consoleSource').selectOption('external');
+ await openCatalogFilters(page);await page.locator('#consoleSource').selectOption('external');
  await expect(page.locator('.console-card')).toHaveCount(0);
  await page.locator('[data-chip="all"]').click();
  await expect(page.locator('.console-card')).toHaveCount(1);
- await page.locator('#consoleSource').selectOption('official');
+ await openCatalogFilters(page);await page.locator('#consoleSource').selectOption('official');
  await page.locator('#regionSelect').selectOption('US');
  await expect(page.locator('.console-price strong')).toContainText('USD');
  await page.locator('[data-ecosystem="switch"]').click();
@@ -81,7 +82,7 @@ test('Carga 60 en 60, busca sin oferta y ordena sin duplicar resultados', async 
  await expect(p.locator('.console-card')).toHaveCount(120);
  assert.equal(new Set(await p.locator('.console-card h3').allTextContents()).size,120);
  await expect(p.locator('#loadMoreContainer')).toBeHidden();
- await p.locator('#consoleOrder').selectOption('priceDesc');
+ await openCatalogFilters(p);await p.locator('#consoleOrder').selectOption('priceDesc');
  await expect(p.locator('.console-card')).toHaveCount(120);
  await expect(p.locator('.console-price strong').first()).toContainText('60.00');
  await expect(p.locator('#consoleMaxPrice')).toHaveCount(0);

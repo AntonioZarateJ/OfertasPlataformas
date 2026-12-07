@@ -14,7 +14,7 @@ function purchaseBlocks(html){
 function steamEditions(data,html,appid,region){
  const currency=currencies[region],quote=data.price_overview||(data.is_free?{currency,final:0,initial:0,discount_percent:0}:null);
  if(quote?.currency!==currency)return [];
- const editions=[{id:String(appid),title:data.name,price:quote.final/100,regular:quote.initial/100,discount:quote.discount_percent||0,image:data.header_image||'',currency,edition:'PC · Steam',store:'Steam',kind:'official',variantType:data.type==='dlc'?'addon':'base',productType:data.type==='dlc'?'addon':'game',requiresBaseGame:data.type==='dlc',selected:true,url:'https://store.steampowered.com/app/'+appid+'/'}];
+ const editions=[{id:String(appid),title:data.name,genres:Array.isArray(data.genres)?data.genres:[],price:quote.final/100,regular:quote.initial/100,discount:quote.discount_percent||0,image:data.header_image||'',currency,edition:'PC · Steam',store:'Steam',kind:'official',variantType:data.type==='dlc'?'addon':'base',productType:data.type==='dlc'?'addon':'game',requiresBaseGame:data.type==='dlc',selected:true,url:'https://store.steampowered.com/app/'+appid+'/'}];
  for(const block of purchaseBlocks(html)){
   const title=text(block.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/i)?.[1]||'').replace(/^(comprar|buy)\s+/i,'').replace(/[«»]/g,'').replace(/\s+LOTE\s*\(\?\)/g,'');
   const amount=Number(block.match(/data-price-final="(\d+)"/)?.[1]);
@@ -37,7 +37,7 @@ function steamEditions(data,html,appid,region){
 }
 async function loadSteamEditions(appid,region,fetchImpl=publicFetch,addOnOffset=0,includeAddOns=true){
  const [api,store]=await Promise.allSettled([
-  fetchImpl(`https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region.toLowerCase()}&filters=basic,packages,price_overview,dlc`,{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('Steam no disponible');return r.json();}),
+  fetchImpl(`https://store.steampowered.com/api/appdetails?appids=${appid}&cc=${region.toLowerCase()}&filters=basic,packages,price_overview,dlc,genres`,{signal:AbortSignal.timeout(6500)}).then(r=>{if(!r.ok)throw Error('Steam no disponible');return r.json();}),
   fetchImpl(`https://store.steampowered.com/app/${appid}/?cc=${region.toLowerCase()}&l=spanish`,{headers:{Cookie:'birthtime=946684801; wants_mature_content=1'},signal:AbortSignal.timeout(6500)}).then(r=>r.ok?r.text():'')
  ]);
  const data=api.status==='fulfilled'&&api.value[appid]?.success?api.value[appid].data:null;

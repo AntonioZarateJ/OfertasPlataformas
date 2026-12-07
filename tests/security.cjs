@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {createServer} = require('../server.cjs');
@@ -110,7 +111,7 @@ test('Ordenar PC no llama a la API; CSP y normalización protegen la interfaz', 
         await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(60);
         const before = queries.length;
         for (const sort of ['Price', 'Reviews', 'Metacritic', 'Release', 'Savings', 'DealRating', 'Price']) {
-            await page.locator('#sortSelect').selectOption(sort);
+            await openCatalogFilters(page);await page.locator('#sortSelect').selectOption(sort);
             await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(60);
             await expect(page.locator('#loadingState')).not.toBeVisible();
         }

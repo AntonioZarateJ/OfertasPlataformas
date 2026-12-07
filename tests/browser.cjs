@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const { chromium, expect } = require('@playwright/test');
 const http = require('node:http');
 const fs = require('node:fs');
@@ -44,6 +45,7 @@ const server = http.createServer((req, res) => {
         if (u.origin === url && !u.pathname.startsWith('/api/')) return route.continue();
         calls.push({ url: u.href, method: request.method() });
         const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data), headers: { 'access-control-allow-origin': '*' } }).catch(() => {});
+        if (u.pathname === '/api/catalog-index') return json({error:'Este servidor de prueba usa el catálogo clásico'},404);
         if (u.pathname === '/api/deals') {
             const query = u.searchParams.get('title');
             if (query === 'lento') await sleep(600);
@@ -369,7 +371,7 @@ const server = http.createServer((req, res) => {
         await test('Seleccionar tienda consulta y pagina ese catálogo y conserva el filtro al buscar', async () => {
             await reset();
             const before = calls.length;
-            await page.locator('#pcStoreSelect').selectOption('7');
+            await openCatalogFilters(page);await page.locator('#pcStoreSelect').selectOption('7');
             await expect(cards).toHaveCount(60);
             await page.locator('#loadMoreBtn').click();
             await expect(cards).toHaveCount(61);
@@ -396,7 +398,7 @@ const server = http.createServer((req, res) => {
             const before = calls.filter(c => c.url.includes('/deals?')).length;
             await page.evaluate(() => executeCatalogFetch(true));
             assert.equal(calls.filter(c => c.url.includes('/deals?')).length, before);
-            await page.locator('#toggleFineTuneBtn').click();
+            await openCatalogFilters(page);
             await page.locator('#drawerDiscountMode').selectOption('exact');
             await page.locator('#drawerDiscountSlider').fill('90');
             await page.evaluate(() => applyCustomDrawerFilters());

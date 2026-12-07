@@ -9,6 +9,7 @@ const parameters = {
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
     '/api/showcase-featured':['platform','region'],
+    '/api/catalog-index':['platform','region','deals','page','size','q','source','store','type','genre','rating','min','max','discountMin','discountMax','sort','currency'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
     '/api/deals-position': ['discount', 'desc', 'storeID', 'title', 'onSale', 'steamRating', 'AAA'],
     '/api/console-catalog': ['platform', 'region', 'q', 'sort', 'source', 'deals', 'cursor', 'discountMin', 'discountMax'],

@@ -36,6 +36,7 @@ function syncSlidersWithConfig(){drawerRatingSlider.value=queryConfig.steamRatin
 toggleFineTuneBtn.addEventListener('click',()=>fineTuneDrawer.classList.toggle('hidden-el'));
 [drawerDiscountSlider,drawerRatingSlider,document.getElementById('drawerDiscountEnd')].forEach(el=>el.addEventListener('input',updateDrawerLabels));
 function applyCustomDrawerFilters(){
+    if(typeof catalogDiscountTimer!=='undefined')clearTimeout(catalogDiscountTimer);
     const filter=updateDiscountControls('drawer');
     if(!filter.valid){showToast('Revisa el porcentaje o el rango de descuento.');return;}
     cancelSuggestions();

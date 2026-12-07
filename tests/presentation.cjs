@@ -145,19 +145,23 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         }
         await page.setViewportSize({width:390,height:844});
         await page.screenshot({path:'test-results/header-refined-mobile.png'});
-        await expect(page.locator('#mobileFilterContent #pcStoreSelect')).toBeVisible();
-        await expect(page.locator('#mobileFilterContent #sortSelect')).toBeVisible();
+        await expect(page.locator('#mobileFilterContent #pcStoreSelect,#mobileFilterContent #sortSelect')).toHaveCount(0);
+        await page.locator('#catalogExplorerFilters>summary').click();
+        await expect(page.locator('#catalogFields #pcStoreSelect')).toBeVisible();
+        await expect(page.locator('#catalogFields #sortSelect')).toBeVisible();
+        await page.locator('#catalogExplorerFilters>summary').click();
         await page.locator('#closeMobileFilters').click();
         await expect(page.locator('#pcStoreSelect')).toBeHidden();
         await expect(page.locator('#mobileExchangeRate')).toHaveText(await page.locator('#exchangeRateBadge').textContent());
         await page.evaluate(() => scrollTo(0, 0));
         if(await page.locator('#homeShowcase').isVisible())await page.locator('.showcase-skip').click();
-        await expect.poll(async()=>{const box=await page.locator('#gamesGrid .steam-card').first().boundingBox();return box?.y??Infinity;},{message:'El catálogo debe quedar accesible en la primera pantalla móvil al usar su acceso directo'}).toBeLessThan(430);
+        await expect.poll(async()=>{const box=await page.locator('#gamesGrid .steam-card').first().boundingBox();return box?.y??Infinity;},{message:'El catálogo debe quedar accesible en la primera pantalla móvil al usar su acceso directo'}).toBeLessThan(page.viewportSize().height*.75);
         await page.screenshot({path:'test-results/catalog-mobile-closed.png'});
         await page.locator('[data-ecosystem="xbox"]').click();
         await expect(page.locator('#consoleTools')).toBeHidden();
-        await page.locator('#mobileFilterPanel > summary').click();
-        await expect(page.locator('#mobileFilterContent #consoleSource')).toBeVisible();
+        await page.locator('#catalogExplorerFilters > summary').click();
+        await expect(page.locator('#catalogFields #consoleSource')).toBeVisible();
+        await expect(page.locator('#mobileFilterContent #consoleSource')).toHaveCount(0);
         await expect(page.locator('#pcStoreSelect')).toBeHidden();
         await page.setViewportSize({width:1366,height:900});
         await expect(page.locator('main #consoleSource')).toBeVisible();

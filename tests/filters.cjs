@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
@@ -21,7 +22,7 @@ test('Porcentajes exactos y rangos inclusivos funcionan en PC y consola con un Ã
   await page.goto('http://127.0.0.1:'+server.address().port);
   await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(6);
   await expect(page.locator('#drawerPriceSlider,#consoleMaxPrice,#consoleOnlyDeals,#drawerOnSaleToggle')).toHaveCount(0);
-  await page.locator('#toggleFineTuneBtn').click();
+  await openCatalogFilters(page);
   await page.locator('#drawerDiscountMode').selectOption('exact');
   await page.locator('#drawerDiscountSlider').fill('10');
   await page.evaluate(()=>applyCustomDrawerFilters());
@@ -38,7 +39,7 @@ test('Porcentajes exactos y rangos inclusivos funcionan en PC y consola con un Ã
   await page.locator('#drawerDiscountSlider').fill('0');
   await page.evaluate(()=>applyCustomDrawerFilters());
   await expect(page.locator('#gamesGrid h3')).toHaveText('Descuento 0');
-  await page.locator('#drawerRatingSlider').fill('80');
+  await page.evaluate(()=>{drawerRatingSlider.value='80';});
   await page.evaluate(()=>applyCustomDrawerFilters());
   await page.locator('#predictiveSearchInput').fill('mario');
   await page.locator('#predictiveSearchInput').press('Enter');
@@ -47,9 +48,9 @@ test('Porcentajes exactos y rangos inclusivos funcionan en PC y consola con un Ã
   assert.equal(catalogQueries.at(-1).get('steamRating'),'80');
   await page.locator('[data-ecosystem="xbox"]').click();
   await expect(page.locator('.console-card')).toHaveCount(6);
-  await page.locator('#consoleDiscountMode').selectOption('exact');
+  await openCatalogFilters(page);await page.locator('#consoleDiscountMode').selectOption('exact');
   await expect(page.locator('.console-card h3')).toHaveText('Descuento 10');
-  await page.locator('#consoleDiscountMode').selectOption('range');
+  await openCatalogFilters(page);await page.locator('#consoleDiscountMode').selectOption('range');
   await page.locator('#consoleDiscountEnd').fill('30');
   await page.locator('#consoleDiscountEnd').press('Tab');
   await expect(page.locator('.console-card')).toHaveCount(3);

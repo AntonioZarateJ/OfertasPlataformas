@@ -5,11 +5,7 @@ const mobileFilterPanel = document.getElementById('mobileFilterPanel');
 const responsiveControls = [
  document.querySelector('.region-control'),
  currencySelect.parentElement,
- document.getElementById('pcStoreBar'),
- sortContainer,
  toggleFineTuneBtn,
- fineTuneDrawer,
- document.getElementById('consoleTools'),
  document.getElementById('freeGamesSubBar')
 ].map(element=>{
  const anchor=document.createTextNode('');

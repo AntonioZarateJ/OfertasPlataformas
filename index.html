@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
 <link rel="stylesheet" href="/assets/css/commerce.css">
 <link rel="stylesheet" href="/assets/css/home-showcase.css">
+<link rel="stylesheet" href="/assets/css/catalog-explorer.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-steam-blue selection:text-steam-bg">
 
@@ -220,7 +221,7 @@
                 <div class="filter-field"><label for="drawerDiscountMode">Descuento</label><select id="drawerDiscountMode" data-ui-change="update-drawer-labels"><option value="any">Cualquier porcentaje</option><option value="exact">Un porcentaje exacto</option><option value="range">Un rango de porcentajes</option></select><div class="discount-values"><label id="drawerValueLabel">Porcentaje <input type="number" id="drawerDiscountSlider" min="0" max="100" step="1" value="10"></label><label id="drawerEndLabel">Hasta <input type="number" id="drawerDiscountEnd" min="0" max="100" step="1" value="50"></label></div><p id="drawerDiscountLabel"></p></div>
                 <div class="filter-field"><label for="drawerRatingSlider">Reseñas positivas de Steam</label><input type="range" id="drawerRatingSlider" min="0" max="100" step="10" value="0"><p id="drawerRatingLabel">Sin mínimo de reseñas</p><small>Valoración de Steam, no de otras plataformas.</small></div>
               </div>
-              <div class="filter-panel-footer"><p>PC: el porcentaje filtra la referencia de CheapShark en USD. El descuento regional de Steam puede variar.</p><button type="button" data-ui-click="apply-custom-drawer-filters">Aplicar filtros <i class="fa-solid fa-arrow-right"></i></button></div>
+              <div class="filter-panel-footer"><p>PC: el porcentaje filtra la referencia de CheapShark en USD. El descuento regional de Steam puede variar.</p><button type="button" data-ui-click="apply-custom-drawer-filters">Aplicar descuento <i class="fa-solid fa-arrow-right"></i></button></div>
             </div>
 
 
@@ -258,7 +259,7 @@
                     <section class="showcase-rail showcase-rail-upcoming"><div class="showcase-rail-heading"><h3>Lo que viene</h3><a href="/calendario">Ver agenda →</a></div><div class="showcase-rail-list" data-showcase-rail="upcoming"></div></section>
                     <section class="showcase-rail showcase-rail-recent"><div class="showcase-rail-heading"><h3>Fechas recientes</h3><a href="/calendario">Explorar →</a></div><div class="showcase-rail-list" data-showcase-rail="recent"></div></section>
                 </div>
-                <p class="showcase-scope">Lanzamientos según fechas anunciadas; pueden cambiar. Precios de las ofertas cargadas en el catálogo.</p>
+                <details class="showcase-scope"><summary>¿Cómo se eligen los destacados?</summary><p>Actividad de Steam, volumen de reseñas y selección editorial de RadarPlay, combinados con las ofertas disponibles. Las reseñas y las selecciones editoriales no representan jugadores activos. Los precios conservan su edición y región; las fechas anunciadas pueden cambiar.</p></details>
             </div>
             <p class="showcase-announcement" aria-live="polite" aria-atomic="true"></p>
         </section>
@@ -279,10 +280,10 @@
                     <p class="mobile-catalog-info"><i class="fa-solid fa-coins" aria-hidden="true"></i> <span id="mobileExchangeRate">Tipo de cambio estimado</span></p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 self-start sm:self-center bg-[#0b101b] px-3.5 py-2 rounded-xl border border-white/10">
+            <div class="catalog-count-tools"><label id="catalogBrowseField"><span class="catalog-mode-caption">Recorrido</span><select id="catalogBrowseMode"><option value="batch">Cargar de 60 en 60</option><option value="pages" selected>Catálogo global · 100/pág.</option></select></label><div class="catalog-loaded-count">
                 <span id="loadedCountLabel" class="text-xs text-gray-400">Juegos listados:</span>
                 <span id="loadedCountBadge" class="text-sm font-black text-sky-400">0</span>
-            </div>
+            </div></div>
         </div>
 
         <nav class="catalog-discovery" aria-label="Descubre juegos">
@@ -340,6 +341,11 @@
           <details class="source-details"><summary>Fuentes consultadas y alcance de la búsqueda</summary><div id="consoleSources"></div><p id="consoleScope"></p></details>
         </section>
 
+        <section id="catalogExplorer" class="catalog-explorer" aria-label="Vista y filtros de resultados cargados">
+            <div class="catalog-explorer-bar"><div><strong>Explora el catálogo</strong><small id="catalogMatchCount" role="status" aria-live="polite">Cargando resultados…</small></div><div class="catalog-explorer-actions"><details id="catalogExplorerFilters"><summary><span aria-hidden="true">☷</span> Filtros <span class="catalog-filter-chevron" aria-hidden="true">⌄</span></summary><div class="catalog-filter-content"><div id="catalogRemoteFields"></div><div class="catalog-local-fields"><fieldset><legend>Precio <span id="catalogCurrency">MXN</span></legend><div class="catalog-price-range"><label><span class="sr-only">Desde</span><input aria-label="Precio mínimo" id="catalogPriceMin" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Desde" aria-describedby="catalogFilterError"></label><label><span class="sr-only">Hasta</span><input aria-label="Precio máximo" id="catalogPriceMax" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Hasta" aria-describedby="catalogFilterError"></label></div></fieldset><label>Tipo de producto<select id="catalogKind"><option value="all">Todos los tipos</option><option value="base">Juego base</option><option value="edition">Edición</option><option value="bundle">Paquete</option><option value="addon">DLC / complemento</option><option value="unknown">Tipo por confirmar</option></select></label><label hidden>Género<select id="catalogGenre"><option value="all">Todos los géneros</option></select></label><label hidden>Valoración<select id="catalogRating"><option value="0">Sin mínimo</option><option value="70">70% o más · 3.5/5</option><option value="80">80% o más · 4/5</option><option value="90">90% o más · 4.5/5</option></select></label><p id="catalogFilterError" role="status"></p></div><div class="catalog-filter-footer"><label class="catalog-group-control"><input id="catalogGroup" type="checkbox"><span>Unir versiones del mismo juego<small>Una tarjeta por juego; despliega sus ediciones y tiendas. Los DLC y paquetes siguen separados.</small></span></label><button type="button" id="catalogPanelReset">Restablecer filtros</button></div><p id="catalogTypeNote" class="catalog-filter-note"></p></div></details><div class="catalog-view-switch" role="group" aria-label="Vista del catálogo"><button type="button" data-catalog-view="grid" aria-pressed="true" aria-label="Vista de cuadrícula" title="Cuadrícula">▦</button><button type="button" data-catalog-view="list" aria-pressed="false" aria-label="Vista de lista" title="Lista">☰</button></div></div></div>
+            <div class="catalog-explorer-options"><button id="catalogReset" type="button" hidden>Limpiar filtros</button></div><div id="catalogFilterChips" class="catalog-filter-chips" hidden></div>
+            <div id="catalogLocalEmpty" class="catalog-local-empty" hidden><strong>No hay coincidencias con estos filtros.</strong><span>Prueba otro tipo o rango de precio. También puedes seguir consultando las páginas disponibles.</span><button id="catalogLocalReset" type="button">Quitar estos filtros</button></div>
+        </section>
         <div id="pcOtherStoresHeading" class="pc-other-stores" hidden><h2>Otras tiendas</h2><span>Precios y ediciones de los demás distribuidores</span></div>
         <div id="gamesGrid" tabindex="-1" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
         <section id="catalogBatchBar" class="catalog-batch-bar" hidden aria-label="Juegos recién añadidos">
@@ -357,6 +363,7 @@
             </button>
             <span id="loadMoreStatus" role="status" aria-live="polite" class="sr-only"></span>
         </div>
+        <nav id="catalogPages" class="catalog-pages" aria-label="Páginas del catálogo" hidden><p id="catalogPageStatus" role="status" aria-live="polite"></p><div class="catalog-page-buttons"><button type="button" id="catalogPageFirst" aria-label="Primera página">«</button><button type="button" id="catalogPagePrevious">Anterior</button><div id="catalogPageNumbers"></div><button type="button" id="catalogPageNext">Siguiente</button><button type="button" id="catalogPageLast" aria-label="Última página">»</button></div><small id="catalogPageNote"></small></nav>
         <p id="catalogEndStatus" class="hidden-el catalog-end-status" role="status">Ya viste los juegos disponibles para esta búsqueda.</p>
     </main>
 
@@ -447,7 +454,7 @@
                     </div>
 
                     <details class="pc-history-reference"><summary>Referencia histórica de CheapShark</summary><div id="historicalLowBanner"></div><div id="priceComparisonBars"></div></details>
-                    <section id="officialStoresPanel" class="pc-offers-section"><div class="pc-offers-heading"><h3>Precios por tienda <span id="modalStoresCount">0</span></h3><label>Ordenar <select id="pcOfferOrder"><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div><div class="pc-offer-range"><label>Desde <input id="pcOfferMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin mínimo"></label><label>Hasta <input id="pcOfferMax" type="number" min="0" step="any" inputmode="decimal" placeholder="Sin máximo"></label><span class="modal-currency-label">MXN</span></div><p class="comparison-note">Precio regional cuando está disponible; las demás cotizaciones son referencias de USD convertidas.</p><div id="multiStoreList" class="space-y-2"></div></section>
+                    <section id="officialStoresPanel" class="pc-offers-section"><div class="pc-offers-heading"><h3>Precios por tienda <span id="modalStoresCount">0</span></h3><label>Ordenar <select id="pcOfferOrder"><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label></div><div class="pc-offer-range"><label>Desde <input id="pcOfferMin" type="number" min="0" step="any" inputmode="decimal" placeholder="Desde"></label><label>Hasta <input id="pcOfferMax" type="number" min="0" step="any" inputmode="decimal" placeholder="Hasta"></label><span class="modal-currency-label">MXN</span></div><p class="comparison-note">Precio regional cuando está disponible; las demás cotizaciones son referencias de USD convertidas.</p><div id="multiStoreList" class="space-y-2"></div></section>
 
                 </div>
             </div>
@@ -630,5 +637,9 @@
     <script src="assets/js/home-agenda.js"></script>
 <script src="assets/js/showcase-selection.js"></script>
 <script src="assets/js/home-showcase.js"></script>
+<script src="assets/js/catalog-explorer-model.js"></script>
+<script src="assets/js/catalog-pages.js"></script>
+<script src="assets/js/catalog-explorer.js"></script>
+<script src="assets/js/catalog-index.js"></script>
 </body>
 </html>

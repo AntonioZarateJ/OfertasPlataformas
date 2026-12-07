@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
@@ -35,8 +36,8 @@ test('Novedades de cada carga y cierre exterior del comparador conservan datos y
    if(platform!=='pc')await page.locator('[data-ecosystem="'+platform+'"]').click();
    await expect(page.locator('#gamesGrid>.steam-card')).toHaveCount(60);
    await expect(page.locator('#catalogBatchBar')).toBeHidden();
-   if(platform==='pc')await page.locator('#sortSelect').selectOption('Price');
-   else await page.locator('#consoleOrder').selectOption('priceAsc');
+   if(platform==='pc'){await openCatalogFilters(page);await page.locator('#sortSelect').selectOption('Price');}
+   else {await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('priceAsc');}
    const before=queries.length;
    await page.locator('#loadMoreBtn').click();
    await expect(page.locator('#gamesGrid>.steam-card')).toHaveCount(120);

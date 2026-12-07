@@ -1,3 +1,4 @@
+async function openCatalogFilters(page){if(!await page.locator('#catalogKind').isVisible())await page.locator('#catalogExplorerFilters>summary').click();}
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {chromium,expect} = require('@playwright/test');
@@ -67,7 +68,7 @@ test('Las tres consolas ordenan sin peticiones y conservan cursor, precios, tarj
             const count=requests.length;
             const initialSort=requests.at(-1).sort;
             for(const order of ['priceDesc','priceAsc','discountDesc','discountAsc','relevance']){
-                await page.locator('#consoleOrder').selectOption(order);
+                await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption(order);
                 await expect(page.locator('.console-card')).toHaveCount(60);
                 if(order==='priceDesc')await expect(page.locator('.console-price strong').first()).toContainText('60.00');
                 if(order==='priceAsc')await expect(page.locator('.console-price strong').first()).toContainText('1.00');
@@ -75,25 +76,25 @@ test('Las tres consolas ordenan sin peticiones y conservan cursor, precios, tarj
             }
             assert(await page.evaluate(()=>window.originalCard===gamesGrid.firstElementChild&&window.originalImage===gamesGrid.firstElementChild.querySelector('.console-art-cover')));
             if(platform==='xbox'){
-                await page.locator('#consoleOrder').selectOption('rating');
+                await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('rating');
                 await expect(page.locator('.console-rating-badge').first()).toContainText('4/5');
                 assert.equal(requests.length,count);
             }
-            await page.locator('#consoleOrder').selectOption('priceDesc');
+            await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('priceDesc');
             holdNext=new Promise(resolve=>{releaseNext=resolve});
             await page.locator('#loadMoreBtn').click();
             await expect(page.locator('#loadMoreBtn')).toBeDisabled();
 
-            await page.locator('#consoleOrder').selectOption('priceAsc');
+            await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('priceAsc');
             releaseNext();holdNext=null;
             await expect(page.locator('.console-card')).toHaveCount(120);
             assert.equal(requests.length,count+1);
             assert.equal(requests.at(-1).offset,1);
             assert.equal(requests.at(-1).sort,initialSort);
             await expect(page.locator('.console-price strong').first()).toContainText('1.00');
-            await page.locator('#consoleOrder').selectOption('priceDesc');
+            await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('priceDesc');
             await expect(page.locator('.console-price strong').first()).toContainText('120.00');
-            await page.locator('#consoleOrder').selectOption('relevance');
+            await openCatalogFilters(page);await page.locator('#consoleOrder').selectOption('relevance');
             assert(await page.evaluate(()=>window.originalCard===gamesGrid.firstElementChild));
             assert.equal(requests.length,count+1);
         }

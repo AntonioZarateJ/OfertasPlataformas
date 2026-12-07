@@ -4,11 +4,13 @@ let catalogBatchOnly=false;
 function catalogCardKey(card){return card.dataset.consoleKey||card.dataset.cardId||'';}
 function catalogCardKeys(){return new Set([...gamesGrid.children].map(catalogCardKey).filter(Boolean));}
 function clearCatalogBatch(){
+    if(typeof scheduleCatalogExplorer==='function')scheduleCatalogExplorer();
     catalogBatchKeys.clear();catalogBatchOnly=false;
     document.getElementById('catalogBatchBar').hidden=true;
     gamesGrid.querySelectorAll('.catalog-batch-hidden,.catalog-new-card').forEach(card=>card.classList.remove('catalog-batch-hidden','catalog-new-card'));
 }
 function syncCatalogBatchView(){
+    if(typeof scheduleCatalogExplorer==='function')scheduleCatalogExplorer();
     const bar=document.getElementById('catalogBatchBar');
     if(!catalogBatchKeys.size){bar.hidden=true;return;}
     let fresh=0;
