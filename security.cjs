@@ -8,6 +8,7 @@ const parameters = {
     '/api/commerce-config': [], '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/home-showcase': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
+    '/api/product-detail':['path'],
     '/api/showcase-featured':['platform','region'],
     '/api/catalog-index':['platform','region','deals','page','size','q','source','store','type','genre','rating','min','max','discountMin','discountMax','sort','currency'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
@@ -25,7 +26,8 @@ function validateQuery(url) {
     for (const [key, value] of url.searchParams) {
         if (!allowed.includes(key) || seen.has(key) || /[\u0000-\u001f\u007f]/.test(value)) return false;
         seen.add(key);
-        if (value.length > (key === 'cursor' ? 6000 : key === 'appids' ? 700 : 350)) return false;
+        if (value.length > (key === 'cursor' ? 6000 : key === 'path' ? 1200 : key === 'appids' ? 700 : 350)) return false;
+        if (key==='path'&&!/^\/juego\/(pc|xbox|ps|switch)\/(mx|us|es|gb|br|jp)\/[a-z0-9-]+\/[^/?#]+\/[a-z0-9-]+$/.test(value))return false;
         if (['desc', 'onSale', 'AAA', 'deals'].includes(key) && !['0', '1'].includes(value)) return false;
         if (key === 'appids' && !/^\d{1,10}(,\d{1,10}){0,59}$/.test(value)) return false;
         if (key === 'region' && !regions.includes(value)) return false;

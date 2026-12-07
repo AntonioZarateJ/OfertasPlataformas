@@ -11,6 +11,7 @@ function purchaseBlocks(html){
  }
  return blocks;
 }
+function steamIncludedItems(block){return [...new Set([...block.matchAll(/<a\b[^>]*href="https?:\/\/store\.steampowered\.com\/app\/\d+[^"]*"[^>]*>([\s\S]*?)<\/a>/gi)].map(m=>text(m[1])).filter(name=>name&&name.length<180))].slice(0,20);}
 function steamEditions(data,html,appid,region){
  const currency=currencies[region],quote=data.price_overview||(data.is_free?{currency,final:0,initial:0,discount_percent:0}:null);
  if(quote?.currency!==currency)return [];
@@ -29,9 +30,10 @@ function steamEditions(data,html,appid,region){
   const artwork=steamProductArtwork(block,(bundle?'bundle:':'sub:')+(bundle||sub));
   const image=artwork[0]||'';
   const discount=Number(block.match(/data-discount="(\d+)"/)?.[1])||0;
+  const includedItems=steamIncludedItems(block);
   const regularText=block.match(/class="discount_original_price"[^>]*>([^<]+)</)?.[1];
   const regular=regularText?regionalAmount(regularText,region):amount/100;
-  editions.push({id:(bundle?'bundle:':'sub:')+(bundle||sub),title,price:amount/100,regular:Number.isFinite(regular)?regular:amount/100,discount,image,currency,edition:bundle?'PC · Paquete de Steam':'PC · Edición de Steam',store:'Steam',kind:'official',variantType:bundle?'bundle':'edition',selected:false,url});
+  editions.push({id:(bundle?'bundle:':'sub:')+(bundle||sub),title,price:amount/100,regular:Number.isFinite(regular)?regular:amount/100,discount,image,currency,includedItems,edition:bundle?'PC · Paquete de Steam':'PC · Edición de Steam',store:'Steam',kind:'official',variantType:bundle?'bundle':'edition',selected:false,url});
  }
  return editions;
 }
@@ -65,4 +67,4 @@ async function loadSteamEditions(appid,region,fetchImpl=publicFetch,addOnOffset=
  return {editions,addOns,
   linkedDlcIds:allDlc.map(String),addOnsNext:includeAddOns&&addOnOffset+6<allDlc.length?addOnOffset+6:null,image:data.header_image||'',coverage:store.status==='fulfilled'?'Precios públicos de Steam para la región seleccionada. Los paquetes pueden variar según los juegos que ya poseas.':'No se pudieron confirmar todos los paquetes de Steam en esta consulta.'};
 }
-module.exports={purchaseBlocks,steamEditions,loadSteamEditions};
+module.exports={purchaseBlocks,steamEditions,loadSteamEditions,steamIncludedItems};

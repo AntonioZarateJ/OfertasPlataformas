@@ -13,3 +13,19 @@ async function attachEmailAlert(panel,product,target){
 }
 function addProductPageLink(container,item,platform,region){const href=productPagePath(item,platform,region);if(!href)return;const link=document.createElement('a');link.className='product-page-link';link.href=href;link.textContent='Ficha y enlace para compartir ↗';container.append(link);}
 async function attachAlertManager(){const settings=await commerceSettings();if(!settings.alerts?.enabled||document.getElementById('emailAlertManager'))return;const drawer=document.getElementById('wishlistDrawerModal');if(!drawer)return;const section=document.createElement('details');section.id='emailAlertManager';section.className='email-alert-manager';section.innerHTML='<summary>Mis avisos por correo</summary><div role="status"></div><button type="button">Cancelar todos mis avisos</button>';const body=section.querySelector('div');section.addEventListener('toggle',async()=>{if(!section.open)return;try{const alerts=await alertRequest();body.replaceChildren();if(!alerts.length)body.textContent='Todavía no tienes avisos activos.';for(const alert of alerts){const row=document.createElement('div'),name=document.createElement('span'),button=document.createElement('button');name.textContent=alert.product.title+' · '+alert.product.store+' · '+nativeMoney(alert.target,alert.product.currency);button.type='button';button.textContent='Cancelar';button.onclick=async()=>{button.disabled=true;try{await alertRequest({action:'remove',id:alert.id});row.remove();}catch(e){button.disabled=false;body.textContent=e.message;}};row.append(name,button);body.append(row);}}catch(e){body.textContent=e.message;}});section.querySelector(':scope > button').onclick=async()=>{try{await alertRequest({action:'clear'});body.textContent='Todos tus avisos quedaron cancelados.';}catch(e){body.textContent=e.message;}};drawer.querySelector('.wish-discovery')?.after(section);}
+
+async function openSharedProduct(path){
+ if(!/^\/juego\/(pc|xbox|ps|switch)\/(mx|us|es|gb|br|jp)\/[a-z0-9-]+\/[^/?#]+\/[a-z0-9-]+$/.test(path||''))return;
+ try{
+  const data=await requestJSON('/api/product-detail?'+new URLSearchParams({path}),{timeout:18000}),q=data.selected;
+  if(!q||data.platform!==activeEcosystem||data.region!==currentRegion)return;
+  if(data.reference&&q.gameID){await openAnalyticalModal({...q,gameID:q.gameID,storeID:q.storeID,steamAppID:q.steamAppID,salePrice:q.price,normalPrice:q.regular||q.price});}
+  else await openConsoleComparison(q,data.platform,data.region,data);
+ }catch{showToast('No se pudo abrir la edición. Puedes buscarla en el catálogo.');}
+}
+function mountPurchaseOfferTools(container,offers,render,currency){
+ const control=document.createElement('div');control.className='purchase-offer-tools';
+ control.innerHTML='<strong>Ofertas de esta edición <span>'+offers.length+'</span></strong><label>Ordenar <select aria-label="Ordenar ofertas de esta edición"><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label>';
+ const list=document.createElement('div');list.className='purchase-offer-list';container.append(control,list);
+ const update=()=>{list.innerHTML=purchaseDetails.ordered(offers,control.querySelector('select').value,currency).map(render).join('');};control.querySelector('select').addEventListener('change',update);update();
+}

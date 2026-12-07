@@ -137,11 +137,16 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
             if(url.pathname==='/api/commerce-config'){reply(res,200,{coupons:couponList(),alerts:{enabled:priceAlerts.ready}});return;}
+            if(url.pathname==='/api/product-detail'){
+                const pathname=url.searchParams.get('path');
+                if(!pathname){reply(res,400,{error:'Ficha inválida'});return;}
+                const data=await products.load(pathname);reply(res,data?200:404,data||{error:'No se pudo confirmar ese producto'});return;
+            }
             if(url.pathname==='/api/releases'){
                 const data=await releases();
                 if(releasesWire?.data!==data){const body=Buffer.from(JSON.stringify(data));releasesWire={data,body,gzip:gzipSync(body),tag:'"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'};}
