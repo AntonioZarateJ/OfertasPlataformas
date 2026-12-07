@@ -40,6 +40,7 @@ const upstreams = {
     '/api/games': ['https://www.cheapshark.com/api/1.0/games', 60000],
     '/api/stores': ['https://www.cheapshark.com/api/1.0/stores', 3600000],
     '/api/exchange-rates': ['https://open.er-api.com/v6/latest/USD', 3600000],
+    '/api/free-to-play': ['https://www.freetogame.com/api/games?platform=windows&sort-by=popularity', 3600000],
     '/api/giveaways': ['https://www.gamerpower.com/api/giveaways?type=game', 60000]
 };
 

@@ -79,7 +79,7 @@ const server = http.createServer((req, res) => {
             return json(request.method() === 'GET' ? { items: { '400': { ...game(400), gameID: '400' } } } : {});
         }
         if (u.pathname === '/api/deals-position') return json({page:0});
-        if (u.pathname === '/api/giveaways') return json([]);
+        if (u.pathname === '/api/giveaways'||u.pathname === '/api/free-to-play') return json([]);
         if (request.resourceType() === 'image') return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="215"><rect width="460" height="215" fill="#163b55"/><text x="30" y="120" fill="white" font-size="28">Prueba SteamPulse</text></svg>' });
         return route.fulfill({ body: '', contentType: 'text/css' });
     });
@@ -132,7 +132,7 @@ const server = http.createServer((req, res) => {
             await sleep(700);
             await expect(cards).toHaveCount(0);
             await expect(page.locator('#loadingState')).toBeHidden();
-            await expect(page.locator('#gamesGrid .free-card')).toHaveCount(4);
+            await expect(page.locator('#gamesGrid .free-card')).toHaveCount(1);
         });
         await test('Wishlist persiste al recargar y el corazón no abre el modal', async () => {
             await reset();
@@ -387,7 +387,7 @@ const server = http.createServer((req, res) => {
         });
         await test('Juegos gratis y cambio de plataforma funcionan sin romper la navegación', async () => {
             await page.locator('[data-chip="free"]').click();
-            await expect(page.locator('#gamesGrid .free-card')).toHaveCount(4);
+            await expect(page.locator('#gamesGrid .free-card')).toHaveCount(1);
             await expect(page.locator('[data-ecosystem]')).toHaveCount(4);
             await page.locator('[data-chip="top"]').click();
             await expect(cards).toHaveCount(60);

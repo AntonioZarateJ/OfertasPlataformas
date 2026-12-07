@@ -35,43 +35,6 @@
         };
 
 
-        const CURATED_FREE_GIVEAWAYS = [
-            {
-                id: "epic-weekly-1",
-                title: "Juegos Gratis de la Semana en Epic Games Store",
-                worth: "29.99",
-                thumbnail: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=600&q=80",
-                description: "Epic Games regala entre 1 y 3 juegos completos cada jueves a las 10:00 AM (Hora de México) para conservar para siempre en tu biblioteca.",
-                open_giveaway_url: "https://store.epicgames.com/es-MX/free-games",
-                platforms: "PC, Epic Games Store",
-                end_date: "Renovación cada Jueves",
-                platformKey: "epic"
-            },
-            {
-                id: "steam-free-specials",
-                title: "Promociones 100% Gratis para Conservar en Steam",
-                worth: "19.99",
-                thumbnail: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=600&q=80",
-                description: "Lista oficial filtrada en vivo de juegos y expansiones con 100% de descuento temporal en la tienda de Valve.",
-                open_giveaway_url: "https://store.steampowered.com/search/?maxprice=free&specials=1",
-                platforms: "PC, Steam",
-                end_date: "Tiempo Limitado",
-                platformKey: "steam"
-            },
-            {
-                id: "gog-freebies",
-                title: "Colección de Juegos Clásicos y Regalos DRM-Free en GOG",
-                worth: "14.99",
-                thumbnail: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80",
-                description: "Descarga directa de juegos completos sin DRM y giveaways activos en GOG.com.",
-                open_giveaway_url: "https://www.gog.com/en/partner/free_games",
-                platforms: "PC, GOG",
-                end_date: "Disponible Ahora",
-                platformKey: "gog"
-            }
-        ];
-
-
         let exchangeRates = { ...FALLBACK_RATES };
         let currentCurrency = 'MXN';
         let storesMap = {};

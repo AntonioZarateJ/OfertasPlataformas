@@ -3,6 +3,7 @@
             if(!Object.hasOwn(ECOSYSTEM_META,ecoKey))return;
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
+            const wasFree=activeChip==='free';
             activeEcosystem = ecoKey;
             clearPCSearchMatches();
             if(ecoKey!=='pc')document.getElementById('pcDirectNotice')?.remove();
@@ -34,7 +35,7 @@
             document.getElementById('platformPriceNotice').classList.add('hidden-el');
             document.getElementById('consoleTools').classList.toggle('hidden-el', ecoKey === 'pc');
             document.querySelectorAll('[data-chip]').forEach(button => {
-                if (!['top', 'all'].includes(button.dataset.chip)) button.classList.toggle('hidden-el', ecoKey !== 'pc');
+                if (!['top', 'all', 'free'].includes(button.dataset.chip)) button.classList.toggle('hidden-el', ecoKey !== 'pc');
             });
             document.getElementById('toggleFineTuneBtn').classList.toggle('hidden-el', ecoKey !== 'pc');
             fineTuneDrawer.classList.add('hidden-el');
@@ -42,7 +43,7 @@
                 predictiveSearchInput.value = query;
                 clearSearchBtn.classList.remove('hidden-el');
                 searchCatalog(query);
-            } else selectSmartChip('top');
+            } else selectSmartChip(wasFree?'free':'top');
         }
 
 
@@ -56,6 +57,12 @@
             if (['free','wishlist'].includes(chipKey)) currentSearchQuery = '';
             if (['top','all'].includes(chipKey)) queryConfig.onSale=chipKey==='top'?'1':'0';
             updateScopeNote();
+            if (chipKey==='free'){
+                document.querySelectorAll('[data-chip]').forEach(button=>{button.classList.toggle('active-free',button.dataset.chip==='free');button.classList.remove('active');});
+                activeFreePlatform='all';freeCategory='all';freeVisible=24;freeGamesSubBar.classList.remove('hidden-el');sortContainer.classList.add('hidden-el');fineTuneDrawer.classList.add('hidden-el');document.getElementById('consoleTools').classList.add('hidden-el');
+                void loadFreeGamesMode();return;
+            }
+            document.querySelector('[data-chip=free]').classList.remove('active-free');
             if (activeEcosystem !== 'pc') {
                 document.querySelectorAll('[data-chip]').forEach(button => button.classList.toggle('active', button.dataset.chip === chipKey));
                 freeGamesSubBar.classList.add('hidden-el');
@@ -79,18 +86,8 @@
             });
 
 
-            if (chipKey === 'free') {
-                activeFreePlatform = activeEcosystem === 'pc' ? 'all' : 'console';
-                freeGamesSubBar.classList.remove('hidden-el');
-                sortContainer.classList.add('hidden-el');
-                fineTuneDrawer.classList.add('hidden-el');
-                loadFreeGamesMode();
-                return;
-            } else {
-                freeGamesSubBar.classList.add('hidden-el');
-                sortContainer.classList.remove('hidden-el');
-            }
-
+            freeGamesSubBar.classList.add('hidden-el');
+            sortContainer.classList.remove('hidden-el');
 
             if (chipKey === 'top') {
                 queryConfig = { ...queryConfig, onSale: '1', minDiscount: 0, maxPriceUsd: 50, onlyAAA: false };

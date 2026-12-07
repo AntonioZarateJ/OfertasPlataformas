@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="/assets/css/commerce.css">
 <link rel="stylesheet" href="/assets/css/home-showcase.css">
 <link rel="stylesheet" href="/assets/css/catalog-explorer.css">
+<link rel="stylesheet" href="/assets/css/free-games.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-steam-blue selection:text-steam-bg">
 
@@ -168,7 +169,7 @@
                     <button type="button" data-chip="free" data-ui-click="select-smart-chip-free"
                         class="smart-chip px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50 flex items-center gap-2">
                         <i class="fa-solid fa-gift text-emerald-400"></i>
-                        <span class="desktop-label">100% Gratis (Epic / Steam / GOG)</span><span class="mobile-label">Gratis</span>
+                        <span class="desktop-label">Juegos gratis y acceso incluido</span><span class="mobile-label">Gratis</span>
                     </button>
 
                     <button type="button" data-chip="all" data-ui-click="select-smart-chip-all"
@@ -228,12 +229,12 @@
 
             <div id="freeGamesSubBar" class="hidden-el mt-3 pt-3 border-t border-emerald-500/20 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-xs font-bold text-emerald-400 mr-1"><i class="fa-solid fa-filter mr-1"></i>Filtrar Regalos:</span>
+                    <span class="text-xs font-bold text-emerald-400 mr-1"><i class="fa-solid fa-filter mr-1"></i>Tienda:</span>
                     <button type="button" data-free-plat="all" data-ui-click="filter-free-games-by-platform-all" class="free-plat-btn bg-emerald-500 text-gray-950 font-extrabold text-xs px-3 py-1 rounded-lg transition">Todos</button>
                     <button type="button" data-free-plat="epic" data-ui-click="filter-free-games-by-platform-epic" class="free-plat-btn bg-steam-base hover:bg-steam-light text-gray-300 text-xs px-3 py-1 rounded-lg border border-white/10 transition">Epic Games</button>
                     <button type="button" data-free-plat="steam" data-ui-click="filter-free-games-by-platform-steam" class="free-plat-btn bg-steam-base hover:bg-steam-light text-gray-300 text-xs px-3 py-1 rounded-lg border border-white/10 transition">Steam</button>
                     <button type="button" data-free-plat="gog" data-ui-click="filter-free-games-by-platform-gog" class="free-plat-btn bg-steam-base hover:bg-steam-light text-gray-300 text-xs px-3 py-1 rounded-lg border border-white/10 transition">GOG / PC</button>
-                    <button type="button" data-free-plat="console" data-ui-click="filter-free-games-by-platform-console" class="free-plat-btn bg-steam-base hover:bg-steam-light text-gray-300 text-xs px-3 py-1 rounded-lg border border-white/10 transition">Consolas</button>
+
                 </div>
                 <div class="flex items-center gap-2 text-[11px]">
                     <a href="https://store.epicgames.com/es-MX/free-games" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:underline flex items-center gap-1 font-semibold">
@@ -624,6 +625,7 @@
 <script src="assets/js/console-comparison.js"></script>
     <script src="assets/js/navigation.js"></script>
     <script src="assets/js/filters.js"></script>
+    <script src="assets/js/free-games-model.js"></script>
     <script src="assets/js/giveaways.js"></script>
     <script src="assets/js/pc-title.js"></script>
     <script src="assets/js/pc-offers.js"></script>
