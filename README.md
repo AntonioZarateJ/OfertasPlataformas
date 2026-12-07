@@ -60,3 +60,22 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 - El proceso normal del servidor guarda los catálogos de acceso en la tabla SQLite `access_snapshots`, dentro de `CATALOG_DB_PATH` (el mismo archivo del catálogo). En Render, esa ruta debe apuntar al disco persistente, por ejemplo `/var/data/catalog.sqlite`.
 - Al iniciar se preparan las cuatro plataformas de México. Al visitar Suscripciones se prepara también la región elegida. Las consultas comparten trabajo, con hasta dos plataformas actualizándose en paralelo y una caché de seis horas. Si hay una consulta guardada de menos de 24 horas, se muestra con aviso mientras se actualiza en segundo plano; la primera carga sin datos guardados todavía necesita consultar las fuentes.
 - Los catálogos se comprimen y revalidan con ETag. La intención de abrir los juegos de un plan precarga una sola consulta por plataforma y región; el navegador reutiliza una copia acotada en la sesión. La página distingue la espera de un catálogo vacío y comprueba la actualización en segundo plano con reintentos limitados.
+
+
+## Lote 8: cobertura y cupones
+
+`/cupones` muestra códigos, fuente, fecha de revisión, exclusiones y productos elegibles. Un cupón general no cambia el precio del comparador: solo los códigos asociados a un ID, plataforma, país y moneda exactos generan un subtotal. Los importes observados y el historial conservan el precio publicado sin cupón. Los botones de copiar funcionan en el escaparate, las fichas públicas y el comparador.
+
+La publicación inicial de Fanatical se revisó el 7 de diciembre de 2026. Es condicional y se retira automáticamente a los siete días de su revisión o al vencer. No se afirma haberla probado en un carrito ni se actualiza su fecha por abrir la página. Las promociones personales que se reciben después de comprar no se presentan como códigos públicos.
+
+### Activar el feed directo de Fanatical
+
+1. Solicita acceso para RadarPlay al feed global `minimal-feed.jsonl` mediante el programa de afiliados: https://www.fanatical.com/feeds/docs/ . Describe el comparador, sus regiones y los enlaces que enviarán tráfico a Fanatical.
+2. Guarda la clave concedida en `FANATICAL_FEED_API_KEY` en el entorno del servidor. No la incluyas en archivos públicos ni en Git. En local puede usarse `node --env-file=.env --watch server.cjs`.
+3. Conserva `CATALOG_DB_PATH=/var/data/catalog.sqlite` en Render para usar el disco persistente. Esta integración requiere el código de este lote y un reinicio al activar la variable; crear el disco por sí solo no conecta el proveedor.
+
+El conector descarga una sola copia compartida del feed global y almacena únicamente los campos usados en SQLite. Revalida con ETag cada 30 minutos cuando se necesita, sirve la copia anterior durante la actualización y respeta Retry-After. Tras 24 horas sin confirmar el feed deja de usar esos importes. No convierte otra moneda en un precio regional ni supone activación GLOBAL: exige país admitido y moneda publicada. Descarta cuentas, productos aleatorios y paquetes de precio variable. Conserva los enlaces proporcionados por el proveedor. Las páginas de 100, las búsquedas, el comparador y las fichas reutilizan la base; no descargan el feed por cada visitante. No existe una ruta pública de descarga del feed completo.
+
+Los cupones del feed se actualizan con sus productos y conservan su subtotal nativo. Si el proveedor no publica vencimiento, aparece “Sin fecha de cierre publicada”; no se fabrica una fecha. La API pública del escaparate devuelve un máximo de 300 promociones, no el catálogo completo.
+
+`RADAR_PARTNER_FEEDS_JSON` sigue admitiendo hasta tres fuentes autorizadas adicionales con formato JSON/CSV normalizado y dominios de compra permitidos. `RADAR_COUPONS_JSON` admite cupones específicos revisados recientemente. Estos conectores requieren datos y permisos reales del socio: que una tienda figure en el directorio no significa que su feed directo esté conectado. Para Fanatical se usa el feed de socios; su MCP no autoriza copiar o monitorizar catálogos completos.

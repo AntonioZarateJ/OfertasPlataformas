@@ -48,7 +48,7 @@ function newsPage({title, description, body, script, shared = false, ads = true}
 <body class="news-page">
     <header><a class="brand" href="/"><img src="/assets/brand/radarplay.svg" width="40" height="40" alt="">Radar<span>Play</span></a><a href="/">← Volver al catálogo</a></header>
     <main><div class="news-hero"><span class="news-hero-icon" aria-hidden="true"><i class="fa-solid ${shared ? 'fa-list' : 'fa-calendar-days'}"></i></span><div><h1>${escape(title)}</h1><p>${escape(description)}</p></div></div>${body}</main>
-    <footer><a href="/tiendas">Tiendas y compra</a><a href="/radar-mexico">Radar de México</a><a href="/suscripciones">Planes de suscripción</a><a href="/calendario">Agenda de lanzamientos</a><a href="/privacidad">Aviso de privacidad</a></footer>
+    <footer><a href="/cupones">Cupones de juegos</a><a href="/tiendas">Tiendas y compra</a><a href="/radar-mexico">Radar de México</a><a href="/suscripciones">Planes de suscripción</a><a href="/calendario">Agenda de lanzamientos</a><a href="/privacidad">Aviso de privacidad</a></footer>
 </body>
 </html>`;
 }

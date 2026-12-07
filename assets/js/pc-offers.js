@@ -64,7 +64,7 @@ function renderPCOffers(data,context){
   card.querySelector('.pc-offer-store>div').insertAdjacentHTML('beforeend',merchantData.profileLink(store.name));
   card.querySelector('img')?.addEventListener('error',event=>{const fallback=document.createElement('span');fallback.className='pc-store-monogram';fallback.textContent=store.name.slice(0,2).toUpperCase();event.target.replaceWith(fallback);},{once:true});
   card.querySelector('.pc-offer-store>div').insertAdjacentHTML('beforeend','<span class="purchase-activation">'+escapeHTML(row.quote?.activation?.service|| (String(d.storeID)==='1'?'Activación: Steam':'Activación: confirmar en tienda'))+'</span>');
-  if(row.quote?.coupon)card.insertAdjacentHTML('beforeend',couponHTML(row.quote));
+  card.insertAdjacentHTML('beforeend',couponHTML(row.quote||{store:store.name}));
   list.append(card);
  }
  if(!filtered.length)list.textContent='No hay ofertas consultadas dentro de este rango.';

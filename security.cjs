@@ -7,7 +7,7 @@ const parameters = {
     '/api/current-news': [],
     '/api/deals': ['desc', 'pageSize', 'pageNumber', 'sortBy', 'storeID', 'title', 'onSale', 'steamRating', 'upperPrice', 'AAA', 'id'],
     '/api/games': ['id', 'title', 'limit','region'],
-    '/api/commerce-config': [], '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/free-to-play': [], '/api/auth-config': [], '/api/agenda': [], '/api/home-showcase': [], '/api/releases': [],
+    '/api/coupons':['region','platform'], '/api/commerce-config': [], '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/free-to-play': [], '/api/auth-config': [], '/api/agenda': [], '/api/home-showcase': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
     '/api/access-catalog':['platform','region'],
@@ -23,6 +23,7 @@ function validInteger(value, min, max) {
     return /^(0|[1-9]\d*)$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) >= min && Number(value) <= max;
 }
 function validateQuery(url) {
+    if(url.pathname==='/api/coupons'&&url.searchParams.has('platform')&&!['all','pc','xbox','ps','switch'].includes(url.searchParams.get('platform')))return false;
     const allowed = parameters[url.pathname];
     if (!allowed) return false;
     const seen = new Set();

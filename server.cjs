@@ -31,6 +31,9 @@ const { createCheapSharkClient } = require('./cheapshark-client.cjs');
 const {productIdentity}=require('./commerce-rules.cjs');
 const {createPartnerFeeds}=require('./partner-feeds.cjs');
 const {readCoupons,applyCoupon}=require('./coupons.cjs');
+const {createFanaticalFeed}=require('./fanatical-feed.cjs');
+const {createCouponCatalog}=require('./coupon-catalog.cjs');
+const {renderCouponPage}=require('./coupon-page.cjs');
 const {createProductPages,steamQuote}=require('./product-pages.cjs');
 const {createPriceAlerts}=require('./price-alerts.cjs');
 const {alertHTTP,unsubscribePage}=require('./commerce-http.cjs');
@@ -49,7 +52,7 @@ const upstreams = {
     '/api/giveaways': ['https://www.gamerpower.com/api/giveaways?type=game', 60000]
 };
 
-function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null,indexService=null,indexOptions={},resumeIndex=false } = {}) {
+function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null,indexService=null,indexOptions={},resumeIndex=false,fanaticalOptions={} } = {}) {
     const directFetch=fetchImpl;
     fetchImpl=createPublicFetch(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
@@ -67,19 +70,23 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const firebaseConfig=publicFirebaseConfig();
     const cheapsharkFetch=createCheapSharkClient(fetchImpl);
     const pending = new Map();
-    const catalogIndex=indexService||createCatalogIndex({...indexOptions,loadPage:createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog})});
+    const fanatical=createFanaticalFeed({...fanaticalOptions,fetchImpl:directFetch});
+    const baseIndexProvider=createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog});
+    const catalogIndex=indexService||createCatalogIndex({...indexOptions,jobsFor:platform=>[...(platform==='pc'?['cheapshark','steam']:['official','external']),...(fanatical.configured?['fanatical']:[])],loadPage:args=>args.job==='fanatical'?fanatical.page(args):baseIndexProvider(args)});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
     const accessCatalog=createAccessCatalog({fetchImpl,snapshots:resumeIndex?createAccessSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex,artwork:async title=>{
         const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
         return shared(key,async()=>{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/games?'+new URLSearchParams({title,limit:'5'}),{signal:AbortSignal.timeout(4000)});if(!r.ok)return '';const rows=await r.json(),game=Array.isArray(rows)?rows.find(q=>titleKey(q.external)===titleKey(title)):null;const image=game&&/^\d+$/.test(game.steamAppID||'')?'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+game.steamAppID+'/header.jpg':game?.thumb||'';cache.set(key,{data:image,expires:Date.now()+6*3600000});return image;});
     }});
+    const couponCatalog=createCouponCatalog({fanatical,partners});
     const couponList=()=>readCoupons();
+    async function partnerSearch(platform,region,query){const results=await Promise.allSettled([partners.search(platform,region,query),query?fanatical.search(platform,region,query):Promise.resolve({items:[],sources:[]})]);return {items:results.flatMap(r=>r.status==='fulfilled'?decorate(r.value.items,platform,region):[]),sources:results.flatMap(r=>r.status==='fulfilled'?r.value.sources:[])};}
     const decorate=(quotes,platform,region)=>{const coupons=couponList();return (quotes||[]).map(q=>applyCoupon(q,platform,region,coupons));};
     async function pcSearch(title,region){const data=await steamSearch(title,region);return {...data,items:decorate(data.items,'pc',region)};}
     async function regionalCatalog(platform,region,query,options={}){
         const result=await consoleCatalog(platform,region,query,options);
         if(options.source==='official'||options.cursor&&Object.keys(options.cursor).length)return result;
-        const more=await partners.search(platform,region,query);
+        const more=await partnerSearch(platform,region,query);
         return {...result,items:[...result.items,...more.items],sources:[...result.sources,...more.sources]};
     }
     async function comparison(platform,region,title,id,store,options={}){
@@ -91,8 +98,8 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
         return shared(key,async()=>{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/games?id='+encodeURIComponent(id),{signal:AbortSignal.timeout(6500)});if(!r.ok)throw Error('Comparador no disponible');const data=await r.json();cache.set(key,{data,expires:Date.now()+300000});return data;});
     }
     async function storeNames(){const key='store-names',hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;try{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/stores',{signal:AbortSignal.timeout(5000)});if(!r.ok)return {};const rows=await r.json();const data=Object.fromEntries(rows.map(s=>[s.storeID,s.storeName]));cache.set(key,{data,expires:Date.now()+3600000});return data;}catch{return {};}}
-    async function enhanceGame(data,region){if(!data?.info?.title)return data;const more=await partners.search('pc',region,data.info.title);return {...data,partnerOffers:decorate(more.items.filter(q=>productIdentity(q.title)===productIdentity(data.info.title)),'pc',region)};}
-    const products=productService||createProductPages({compare:comparison,pcSearch,cheapshark:cheapsharkGame,storeNames,partnerSearch:partners.search,fetchImpl,observe:(offers,region,source)=>recordHistory(source==='cheapshark'?'pc|'+region+'|cheapshark':'pc|'+region,offers)});
+    async function enhanceGame(data,region){if(!data?.info?.title)return data;const more=await partnerSearch('pc',region,data.info.title);return {...data,partnerOffers:decorate(more.items.filter(q=>productIdentity(q.title)===productIdentity(data.info.title)),'pc',region)};}
+    const products=productService||createProductPages({compare:comparison,pcSearch,cheapshark:cheapsharkGame,storeNames,partnerSearch,fetchImpl,observe:(offers,region,source)=>recordHistory(source==='cheapshark'?'pc|'+region+'|cheapshark':'pc|'+region,offers)});
     const priceAlerts=alertService||createPriceAlerts({fetchImpl:directFetch,resolveQuote:async p=>{
         if(p.source==='cheapshark'){const data=await cheapsharkGame(p.id),deal=data.deals?.find(d=>String(d.storeID)===p.storeID);return deal?{id:p.id,title:data.info?.title||p.title,store:p.store,currency:'USD',price:Number(deal.price)}:null;}
         if(p.source==='steam')return steamQuote(p.id,p.region,fetchImpl);
@@ -128,7 +135,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Demasiadas solicitudes',retryAfter:access.retryAfter});return;}release=access.release;await alertHTTP(req,res,url,priceAlerts,reply);return;
             }
             if(url.pathname==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});res.end('User-agent: *\nDisallow: /api/\nDisallow: /alertas/\nSitemap: '+(process.env.SITE_URL||'https://salesplataforms.onrender.com')+'/sitemap.xml\n');return;}
-            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/calendario',...merchantPaths,...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
+            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/calendario','/cupones',...merchantPaths,...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
             if(url.pathname.startsWith('/juego/')){
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Espera un momento',retryAfter:access.retryAfter});return;}release=access.release;
                 const data=await products.load(url.pathname);if(!data){res.setHeader('X-Robots-Tag','noindex');reply(res,404,{error:'No se pudo confirmar ese producto'});return;}
@@ -142,7 +149,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             }
             if(url.pathname==='/descubre'||url.pathname.startsWith('/descubre/')){res.writeHead(301,{Location:'/suscripciones'});res.end();return;}
             const storeRedirect=merchantRedirect(url.pathname);if(storeRedirect){res.writeHead(301,{Location:storeRedirect});res.end();return;}
-            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname) ?? renderMerchantPage(url.pathname);
+            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname) ?? renderMerchantPage(url.pathname) ?? renderCouponPage(url.pathname);
             if (publicPage !== null) {
                 const page=prepareHTML(publicPage,req.headers.host);
                 securityHeaders(res,!!req.socket.encrypted||trustProxy&&req.headers['x-forwarded-proto']==='https',firebaseConfig.authDomain,page.nonce,page.ads);
@@ -150,10 +157,11 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/coupons','/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
+            if(url.pathname==='/api/coupons'){reply(res,200,await couponCatalog.get(url.searchParams.get('region')||'MX',url.searchParams.get('platform')||'all'));return;}
             if(url.pathname==='/api/commerce-config'){reply(res,200,{coupons:couponList(),alerts:{enabled:priceAlerts.ready}});return;}
             if(url.pathname==='/api/access-catalog'){
                 const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
@@ -359,7 +367,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();});
+    server.on('listening',()=>{priceAlerts.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();void fanatical.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }
