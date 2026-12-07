@@ -7,6 +7,7 @@ const {renderLegalPage} = require('./legal.cjs');
 const {renderPriceReport} = require('./price-report.cjs');
 const {recordHistory} = require('./price-history.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
+const {renderMerchantPage,merchantRedirect,merchantPaths}=require('./merchant-pages.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
 const {homeShowcase}=require('./home-showcase.cjs');
 const {createShowcaseFeatured}=require('./showcase-featured.cjs');
@@ -127,7 +128,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Demasiadas solicitudes',retryAfter:access.retryAfter});return;}release=access.release;await alertHTTP(req,res,url,priceAlerts,reply);return;
             }
             if(url.pathname==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});res.end('User-agent: *\nDisallow: /api/\nDisallow: /alertas/\nSitemap: '+(process.env.SITE_URL||'https://salesplataforms.onrender.com')+'/sitemap.xml\n');return;}
-            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/calendario',...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
+            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/calendario',...merchantPaths,...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
             if(url.pathname.startsWith('/juego/')){
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Espera un momento',retryAfter:access.retryAfter});return;}release=access.release;
                 const data=await products.load(url.pathname);if(!data){res.setHeader('X-Robots-Tag','noindex');reply(res,404,{error:'No se pudo confirmar ese producto'});return;}
@@ -140,7 +141,8 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 return;
             }
             if(url.pathname==='/descubre'||url.pathname.startsWith('/descubre/')){res.writeHead(301,{Location:'/suscripciones'});res.end();return;}
-            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname);
+            const storeRedirect=merchantRedirect(url.pathname);if(storeRedirect){res.writeHead(301,{Location:storeRedirect});res.end();return;}
+            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname) ?? renderMerchantPage(url.pathname);
             if (publicPage !== null) {
                 const page=prepareHTML(publicPage,req.headers.host);
                 securityHeaders(res,!!req.socket.encrypted||trustProxy&&req.headers['x-forwarded-proto']==='https',firebaseConfig.authDomain,page.nonce,page.ads);

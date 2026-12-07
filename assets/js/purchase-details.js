@@ -1,4 +1,5 @@
 (function(root){
+ const merchants=typeof module==='object'&&module.exports?require('./merchant-data.js'):root.merchantData;
  const names={pc:'PC',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'},regions={MX:'México',US:'Estados Unidos',ES:'España',GB:'Reino Unido',BR:'Brasil',JP:'Japón'};
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function type(q){return q.productType==='addon'||q.requiresBaseGame||q.variantType==='addon'?'addon':['base','edition','bundle'].includes(q.variantType)?q.variantType:'unknown';}
@@ -7,7 +8,7 @@
   const activation=q.activation,declared=Array.isArray(activation?.regions)?activation.regions.filter(r=>typeof r==='string').join(', '):'';
   return [{label:'Producto',value:labels[type(q)]},{label:'Plataforma',value:q.edition||names[platform]||platform},{label:reference?'Referencia':'Región de compra',value:reference?'Internacional · USD':regions[region]||region},{label:'Activación',value:activation?.service?[activation.service,declared].filter(Boolean).join(' · '):declared?'Regiones declaradas: '+declared:q.store==='Steam'?'Steam':q.kind==='official'?'Compra en '+q.store:'Región de activación por confirmar en la tienda'}];
  }
- function factsHTML(q,platform,region,options={}){return '<dl class="purchase-facts">'+facts(q,platform,region,options).filter((f,i)=>!options.compact||i>1).map(f=>'<div><dt>'+escape(f.label)+'</dt><dd>'+escape(f.value)+'</dd></div>').join('')+'</dl>'+(type(q)==='addon'&&!options.compact?'<p class="purchase-requires">Requiere el juego base indicado en la tienda.</p>':'');}
+ function factsHTML(q,platform,region,options={}){return '<dl class="purchase-facts">'+facts(q,platform,region,options).filter((f,i)=>!options.compact||i>1).map(f=>'<div><dt>'+escape(f.label)+'</dt><dd>'+escape(f.value)+'</dd></div>').join('')+'</dl>'+(type(q)==='addon'&&!options.compact?'<p class="purchase-requires">Requiere el juego base indicado en la tienda.</p>':'')+(merchants?.profileLink(q.store)||'');}
  function contentsHTML(q){const items=Array.isArray(q.includedItems)?q.includedItems.filter(s=>typeof s==='string'&&s.trim()).slice(0,20):[];return items.length?'<details class="purchase-contents"><summary>Contenido confirmado · '+items.length+'</summary><ul>'+items.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ul></details>':'';}
  function ordered(offers,order='asc',currency=''){
   return offers.filter(q=>typeof q.price==='number'&&Number.isFinite(q.price)&&q.price>=0).slice().sort((a,b)=>{
