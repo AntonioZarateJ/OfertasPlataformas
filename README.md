@@ -66,7 +66,7 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 
 `/cupones` muestra códigos, fuente, fecha de revisión, exclusiones y productos elegibles. Un cupón general no cambia el precio del comparador: solo los códigos asociados a un ID, plataforma, país y moneda exactos generan un subtotal. Los importes observados y el historial conservan el precio publicado sin cupón. Los botones de copiar funcionan en el escaparate, las fichas públicas y el comparador.
 
-La publicación inicial de Fanatical se revisó el 7 de diciembre de 2026. Es condicional y se retira automáticamente a los siete días de su revisión o al vencer. No se afirma haberla probado en un carrito ni se actualiza su fecha por abrir la página. Las promociones personales que se reciben después de comprar no se presentan como códigos públicos.
+La colección de publicaciones se revisó el 7 de diciembre de 2026. Los códigos oficiales se retiran a los siete días de su revisión; los reportados por terceros, a los tres días. También se retiran al vencer o si la región no está admitida. Los códigos para varias plataformas se filtran sin duplicarlos. El origen y los requisitos de app, primera compra o suscripción de pago aparecen en cada tarjeta. No se afirma haberla probado en un carrito ni se actualiza su fecha por abrir la página. Las promociones personales que se reciben después de comprar no se presentan como códigos públicos.
 
 ### Activar el feed directo de Fanatical
 
