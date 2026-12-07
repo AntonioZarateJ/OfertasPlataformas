@@ -9,7 +9,7 @@ function steamReleases(html){
   return [{title:clean(row.match(/class="title"[^>]*>([^<]*)/)?.[1]),start:`${d[3]}-${String(months.indexOf(d[2])+1).padStart(2,'0')}-${d[1].padStart(2,'0')}`,image:row.match(/<img[^>]*src="([^"]+)"/)?.[1],url:`https://store.steampowered.com/app/${id}/`,platforms:['pc'],kind:'release',source:'Steam'}];
  });
 }
-function nintendoReleases(hits){return hits.filter(p=>!p.releaseDateDisplay&&!p.dlcType&&p.eshopDetails?.productType==='TITLE').map(p=>({title:p.title,start:p.releaseDate?.slice(0,10),hardware:p.platform,image:p.productImage?`https://assets.nintendo.com/image/upload/c_fill,w_460,h_215,q_auto,f_auto/${p.productImage}`:p.productImageSquare,url:new URL(p.url,'https://www.nintendo.com').href,platforms:['switch'],kind:'release',source:'Nintendo México'}));}
+function nintendoReleases(hits){return hits.filter(p=>!p.releaseDateDisplay&&['TITLE','DLC'].includes(p.eshopDetails?.productType)).map(p=>({title:p.title,start:p.releaseDate?.slice(0,10),hardware:p.platform,image:p.productImage?`https://assets.nintendo.com/image/upload/c_fit,w_640,h_360,q_auto,f_auto/${p.productImage}`:p.productImageSquare,url:new URL(p.url,'https://www.nintendo.com').href,platforms:['switch'],kind:p.dlcType||p.eshopDetails.productType==='DLC'?'dlc':'release',source:'Nintendo México'}));}
 function xboxReleases(products){return Object.values(products||{}).filter(p=>p.availableOn?.some(x=>/Xbox/i.test(x))).map(p=>({title:p.title,start:p.releaseDate?.slice(0,10),image:(p.images?.superHeroArt?.url||p.images?.boxArt?.url)+'?w=460&h=215&q=75',url:`https://www.xbox.com/es-MX/games/store/_/${p.productId}`,platforms:['xbox'],kind:'release',source:'Xbox México'}));}
 function playstationRelease(html,id){
  const state=Object.create(null);

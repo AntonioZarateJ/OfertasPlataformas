@@ -22,7 +22,10 @@ let calendarKind='';
 let calendarDayPage=12;
 let calendarWeekStart=calendarToday;
 const calendarLabels={pc:'PC',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'};
-const kindMatches=(entry,kind)=>!kind || (kind==='news'?!['release','sale'].includes(entry.kind):entry.kind===kind);
+const kindMatches=(entry,kind)=>!kind || (kind==='news'?!['release','dlc','sale'].includes(entry.kind):entry.kind===kind);
+const calendarKinds={release:'🎮 Estreno',dlc:'🧩 DLC / complemento',sale:'🏷️ Rebajas',update:'🔧 Actualización',festival:'✨ Festival',subscription:'🎟️ Suscripción',showcase:'📅 Evento'};
+const initialPlatform=new URLSearchParams(location.search).get('plataforma');
+if(Object.hasOwn(calendarLabels,initialPlatform))calendarFilter.value=initialPlatform;
 const selectedDate=new URLSearchParams(location.search).get('dia');
 if(/^\d{4}-\d{2}-\d{2}$/.test(selectedDate||'')&&Date.parse(selectedDate)>=calendarToday&&calendarMonth(new Date(selectedDate))<=calendarLimit){openCalendarDay=Date.parse(selectedDate);openCalendarMonth=calendarMonth(new Date(selectedDate));}
 
@@ -56,7 +59,7 @@ function renderCalendarDay() {
     if (!events.length) {
         const empty = document.createElement('p');
         empty.className = 'news-day-empty';
-        empty.textContent = 'Sin lanzamientos ni ventas confirmados para este día.';
+        empty.textContent = 'Sin fechas confirmadas para este día y estos filtros.';
         agenda.append(empty);
         const upcoming=calendarEntries.filter(entry=>entry.start>openCalendarDay&&(!calendarFilter.value||entry.platforms.includes(calendarFilter.value))&&kindMatches(entry,calendarKind)).sort((a,b)=>a.start-b.start).slice(0,3);
         for(const entry of upcoming){const button=document.createElement('button');button.className='news-next-date';button.type='button';button.textContent=calendarDayFormat.format(entry.start)+' · '+entry.node.querySelector('h4').textContent;button.onclick=()=>jumpCalendarDate(entry.start);agenda.append(button);}
@@ -149,7 +152,7 @@ function turnCalendarMonth(step) {
 
 previousMonth.addEventListener('click',()=>turnCalendarMonth(-1));
 nextMonth.addEventListener('click',()=>turnCalendarMonth(1));
-calendarFilter.addEventListener('change',renderCalendarMonth);
+calendarFilter.addEventListener('change',()=>{calendarDayPage=12;renderCalendarMonth();});
 calendarRoot.querySelector('.news-calendar-stats').addEventListener('click',event=>{const button=event.target.closest('[data-calendar-kind]');if(button){calendarKind=button.dataset.calendarKind;renderCalendarMonth();}});
 document.getElementById('newsPreviousEvent').onclick=()=>{const day=calendarDates().filter(day=>day<openCalendarDay).at(-1);if(day!==undefined)jumpCalendarDate(day);};
 document.getElementById('newsNextEvent').onclick=()=>{const day=calendarDates().find(day=>day>openCalendarDay);if(day!==undefined)jumpCalendarDate(day);};
@@ -185,7 +188,7 @@ function renderCalendarWeek(){
   for(const entry of entries.slice(0,3)){
    const tile=document.createElement('button');tile.type='button';tile.className='calendar-cover-tile';tile.dataset.newsPlatform=entry.platforms[0];tile.dataset.kind=entry.kind;tile.setAttribute('aria-label',entry.node.querySelector('h4').textContent+' · '+calendarDayFormat.format(day));
    if(entry.image){const img=document.createElement('img');img.src=entry.image;img.alt='';img.loading='lazy';img.decoding='async';img.width=230;img.height=108;tile.append(img);}
-   const title=document.createElement('strong');title.textContent=entry.node.querySelector('h4').textContent;const platform=document.createElement('small');platform.textContent=entry.platforms.map(p=>calendarLabels[p]).filter(Boolean).join(' · ');tile.append(title,platform);
+   const title=document.createElement('strong');title.textContent=entry.node.querySelector('h4').textContent;const platform=document.createElement('small');platform.textContent=(calendarKinds[entry.kind]||'Anuncio')+' · '+entry.platforms.map(p=>calendarLabels[p]).filter(Boolean).join(' · ');tile.append(title,platform);
    tile.onclick=()=>{openCalendarDay=day;openCalendarMonth=calendarMonth(new Date(day));calendarDayPage=12;renderCalendarMonth();document.getElementById('newsDayTitle').scrollIntoView({block:'nearest'});};column.append(tile);
   }
   const count=document.createElement('button');count.type='button';count.className='calendar-day-count';count.textContent=entries.length?'Ver '+entries.length+' · detalles ↓':'Sin fechas confirmadas';count.disabled=!entries.length;count.onclick=heading.onclick;column.append(count);board.append(column);
@@ -195,17 +198,21 @@ function renderCalendarWeek(){
 }
 for(const [id,step] of [['newsPreviousWeek',-1],['newsNextWeek',1]])document.getElementById(id).onclick=()=>{calendarWeekStart=Math.max(calendarToday,calendarWeekStart+step*7*radarDayMs);openCalendarDay=calendarWeekStart;openCalendarMonth=calendarMonth(new Date(openCalendarDay));renderCalendarMonth();};
 document.getElementById('newsMonthToggle').onclick=event=>{const overview=document.getElementById('newsMonthOverview');overview.hidden=!overview.hidden;event.currentTarget.setAttribute('aria-expanded',String(!overview.hidden));event.currentTarget.textContent=overview.hidden?'Ver mes':'Ocultar mes';};
+function calendarComparisonLink(title,platform){const link=document.createElement('a');link.className='news-compare-link';link.dataset.platform=platform;link.href='/?'+new URLSearchParams({buscar:title,plataforma:platform});link.textContent='Buscar precios · '+calendarLabels[platform]+' →';return link;}
 function appendCalendarRelease(item){
- if(!item.title||!/^\d{4}-\d{2}-\d{2}$/.test(item.start)||!item.platforms?.every(p=>Object.hasOwn(calendarLabels,p)))return;
- let url,image;try{url=new URL(item.url);image=new URL(item.image);if(url.protocol!=='https:'||image.protocol!=='https:')return;}catch{return;}
+ if(!item.title||!/^\d{4}-\d{2}-\d{2}$/.test(item.start)||!item.platforms?.length||!item.platforms.every(p=>Object.hasOwn(calendarLabels,p)))return;
+ const kind=item.kind==='dlc'?'dlc':'release';
+ let url,image;try{url=new URL(item.url);image=item.image?new URL(item.image):null;if(url.protocol!=='https:'||image&&image.protocol!=='https:')return;}catch{return;}
  const titleKey=title=>title.normalize('NFD').replace(/[\u0300-\u036f™®]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
- const same=calendarEntries.find(e=>e.kind==='release'&&e.start===Date.parse(item.start)&&titleKey(e.node.querySelector('h4').textContent)===titleKey(item.title));
- if(same){for(const p of item.platforms.filter(p=>!same.platforms.includes(p))){same.platforms.push(p);same.node.dataset.platforms=same.platforms.join(' ');const chip=document.createElement('span');chip.className='news-event-chip';chip.dataset.newsPlatform=p;chip.textContent=calendarLabels[p];same.node.querySelector('.news-event-chips').append(chip);const link=document.createElement('a');link.href=url.href;link.textContent=calendarLabels[p]+' ↗';same.node.querySelector('.news-event-actions').append(link);}return;}
- const node=document.createElement('article');node.className='news-event';Object.assign(node.dataset,{start:item.start,end:item.start,kind:'release',platforms:item.platforms.join(' '),newsPlatform:item.platforms[0]});
- const media=document.createElement('div');media.className='news-event-media';const img=document.createElement('img');img.src=image.href;img.loading='lazy';img.decoding='async';img.width=460;img.height=215;img.alt='';media.append(img);
+ const same=calendarEntries.find(e=>e.kind===kind&&e.start===Date.parse(item.start)&&titleKey(e.node.querySelector('h4').textContent)===titleKey(item.title));
+ if(same){for(const p of item.platforms.filter(p=>!same.platforms.includes(p))){same.platforms.push(p);same.node.dataset.platforms=same.platforms.join(' ');const chip=document.createElement('span');chip.className='news-event-chip';chip.dataset.newsPlatform=p;chip.textContent=calendarLabels[p];same.node.querySelector('.news-event-chips').append(chip);const link=document.createElement('a');link.href=url.href;link.textContent=calendarLabels[p]+' ↗';same.node.querySelector('.news-event-actions').append(link,calendarComparisonLink(item.title,p));}return;}
+ const node=document.createElement('article');node.className='news-event';Object.assign(node.dataset,{start:item.start,end:item.start,kind,platforms:item.platforms.join(' '),newsPlatform:item.platforms[0]});
+ const media=document.createElement('div');media.className='news-event-media';if(image){const img=document.createElement('img');img.src=image.href;img.loading='lazy';img.decoding='async';img.width=640;img.height=360;img.alt='';media.append(img);}const type=document.createElement('span');type.className='news-event-type';type.textContent=calendarKinds[kind];media.append(type);
  const copy=document.createElement('div');copy.className='news-event-copy';const date=document.createElement('small');date.textContent=calendarDayFormat.format(Date.parse(item.start));const title=document.createElement('h4');title.textContent=item.title;const chips=document.createElement('div');chips.className='news-event-chips';for(const p of item.platforms){const chip=document.createElement('span');chip.className='news-event-chip';chip.dataset.newsPlatform=p;chip.textContent=calendarLabels[p];chips.append(chip);}
  const actions=document.createElement('div');actions.className='news-event-actions';const save=document.createElement('button');save.type='button';save.className='news-save-date';save.textContent='Guardar fecha';const link=document.createElement('a');link.href=url.href;link.textContent='Ver en tienda ↗';actions.append(save,link);const source=document.createElement('small');source.className='news-event-source';source.textContent=item.source;copy.append(date,title,chips,actions,source);node.append(media,copy);
- calendarEntries.push({node,start:Date.parse(item.start),end:Date.parse(item.start),platforms:item.platforms,kind:'release',image:image.href});
+ for(const p of item.platforms){const compare=document.createElement('a');compare.className='news-compare-link';compare.dataset.platform=p;compare.href='/?'+new URLSearchParams({buscar:item.title,plataforma:p});compare.textContent='Buscar precios · '+calendarLabels[p]+' →';actions.append(compare);}
+ if(kind==='dlc'){const condition=document.createElement('small');condition.className='news-dlc-condition';condition.textContent='Complemento: consulta el juego base y los requisitos en la tienda.';copy.append(condition);}
+ calendarEntries.push({node,start:Date.parse(item.start),end:Date.parse(item.start),platforms:item.platforms,kind,image:image?.href||''});
 }
 let liveCalendarRequested=false;
 async function loadCalendarReleases(){

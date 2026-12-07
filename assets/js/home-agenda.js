@@ -21,6 +21,7 @@ async function loadHomeAgenda(){
             if(!/^\d{4}-\d{2}-\d{2}$/.test(item.start)||!item.title)continue;
             const link=document.createElement('a');link.href='/calendario?dia='+item.start;
             const platform=item.platforms.find(key=>ECOSYSTEM_META[key])||'pc';
+            link.href='/calendario?'+new URLSearchParams({dia:item.start,plataforma:platform});
             const icon=document.createElement('span');icon.className='home-agenda-art';
             icon.innerHTML='<i class="'+ECOSYSTEM_META[platform].icon+'" aria-hidden="true"></i>';
             if(safeURL(item.image)){const image=document.createElement('img');image.loading='lazy';image.decoding='async';image.alt='';image.src=safeURL(item.image);image.onerror=()=>image.remove();icon.append(image);}

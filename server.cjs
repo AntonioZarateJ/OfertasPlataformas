@@ -13,6 +13,7 @@ const {createShowcaseFeatured}=require('./showcase-featured.cjs');
 const {prepareHTML}=require('./adsense.cjs');
 const {createPCSearch}=require('./pc-search.cjs');
 const {createReleases}=require('./releases.cjs');
+const {createCurrentNews}=require('./current-news.cjs');
 const {acceptsGzip, createStaticAssetCache} = require('./static-assets.cjs');
 const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=require('./security.cjs');
 const {createPublicFetch}=require('./public-fetch.cjs');
@@ -51,6 +52,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const steamCatalog=createSteamCatalog(fetchImpl);
     const steamSearch=createPCSearch(steamCatalog,fetchImpl);
     const releases=createReleases(fetchImpl);
+    const currentNews=createCurrentNews(fetchImpl);
     const showcaseFeatured=createShowcaseFeatured({fetchImpl,consoleCatalog});
     let releasesWire;
     const trustProxy=process.env.TRUST_PROXY==='1';
@@ -143,7 +145,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
@@ -167,6 +169,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 if(zipped)headers['Content-Encoding']='gzip';
                 res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
             }
+            if(url.pathname==='/api/current-news'){reply(res,200,await currentNews());return;}
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
             if(url.pathname==='/api/home-showcase'){reply(res,200,homeShowcase());return;}
             if(url.pathname==='/api/showcase-featured'){const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválidas'});return;}const data=await showcaseFeatured(platform,region);rememberCatalog(data);reply(res,200,data);return;}

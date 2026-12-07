@@ -188,3 +188,4 @@
 @media(min-width:768px){.catalog-toolbar{flex-direction:row;align-items:center}.catalog-toolbar>.desktop-filter-actions{margin-left:auto}.catalog-mode-tabs{flex-shrink:0}}
 
 @media(max-width:767px){.catalog-toolbar .catalog-mode-tabs{min-width:0;max-width:100%;width:100%}.catalog-toolbar{min-width:0;max-width:100%}}
+.home-agenda-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.home-agenda-links a{font-size:.7rem;color:#8cd7f2}

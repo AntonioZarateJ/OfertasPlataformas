@@ -40,7 +40,7 @@ function newsPage({title, description, body, script, shared = false, ads = true}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
     <link rel="stylesheet" href="/assets/css/legal.css"><link rel="stylesheet" href="/assets/css/news.css">
     <link rel="alternate" type="application/rss+xml" title="RadarPlay semanal" href="${feedPath}">
-    ${shared ? '' : '<script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script>'}
+    ${shared ? '' : '<script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script><script src="/assets/js/current-news.js" defer></script>'}
     <script src="/assets/js/${script}" defer></script>
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
@@ -59,13 +59,13 @@ function renderEvent(event) {
     const end = event.end || event.start;
     const date = saleDates.formatRange(Date.parse(event.start), Date.parse(end));
     const chips = event.platforms.map(platform=>`<span class="news-event-chip" data-news-platform="${platform}"><i class="${icons[platform]}" aria-hidden="true"></i> ${labels[platform]}</span>`).join('');
-    const category = {release:'Lanzamiento',sale:'Oferta',festival:'Festival',subscription:'Suscripciones',showcase:'Evento',update:'Actualización'}[event.kind]||'Anuncio';
+    const category = {release:'Estreno',dlc:'DLC / complemento',sale:'Rebajas',festival:'Festival',subscription:'Suscripciones',showcase:'Evento',update:'Actualización'}[event.kind]||'Anuncio';
     return `<article class="news-event" data-start="${event.start}" data-end="${end}" data-kind="${event.kind}" data-platforms="${event.platforms.join(' ')}" data-news-platform="${event.platforms[0]}">
         <div class="news-event-media">${event.image ? `<img src="${escape(event.image)}" loading="lazy" decoding="async" width="640" height="320" alt="">` : `<i class="${icons[event.platforms[0]]}" aria-hidden="true"></i>`}<span class="news-event-type">${category}</span></div>
         <div class="news-event-copy"><small>${escape(date)}</small><h4>${escape(event.title)}</h4><div class="news-event-chips">${chips}</div>
         ${event.hardware?`<small class="news-event-hardware">${escape(event.hardware)}</small>`:''}${event.kind!=='release'&&event.note ? `<p>${escape(event.note)}</p>` : ''}
         ${event.details?.length||event.kind==='release'&&event.note?`<details class="news-event-details"><summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Qué debes saber</summary><ul>${[...(event.kind==='release'&&event.note?[event.note]:[]),...(event.details||[])].map(note=>`<li>${escape(note)}</li>`).join('')}</ul></details>`:''}
-        <div class="news-event-actions"><button type="button" class="news-save-date"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Guardar fecha</button><a href="${escape(event.url)}">Fuente oficial ↗</a></div><small class="news-event-source">${escape(event.source||new URL(event.url).hostname.replace('www.',''))} · revisado el 30 nov 2026</small></div></article>`;
+        <div class="news-event-actions"><button type="button" class="news-save-date"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i> Guardar fecha</button><a class="news-official-source" href="${escape(event.url)}">Fuente oficial ↗</a>${['release','dlc','update'].includes(event.kind)?event.platforms.map(p=>`<a class="news-compare-link" data-platform="${p}" href="/?${escape(new URLSearchParams({buscar:event.gameTitle||event.title.split(' · ')[0],plataforma:p}).toString())}">Buscar precios · ${labels[p]} →</a>`).join(''):''}</div><small class="news-event-source">${escape(event.source||new URL(event.url).hostname.replace('www.',''))}${event.verifiedAt?' · revisado '+escape(event.verifiedAt):''}</small></div></article>`;
 }
 function renderNews(now,section='') {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
@@ -94,6 +94,7 @@ function renderNews(now,section='') {
         body:`<nav class="news-jumps" aria-label="En esta página" data-start-panel="${section}">
             <a href="#resumen"><i class="fa-solid fa-star" aria-hidden="true"></i> Radar semanal</a>
             <a href="#calendario"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Calendario</a>
+            <a href="#actualidad"><i class="fa-regular fa-newspaper" aria-hidden="true"></i> Actualidad</a>
             <a href="#suscripciones"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Suscripciones</a>
         </nav>
         <section id="resumen" class="news-panel">
@@ -102,12 +103,13 @@ function renderNews(now,section='') {
             <a class="news-cta" href="/radar-mexico">Ver Radar de México <span aria-hidden="true">→</span></a></div>
             ${featured ? `<ul class="news-featured">${featured}</ul>` : ''}
         </section>
-        <section id="calendario" class="news-panel"><h2>Lanzamientos y ventas anunciadas</h2>
+        <section id="actualidad" class="news-panel"><div class="news-section-heading"><div><h2>En el radar de hoy</h2><p>Anuncios de fuentes oficiales. Fechas y condiciones en la publicación original.</p></div><label>Plataforma <select id="currentNewsPlatform"><option value="">Todas</option>${Object.entries(labels).map(([p,label])=>`<option value="${p}">${label}</option>`).join('')}</select></label></div><p id="currentNewsStatus" role="status">Abre Actualidad para consultar las publicaciones.</p><div id="currentNewsItems" class="current-news-grid"></div><button type="button" id="currentNewsMore" class="news-cta" hidden>Ver más noticias</button></section>
+        <section id="calendario" class="news-panel"><h2>Tu agenda de juegos</h2>
             <div class="news-calendar" id="newsCalendar" data-today="${today}" hidden>
                 <div class="news-calendar-top"><div class="news-calendar-month"><button type="button" id="newsPreviousMonth" aria-label="Mes anterior">‹</button>
                     <h3 id="newsMonthTitle" aria-live="polite"></h3><button type="button" id="newsNextMonth" aria-label="Mes siguiente">›</button></div>
                     <label>Plataforma <select id="newsCalendarPlatform"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select></label></div>
-                <div class="news-calendar-stats" role="group" aria-label="Tipo de evento"><button type="button" data-calendar-kind="" aria-pressed="true">Todo <b></b></button><button type="button" data-calendar-kind="release" aria-pressed="false">Lanzamientos <b></b></button><button type="button" data-calendar-kind="sale" aria-pressed="false">Ofertas <b></b></button><button type="button" data-calendar-kind="news" aria-pressed="false">Eventos y extras <b></b></button></div>
+                <div class="news-calendar-stats" role="group" aria-label="Tipo de evento"><button type="button" data-calendar-kind="" aria-pressed="true">✨ Todo <b></b></button><button type="button" data-calendar-kind="release" aria-pressed="false">🎮 Lanzamientos <b></b></button><button type="button" data-calendar-kind="dlc" aria-pressed="false">🧩 DLC <b></b></button><button type="button" data-calendar-kind="sale" aria-pressed="false">🏷️ Ofertas <b></b></button><button type="button" data-calendar-kind="news" aria-pressed="false">📅 Eventos y extras <b></b></button></div>
                 <p class="calendar-intro">Elige un día y descubre qué llega a tu plataforma.</p><div class="calendar-week-controls"><button type="button" id="newsPreviousWeek" aria-label="Semana anterior">‹</button><strong id="newsWeekRange"></strong><button type="button" id="newsNextWeek" aria-label="Semana siguiente">›</button><button type="button" id="newsMonthToggle" aria-expanded="false">Ver mes</button></div><div id="newsWeekBoard" class="calendar-week-board" aria-label="Lanzamientos por día"></div><small class="calendar-swipe">Desliza para ver más días →</small><p id="newsLiveStatus" role="status">Consultando próximos lanzamientos…</p><div class="news-calendar-body"><div id="newsMonthOverview" hidden><div class="news-calendar-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
                     <div id="newsMonthGrid" class="news-month-grid" role="group" aria-label="Días del mes"></div></div>
                     <div class="news-day-agenda"><div class="news-agenda-heading"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><div><small>Tu agenda gamer</small><h3 id="newsDayTitle" aria-live="polite"></h3></div></div><div class="news-agenda-controls"><button type="button" id="newsPreviousEvent">← Fecha anterior</button><span id="newsDayCount"></span><button type="button" id="newsNextEvent">Próxima fecha →</button></div><div id="newsDayEvents"></div></div></div>
