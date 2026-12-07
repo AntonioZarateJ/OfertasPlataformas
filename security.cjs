@@ -3,6 +3,7 @@ const net = require('node:net');
 const regions = ['MX', 'US', 'ES', 'GB', 'BR', 'JP'];
 const sorts = ['DealRating', 'Title', 'Savings', 'Price', 'Metacritic', 'Reviews', 'ReviewCount', 'Release', 'Store', 'Recent'];
 const parameters = {
+    '/api/membership-offers':['region'],
     '/api/current-news': [],
     '/api/deals': ['desc', 'pageSize', 'pageNumber', 'sortBy', 'storeID', 'title', 'onSale', 'steamRating', 'upperPrice', 'AAA', 'id'],
     '/api/games': ['id', 'title', 'limit','region'],

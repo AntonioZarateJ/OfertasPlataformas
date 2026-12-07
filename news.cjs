@@ -40,7 +40,7 @@ function newsPage({title, description, body, script, shared = false, ads = true}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
     <link rel="stylesheet" href="/assets/css/legal.css"><link rel="stylesheet" href="/assets/css/news.css">
     <link rel="alternate" type="application/rss+xml" title="RadarPlay semanal" href="${feedPath}">
-    ${shared ? '' : '<script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script><script src="/assets/js/current-news.js" defer></script>'}
+    ${shared ? '' : '<link rel="stylesheet" href="/assets/css/membership-shop.css"><script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script><script src="/assets/js/current-news.js" defer></script><script src="/assets/js/membership-shop.js" defer></script>'}
     <script src="/assets/js/${script}" defer></script>
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
@@ -121,7 +121,7 @@ function renderNews(now,section='') {
             <p id="newsGiftsStatus" role="status">Consulta las fechas reportadas y confirma la disponibilidad en la tienda.</p>
             <ul class="news-cards" id="newsGifts"></ul><a class="news-cta" href="https://store.epicgames.com/es-MX/free-games">Gratis en Epic Games Store <span aria-hidden="true">↗</span></a>
         </section>
-        <section id="suscripciones" class="news-panel"><h2>Catálogos de suscripción</h2><p class="membership-date">Consulta del ${dates.format(radarCalendarDay(now))} · Precios en MXN; confirma el importe final en la tienda.</p>
+        <section id="suscripciones" class="news-panel"><h2>Catálogos de suscripción</h2><p class="membership-date">Consulta del ${dates.format(radarCalendarDay(now))} · Las tarifas oficiales se actualizan al abrir esta sección. Los importes iniciales son referencias de México del 18 de noviembre de 2026.</p>
             <p class="membership-disclaimer">El arte es ilustrativo; no confirma que el juego esté incluido en el plan.</p>
             <div id="newsSubscriptionLabel" hidden><label for="newsSubscriptionFilter">Plataforma</label>
                 <select id="newsSubscriptionFilter"><option value="">Todas</option>${Object.entries(labels).map(([key,label])=>`<option value="${key}">${label}</option>`).join('')}</select>

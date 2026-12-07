@@ -1,6 +1,6 @@
 # RadarPlay
 
-Compara precios de juegos en PC, Xbox, PlayStation, Nintendo Switch y Android. Guarda favoritos, fija metas de precio y consulta el historial observado.
+Compara precios de juegos en PC, Xbox, PlayStation y Nintendo Switch. Guarda favoritos, fija metas de precio y consulta el historial observado.
 
 ## Desarrollo local
 
@@ -44,3 +44,11 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 - Las fichas de suscripción muestran beneficios revisados y enlaces a condiciones oficiales desde `subscription-benefits.cjs`. Las imágenes de `subscription-art.cjs` son ilustrativas y no garantizan que el juego esté incluido en cada plan. Los detalles se despliegan al tocar cada beneficio.
 - Suscripciones y Calendario tienen acceso directo en `/suscripciones` y `/calendario`; la colección anterior se retiró y sus enlaces redirigen a Suscripciones. El inicio carga una vista de siete días y tres anuncios mediante `/api/agenda`, sin consultar tiendas. Las fechas revisadas de `news-data.cjs` y `agenda-extra.cjs` incluyen fuentes oficiales; deben actualizarse al confirmarse cambios. No representan todos los lanzamientos del mercado. Cada evento puede exportarse como archivo de calendario `.ics`.
 - Las notas internas se guardan localmente en `docs-local/`. Git también ignora las capturas de pruebas, datos locales y credenciales de entorno.
+
+## Suscripciones, saldo y recargas
+
+- `/api/membership-offers?region=MX` consulta tarifas públicas de Xbox/Microsoft, PS Plus y Nintendo Switch Online, además de tarjetas digitales Steam y Xbox cuando existen importes regionales verificables. Admite MX, US, ES, GB, BR y JP; una fuente puede no publicar precios legibles para un mercado.
+- La caché compartida dura seis horas; una consulta parcial se reintenta tras cinco minutos. Las tarifas anteriores se conservan como tales hasta 24 horas, sin mezclar regiones ni convertir monedas.
+- El comparador calcula el equivalente por mes e identifica el importe total y periodo que cobra la tienda. No estima una oferta anual a partir de doce pagos mensuales. Excluye pruebas y promociones condicionadas de Game Pass.
+- Las fichas interactivas conservan sus beneficios de referencia; las condiciones oficiales de la región elegida prevalecen. Los enlaces de juegos incluidos abren el catálogo comprobado por plan y plataforma.
+- Steam ofrece regalos digitales para otra cuenta; Xbox entrega códigos. Las guías de PlayStation y Nintendo se distinguen de las opciones con precio: no se inventan valores ni descuentos para completar la lista.

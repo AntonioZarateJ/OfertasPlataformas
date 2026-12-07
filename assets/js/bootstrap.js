@@ -7,7 +7,8 @@
             const params = new URLSearchParams(location.search);
             const query = shareText(params.get('buscar'), 100);
             const platform = params.get('plataforma');
-            if (query && Object.hasOwn(sharedPlatforms, platform)) selectEcosystem(platform, query);
+            if(params.get('gratis')==='1'&&Object.hasOwn(sharedPlatforms,platform)){selectEcosystem(platform,'','free');freeCategory='subscription';freePlanScope=platform;freePlan=/^(?:gp-(?:pc|ultimate|premium|essential)|ps-(?:essential|extra|deluxe)|nso(?:-expansion)?|prime)$/.test(params.get('plan')||'')?params.get('plan'):'all';renderFreeShelf();}
+            else if (query && Object.hasOwn(sharedPlatforms, platform)) selectEcosystem(platform, query);
             else selectSmartChip('top');
 
             void loadExchangeRates();

@@ -35,6 +35,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
             let data = {};
             if(u.pathname === '/api/stores')data = [{storeID:'1',storeName:'Steam'}];
             if(u.pathname === '/api/exchange-rates')data = {rates:{USD:1,MXN:20}};
+            if(u.pathname === '/api/membership-offers')data={region:'MX',currency:'MXN',checkedAt:Date.now(),sources:[],cards:[],directories:[],plans:[{planId:'nso-expansion',platform:'switch',name:'Individual + Expansión',months:12,price:1029,currency:'MXN',region:'MX',accounts:1,requirements:'Cuenta Nintendo de México.',renewal:'Confirma la renovación.',url:'https://www.nintendo.com/es-mx/online/compare-memberships/'}]};
             if(u.pathname === '/api/steam-prices'){
                 regionalRequests++;
                 if(heldRegional)await heldRegional;

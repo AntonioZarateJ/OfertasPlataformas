@@ -1,5 +1,5 @@
 
-        function selectEcosystem(ecoKey, query = '') {
+        function selectEcosystem(ecoKey, query = '', mode = '') {
             if(!Object.hasOwn(ECOSYSTEM_META,ecoKey))return;
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
@@ -43,7 +43,7 @@
                 predictiveSearchInput.value = query;
                 clearSearchBtn.classList.remove('hidden-el');
                 searchCatalog(query);
-            } else selectSmartChip(wasFree?'free':'top');
+            } else selectSmartChip(mode==='free'||wasFree?'free':'top');
         }
 
 

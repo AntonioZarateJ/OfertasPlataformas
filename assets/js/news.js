@@ -115,6 +115,7 @@ function showNewsPanel() {
         void loadNewsGifts();
     }
     if(active.hash==='#actualidad')void loadCurrentNews();
+    if(active.hash==='#suscripciones')void loadMembershipShop();
 }
 for (const tab of newsTabs) {
     tab.addEventListener('click', event => {
