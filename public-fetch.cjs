@@ -1,4 +1,5 @@
 const allowedHosts = new Set([
+    'www.playstation.com','catalog.gamepass.com','displaycatalog.mp.microsoft.com','www.amazongamestudios.com',
     'www.cheapshark.com', 'store.steampowered.com', 'open.er-api.com', 'www.gamerpower.com', 'www.freetogame.com',
     'emerald.xboxservices.com', 'www.xbox.com', 'web.np.playstation.com', 'store.playstation.com',
     'www.nintendo.com', 'www.eneba.com', 'u3b6gr4ua3-dsn.algolia.net', 'ihjzq5lw2r-dsn.algolia.net'

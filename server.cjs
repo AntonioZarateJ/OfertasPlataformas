@@ -18,6 +18,7 @@ const {validateQuery,securityHeaders,createApiGuard,publicFirebaseConfig}=requir
 const {createPublicFetch}=require('./public-fetch.cjs');
 const {BoundedCache}=require('./bounded-cache.cjs');
 const {createCatalogIndex}=require('./catalog-index.cjs');
+const {createAccessCatalog}=require('./access-catalog.cjs');
 const {createIndexProviders}=require('./catalog-index-providers.cjs');
 const { consoleCatalog } = require('./console-sources.cjs');
 const { rememberCatalog, compareGame } = require('./console-comparison.cjs');
@@ -62,6 +63,10 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const pending = new Map();
     const catalogIndex=indexService||createCatalogIndex({...indexOptions,loadPage:createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog})});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
+    const accessCatalog=createAccessCatalog({fetchImpl,artwork:async title=>{
+        const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
+        return shared(key,async()=>{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/games?'+new URLSearchParams({title,limit:'5'}),{signal:AbortSignal.timeout(4000)});if(!r.ok)return '';const rows=await r.json(),game=Array.isArray(rows)?rows.find(q=>titleKey(q.external)===titleKey(title)):null;const image=game&&/^\d+$/.test(game.steamAppID||'')?'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+game.steamAppID+'/header.jpg':game?.thumb||'';cache.set(key,{data:image,expires:Date.now()+6*3600000});return image;});
+    }});
     const couponList=()=>readCoupons();
     const decorate=(quotes,platform,region)=>{const coupons=couponList();return (quotes||[]).map(q=>applyCoupon(q,platform,region,coupons));};
     async function pcSearch(title,region){const data=await steamSearch(title,region);return {...data,items:decorate(data.items,'pc',region)};}
@@ -138,11 +143,16 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
             if(url.pathname==='/api/commerce-config'){reply(res,200,{coupons:couponList(),alerts:{enabled:priceAlerts.ready}});return;}
+            if(url.pathname==='/api/access-catalog'){
+                const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
+                if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválida'});return;}
+                reply(res,200,await accessCatalog.get(platform,region));return;
+            }
             if(url.pathname==='/api/product-detail'){
                 const pathname=url.searchParams.get('path');
                 if(!pathname){reply(res,400,{error:'Ficha inválida'});return;}
