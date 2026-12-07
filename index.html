@@ -41,7 +41,7 @@
                     Motor Conectado: <strong class="text-gray-200">Steam + Epic + Keys + Cloud Sync</strong>
                 </span>
                 <span class="hidden md:inline text-gray-700">|</span>
-                <a href="/tiendas" class="text-sky-300 hover:text-white" aria-label="Directorio de tiendas">🏪 Tiendas</a><span id="cloudStatusLabel" class="text-sky-400">Accede y guarda tu wishlist</span>
+                <span id="cloudStatusLabel" class="text-sky-400">Accede y guarda tu wishlist</span>
             </div>
             <div class="flex items-center gap-3">
                 <span id="triggeredAlertsTopBadge" data-ui-click="open-wishlist-drawer" class="hidden-el cursor-pointer bg-amber-500/20 border border-amber-400/50 text-amber-300 px-2.5 py-0.5 rounded-full font-bold animate-pulse">
@@ -88,7 +88,7 @@
             </div>
 
 
-            <div class="nav-search relative w-full xl:col-span-3 xl:row-start-2">
+            <div class="nav-search nav-search-with-stores relative w-full xl:col-span-3 xl:row-start-2">
                 <form data-ui-submit="handle-search-submit" class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                     <input type="text" id="predictiveSearchInput" autocomplete="off" maxlength="100" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchDropdownContent" aria-label="Buscar juegos y ver sugerencias"
@@ -99,6 +99,11 @@
                     </button>
                 </form>
 
+                <a href="/tiendas" class="nav-stores-entry" aria-label="Explorar tiendas y condiciones de compra">
+                    <span class="nav-stores-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10M3 5h18l1 5a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2l1-5Z"/><path d="M9 20v-5h6v5M3 5l2-3h14l2 3"/></svg></span>
+                    <span class="nav-stores-copy"><strong>Tiendas</strong><small>Conoce dónde comprar</small></span>
+                    <span class="nav-stores-arrow" aria-hidden="true">↗</span>
+                </a>
                 <div id="searchDropdown" class="hidden-el absolute left-0 right-0 mt-1.5 bg-[#0f172a] border border-sky-500/40 rounded-xl shadow-2xl overflow-hidden z-50 divide-y divide-white/5">
                     <div id="searchDropdownContent" role="listbox" aria-label="Sugerencias de juegos"></div>
                 </div>
