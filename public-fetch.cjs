@@ -1,5 +1,6 @@
 const allowedHosts = new Set([
     'news.xbox.com','blog.es.playstation.com',
+    'www.vidaextra.com','www.3djuegos.com','www.pcgamer.com',
     'www.playstation.com','catalog.gamepass.com','displaycatalog.mp.microsoft.com','www.amazongamestudios.com',
     'www.cheapshark.com', 'store.steampowered.com', 'open.er-api.com', 'www.gamerpower.com', 'www.freetogame.com',
     'emerald.xboxservices.com', 'www.xbox.com', 'web.np.playstation.com', 'store.playstation.com',
