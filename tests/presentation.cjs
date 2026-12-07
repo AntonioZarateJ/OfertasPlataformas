@@ -286,11 +286,11 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#newsDayEvents')).toContainText('El profesor Layton');
         await page.getByRole('link', {name:'Suscripciones',exact:true}).click();
         await page.locator('#newsSubscriptionFilter').selectOption('switch');
-        await expect(page.locator('[data-subscription]:visible')).toHaveCount(1);
-        await expect(page.locator('[data-subscription]:visible')).toContainText('Nintendo Switch Online');
-        await page.locator('[data-subscription]:visible').getByRole('button',{name:'Individual + Expansión',exact:true}).click();
-        await expect(page.locator('[data-subscription]:visible .membership-pass-plan')).toHaveText('Individual + Expansión');
-        await expect(page.locator('[data-subscription]:visible')).toContainText('$1,029.00');
+        await expect(page.locator('.plan-card[data-news-platform="switch"]')).toHaveCount(1);
+        await expect(page.locator('.plan-card[data-news-platform="switch"]')).toContainText('Nintendo Switch Online');
+        await page.locator('.plan-card[data-news-platform="switch"]').locator('.plan-benefits>summary').click();
+        await expect(page.locator('.plan-card[data-news-platform="switch"] .plan-identity>strong')).toContainText('Individual + Expansión');
+        await expect(page.locator('.plan-card[data-news-platform="switch"]')).toContainText('$1,029.00');
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         assert.deepEqual(errors, []);
     } finally { await browser.close();await new Promise(resolve=>server.close(resolve)); }

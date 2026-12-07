@@ -21,6 +21,7 @@ const {createPublicFetch}=require('./public-fetch.cjs');
 const {BoundedCache}=require('./bounded-cache.cjs');
 const {createCatalogIndex}=require('./catalog-index.cjs');
 const {createAccessCatalog}=require('./access-catalog.cjs');
+const {createAccessSnapshots}=require('./access-snapshots.cjs');
 const {createIndexProviders}=require('./catalog-index-providers.cjs');
 const { consoleCatalog } = require('./console-sources.cjs');
 const { rememberCatalog, compareGame } = require('./console-comparison.cjs');
@@ -56,7 +57,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const currentNews=createCurrentNews(fetchImpl);
     const membershipOffers=createMembershipOffers(fetchImpl);
     const showcaseFeatured=createShowcaseFeatured({fetchImpl,consoleCatalog});
-    let releasesWire;
+    let releasesWire;const accessWire=new BoundedCache({maxEntries:24,maxBytes:8*1024*1024});
     const trustProxy=process.env.TRUST_PROXY==='1';
     const admit=createApiGuard({trustProxy,...limits});
     const cache = new BoundedCache();
@@ -67,7 +68,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const pending = new Map();
     const catalogIndex=indexService||createCatalogIndex({...indexOptions,loadPage:createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog})});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
-    const accessCatalog=createAccessCatalog({fetchImpl,artwork:async title=>{
+    const accessCatalog=createAccessCatalog({fetchImpl,snapshots:resumeIndex?createAccessSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex,artwork:async title=>{
         const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
         return shared(key,async()=>{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/games?'+new URLSearchParams({title,limit:'5'}),{signal:AbortSignal.timeout(4000)});if(!r.ok)return '';const rows=await r.json(),game=Array.isArray(rows)?rows.find(q=>titleKey(q.external)===titleKey(title)):null;const image=game&&/^\d+$/.test(game.steamAppID||'')?'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+game.steamAppID+'/header.jpg':game?.thumb||'';cache.set(key,{data:image,expires:Date.now()+6*3600000});return image;});
     }});
@@ -155,7 +156,8 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             if(url.pathname==='/api/access-catalog'){
                 const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
                 if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválida'});return;}
-                reply(res,200,await accessCatalog.get(platform,region));return;
+                const data=await accessCatalog.get(platform,region),key=[platform,region,data.checkedAt,!!data.stale,!!data.refreshing,JSON.stringify(data.sources)].join('|');let wire=accessWire.get(key);if(!wire){const body=Buffer.from(JSON.stringify(data));wire={body,gzip:gzipSync(body),tag:'W/"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'};wire.bytes=wire.body.length+wire.gzip.length;accessWire.set(key,wire);}
+                const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=0, must-revalidate',Vary:'Accept-Encoding',ETag:wire.tag};if(req.headers['if-none-match']===wire.tag){res.writeHead(304,headers);res.end();return;}const zipped=acceptsGzip(req.headers['accept-encoding']);if(zipped)headers['Content-Encoding']='gzip';res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?wire.gzip:wire.body);return;
             }
             if(url.pathname==='/api/product-detail'){
                 const pathname=url.searchParams.get('path');
@@ -172,7 +174,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
             }
             if(url.pathname==='/api/current-news'){reply(res,200,await currentNews());return;}
-            if(url.pathname==='/api/membership-offers'){const region=url.searchParams.get('region');if(!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Región inválida'});return;}reply(res,200,await membershipOffers.get(region));return;}
+            if(url.pathname==='/api/membership-offers'){const region=url.searchParams.get('region');if(!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Región inválida'});return;}if(resumeIndex)accessCatalog.warmRegion(region);reply(res,200,await membershipOffers.get(region));return;}
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
             if(url.pathname==='/api/home-showcase'){reply(res,200,homeShowcase());return;}
             if(url.pathname==='/api/showcase-featured'){const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválidas'});return;}const data=await showcaseFeatured(platform,region);rememberCatalog(data);reply(res,200,data);return;}
@@ -318,7 +320,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             let name;try{name=decodeURIComponent(url.pathname);}catch{reply(res,400,{error:'Ruta inválida'});return;}
             const relative = name === '/' ? 'index.html' : ['/como-comparamos', '/radar-mexico'].includes(name) ? name.slice(1) + '.html' : name.slice(1);
 
-            const isPublicAsset = name => /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || /^assets\/brand\/(radarplay|santa-hat)\.svg$/.test(name);
+            const isPublicAsset = name => /^assets\/brand\/passes\/(?:ps-(?:essential|extra|deluxe|premium)|nso(?:-expansion)?(?:-family)?)\.svg$/.test(name) || /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || /^assets\/brand\/(radarplay|santa-hat)\.svg$/.test(name);
             if (!publicPages.has(relative) && !isPublicAsset(relative)) {
                 reply(res, 404, { error: 'Recurso no encontrado' }); return;
             }
@@ -355,7 +357,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();if(resumeIndex)try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();});
+    server.on('listening',()=>{priceAlerts.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }

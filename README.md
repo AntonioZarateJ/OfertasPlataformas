@@ -52,3 +52,11 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 - El comparador calcula el equivalente por mes e identifica el importe total y periodo que cobra la tienda. No estima una oferta anual a partir de doce pagos mensuales. Excluye pruebas y promociones condicionadas de Game Pass.
 - Las fichas interactivas conservan sus beneficios de referencia; las condiciones oficiales de la región elegida prevalecen. Los enlaces de juegos incluidos abren el catálogo comprobado por plan y plataforma.
 - Steam ofrece regalos digitales para otra cuenta; Xbox entrega códigos. Las guías de PlayStation y Nintendo se distinguen de las opciones con precio: no se inventan valores ni descuentos para completar la lista.
+
+### Pases y carga de juegos incluidos
+
+- Las tarjetas reúnen portada del pase, duración, cobro real, equivalente mensual, beneficios desplegables y acceso a juegos incluidos. Los pósteres de Game Pass vienen del catálogo oficial; los diseños vectoriales de los otros pases se generan con `node scripts/build-membership-art.cjs`. Las fichas de referencia no se repiten en pantalla.
+- Los enlaces HTTP externos se abren en otra pestaña con `noopener noreferrer`. La navegación interna y los enlaces de correo conservan su comportamiento.
+- El proceso normal del servidor guarda los catálogos de acceso en la tabla SQLite `access_snapshots`, dentro de `CATALOG_DB_PATH` (el mismo archivo del catálogo). En Render, esa ruta debe apuntar al disco persistente, por ejemplo `/var/data/catalog.sqlite`.
+- Al iniciar se preparan las cuatro plataformas de México. Al visitar Suscripciones se prepara también la región elegida. Las consultas comparten trabajo, con hasta dos plataformas actualizándose en paralelo y una caché de seis horas. Si hay una consulta guardada de menos de 24 horas, se muestra con aviso mientras se actualiza en segundo plano; la primera carga sin datos guardados todavía necesita consultar las fuentes.
+- Los catálogos se comprimen y revalidan con ETag. La intención de abrir los juegos de un plan precarga una sola consulta por plataforma y región; el navegador reutiliza una copia acotada en la sesión. La página distingue la espera de un catálogo vacío y comprueba la actualización en segundo plano con reintentos limitados.

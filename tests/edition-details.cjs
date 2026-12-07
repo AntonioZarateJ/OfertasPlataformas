@@ -61,37 +61,12 @@ test('Los 429 sin Retry-After tienen espera progresiva, identificada como estima
  time+=30000;await request(url);assert.equal(calls,2);
 });
 
-test('Las suscripciones cambian beneficios y arte por plan en las cuatro plataformas y caben en móvil',async()=>{
- const {createServer}=require('../server.cjs');const {chromium,expect}=require('@playwright/test');
- const {subscriptions}=require('../news-data.cjs');const {benefits}=require('../subscription-benefits.cjs');
- const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({channel:'chrome',headless:true});
- try{
-  const page=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:'+server.address().port+'/novedades#suscripciones');
-  for(const service of subscriptions){
-   const card=page.locator('[data-subscription="'+service.platform+'"]');
-   for(let index=0;index<service.plans.length;index++){
-    await card.getByRole('button',{name:service.plans[index][0],exact:true}).click();
-    const panel=card.locator('[data-membership-plan]:visible');
-    await expect(panel.locator('.membership-perks li')).toHaveCount(benefits[service.platform].plans[index].features.length);
-    await expect(card.locator('.membership-art-credit span')).toHaveText(benefits[service.platform].plans[index].art.title);
-    assert.equal(await card.locator('.membership-art').getAttribute('src'),await panel.getAttribute('data-plan-art'));
-   }
-   if(service.plans.length>1)assert.equal(new Set(benefits[service.platform].plans.map(p=>p.art.image)).size,service.plans.length);
-  }
-  await page.locator('#newsSubscriptionFilter').selectOption('xbox');
-  const xbox=page.locator('[data-subscription="xbox"]');await xbox.getByRole('button',{name:'Essential',exact:true}).click();
-  await expect(xbox.locator('.membership-perks:visible')).toContainText('5 h/mes');await expect(xbox.locator('.membership-art-credit')).toContainText('Halo Infinite');
-  const firstPerk=xbox.locator('[data-membership-plan]:visible .membership-perk').first();
-  await expect(firstPerk.locator('small')).toBeHidden();await firstPerk.locator('summary').click();await expect(firstPerk.locator('small')).toBeVisible();await firstPerk.locator('summary').click();
-  await expect(xbox.getByRole('button',{name:'Essential',exact:true})).toHaveAttribute('aria-pressed','true');
-  await page.evaluate(()=>document.querySelectorAll('*').forEach(node=>{for(const animation of node.getAnimations())if(animation.effect.getTiming().iterations!==Infinity)animation.finish();}));
-  await xbox.scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/subscriptions-benefits-desktop.png'});
-  for(const width of [390,320]){
-   await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-   await xbox.screenshot({path:'test-results/subscriptions-benefits-'+width+'.png'});
-  }
-  assert.deepEqual(errors,[]);
+test('Los pases tienen portadas propias y beneficios desplegables de las cuatro plataformas sin repetir las fichas',async()=>{
+ const {createServer}=require('../server.cjs'),{chromium,expect}=require('@playwright/test'),{subscriptions}=require('../news-data.cjs'),{benefits}=require('../subscription-benefits.cjs'),{planIds}=require('../membership-offers.cjs'),brands=require('../assets/js/membership-brand.js');
+ const quotes=subscriptions.flatMap(s=>s.plans.flatMap(([name,,rates],i)=>rates.map(([price,period])=>({planId:planIds[s.platform][i],platform:s.platform,name,months:period==='mes'?1:period==='3 meses'?3:12,price,currency:'MXN',region:'MX',accounts:/Familiar/.test(name)?8:1,url:s.url,requirements:'Cuenta de México.',renewal:'Consulta la renovación.'}))));
+ const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{const page=await browser.newPage({viewport:{width:1366,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/api/**',r=>r.fulfill({json:new URL(r.request().url()).pathname==='/api/membership-offers'?{region:'MX',currency:'MXN',checkedAt:Date.now(),sources:[],cards:[],directories:[],plans:quotes}:[]}));await page.goto('http://127.0.0.1:'+server.address().port+'/suscripciones');await expect(page.locator('.plan-card')).toHaveCount(11);await expect(page.locator('.news-plans')).toBeHidden();
+ for(const service of subscriptions)for(let i=0;i<service.plans.length;i++){const id=planIds[service.platform][i],card=page.locator('[data-plan-id="'+id+'"]');await expect(card.locator('.plan-cover img')).toHaveAttribute('src',brands[id].image);await card.locator('.plan-benefits>summary').click();await expect(card.locator('.membership-perks>li')).toHaveCount(benefits[service.platform].plans[i].features.length);const perk=card.locator('.membership-perk').first();await expect(perk.locator('small')).toBeHidden();await perk.locator('summary').click();await expect(perk.locator('small')).toBeVisible();await card.locator('.plan-benefits>summary').click();}
+ await page.locator('#newsSubscriptionFilter').selectOption('xbox');await expect(page.locator('.plan-card')).toHaveCount(3);await expect(page.locator('[data-plan-id="gp-essential"]')).toContainText('5 h/mes');for(const width of [390,320]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'test-results/subscription-passes-'+width+'.png'});}assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });

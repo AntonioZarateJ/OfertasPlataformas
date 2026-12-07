@@ -40,7 +40,7 @@ function newsPage({title, description, body, script, shared = false, ads = true}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous">
     <link rel="stylesheet" href="/assets/css/legal.css"><link rel="stylesheet" href="/assets/css/news.css">
     <link rel="alternate" type="application/rss+xml" title="RadarPlay semanal" href="${feedPath}">
-    ${shared ? '' : '<link rel="stylesheet" href="/assets/css/membership-shop.css"><script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script><script src="/assets/js/current-news.js" defer></script><script src="/assets/js/membership-shop.js" defer></script>'}
+    ${shared ? '' : '<link rel="stylesheet" href="/assets/css/membership-shop.css"><link rel="stylesheet" href="/assets/css/membership-redesign.css"><script src="/assets/js/radar-calendar.js" defer></script><script src="/assets/js/news-calendar.js" defer></script><script src="/assets/js/current-news.js" defer></script><script src="/assets/js/access-cache.js" defer></script><script src="/assets/js/membership-brand.js" defer></script><script src="/assets/js/membership-shop.js" defer></script>'}
     <script src="/assets/js/${script}" defer></script>
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
@@ -71,6 +71,7 @@ function renderNews(now,section='') {
     const today = new Date(radarCalendarDay(now)).toISOString().slice(0,10);
     const calendar = events.filter(event=>(event.end || event.start) >= today).map(renderEvent).join('');
     const artURL=(image)=>{
+        if(image.startsWith('/assets/'))return image;
         const url=new URL(image);
         if(url.hostname==='store-images.s-microsoft.com'){url.searchParams.set('w','640');url.searchParams.set('h','480');url.searchParams.set('q','80');}
         if(url.hostname==='image.api.playstation.com')url.searchParams.set('w','640');

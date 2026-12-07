@@ -78,7 +78,7 @@ function amazonItems(html,now){
   return [base({id:'prime-'+start+'-'+m[1],title:m[1],image:'',platforms:['pc'],region:'international',planIds:['prime'],plan:plans.prime,source:'Amazon Prime',sourceUrl:source,store:'Amazon Prime · '+m[3],storeKey:/epic/i.test(m[3])?'epic':/gog/i.test(m[3])?'gog':'all',claimUrl:'https://luna.amazon.com/claims/home?filter=Game',access:'claim',availability:'announced',start_date:start,retention:'Juego para reclamar con Prime y conservar según las condiciones del canje. Amazon anuncia la fecha de inicio; confirma el cierre y la elegibilidad de tu país en la página de reclamación.'},now)];
  });
 }
-function createAccessCatalog({fetchImpl=publicFetch,now=Date.now,ttl=6*3600000,pause=ms=>new Promise(r=>setTimeout(r,ms)),artwork=async()=>''}={}){
+function createAccessCatalog({fetchImpl=publicFetch,now=Date.now,ttl=6*3600000,pause=ms=>new Promise(r=>setTimeout(r,ms)),artwork=async()=>'',snapshots=null,serveStale=false}={}){
  const cache=new BoundedCache({maxEntries:32,maxBytes:8*1024*1024}),pending=new Map();let active=0;const queue=[];
  async function gate(job){if(active>=2)await new Promise(resolve=>queue.push(resolve));active++;try{return await job();}finally{active--;queue.shift()?.();}}
  async function read(url,json=true,options={}){const r=await fetchImpl(url,{...options,signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('Fuente no disponible');return json?r.json():r.text();}
@@ -111,11 +111,21 @@ function createAccessCatalog({fetchImpl=publicFetch,now=Date.now,ttl=6*3600000,p
   for(const q of items.filter(q=>q.source==='Amazon Prime'&&!q.image).slice(0,4))try{q.image=free.url(await artwork(q.title));}catch{}
   return {items:free.merge(items),sources:states,checkedAt:now(),platform,region,plans};
  }
+ function refresh(platform,region,key,hit){
+  if(pending.has(key))return pending.get(key);
+  const work=gate(async()=>{const data=await load(platform,region);if(data.sources.some(s=>s.status==='ok'||s.status==='partial')){cache.set(key,data);snapshots?.write(data);return data;}const fallback=hit&&now()-hit.checkedAt<24*3600000?{...hit,sources:data.sources,stale:true}:data;cache.set(key,{...fallback,retryAt:now()+10*60000});return fallback;}).finally(()=>pending.delete(key));pending.set(key,work);return work;
+ }
  async function get(platform,region){
   if(!['pc','xbox','ps','switch'].includes(platform)||!locales[region])throw new TypeError('Plataforma o región inválida');
-  const key=platform+'|'+region,hit=cache.get(key),freshFor=hit?.sources.every(s=>s.status==='ok')?ttl:Math.min(ttl,10*60000);if(hit&&now()-hit.checkedAt<freshFor)return hit;if(pending.has(key))return pending.get(key);if(pending.size>=12)return hit?{...hit,stale:true}:{items:[],sources:[{name:'Catálogos oficiales',status:'busy'}],checkedAt:null,platform,region,plans};
-  const work=gate(async()=>{const data=await load(platform,region);if(data.sources.some(s=>s.status==='ok'||s.status==='partial')){cache.set(key,data);return data;}return hit&&now()-hit.checkedAt<24*3600000?{...hit,sources:data.sources,stale:true}:data;}).finally(()=>pending.delete(key));pending.set(key,work);return work;
+  const key=platform+'|'+region;let hit=cache.get(key);if(!hit){hit=snapshots?.read(platform,region);if(hit)cache.set(key,hit);}const freshFor=hit?.sources.every(s=>s.status==='ok')?ttl:Math.min(ttl,10*60000);if(hit&&now()-hit.checkedAt<freshFor)return hit;
+  if(hit&&hit.retryAt>now()&&now()-hit.checkedAt<24*3600000)return {...hit,stale:true};
+  if(pending.size>=12&&!pending.has(key))return hit&&now()-hit.checkedAt<24*3600000?{...hit,stale:true}:{items:[],sources:[{name:'Catálogos oficiales',status:'busy'}],refreshing:true,checkedAt:null,platform,region,plans};
+  const work=refresh(platform,region,key,hit);if(serveStale&&hit&&now()-hit.checkedAt<24*3600000){void work.catch(()=>{});return {...hit,stale:true,refreshing:true};}return work;
  }
- return {get};
+ let timer,stopped=false;const warming=new Map();
+ function warmRegion(region='MX'){if(stopped||!locales[region]||now()-(warming.get(region)||0)<15*60000)return;warming.set(region,now());for(const p of ['ps','switch','xbox','pc'])void get(p,region).catch(()=>{});}
+ function start(){if(timer)return;warmRegion('MX');timer=setInterval(()=>warmRegion('MX'),30*60000);timer.unref?.();}
+ function close(){stopped=true;clearInterval(timer);snapshots?.close();}
+ return {get,warmRegion,start,close};
 }
 module.exports={createAccessCatalog,psItems,nintendoItems,xboxItems,amazonItems,xboxFreeItems,nintendoFreeItems,psFreeItems,plans};
