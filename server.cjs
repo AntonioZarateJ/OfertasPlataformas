@@ -9,6 +9,7 @@ const {recordHistory} = require('./price-history.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
 const {homeShowcase}=require('./home-showcase.cjs');
+const {createShowcaseFeatured}=require('./showcase-featured.cjs');
 const {prepareHTML}=require('./adsense.cjs');
 const {createPCSearch}=require('./pc-search.cjs');
 const {createReleases}=require('./releases.cjs');
@@ -46,6 +47,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const steamCatalog=createSteamCatalog(fetchImpl);
     const steamSearch=createPCSearch(steamCatalog,fetchImpl);
     const releases=createReleases(fetchImpl);
+    const showcaseFeatured=createShowcaseFeatured({fetchImpl,consoleCatalog});
     let releasesWire;
     const trustProxy=process.env.TRUST_PROXY==='1';
     const admit=createApiGuard({trustProxy,...limits});
@@ -148,6 +150,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             }
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
             if(url.pathname==='/api/home-showcase'){reply(res,200,homeShowcase());return;}
+            if(url.pathname==='/api/showcase-featured'){const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválidas'});return;}const data=await showcaseFeatured(platform,region);rememberCatalog(data);reply(res,200,data);return;}
             if(url.pathname==='/api/pc-search'){
                 const q=(url.searchParams.get('q')||'').trim(),region=url.searchParams.get('region');
                 if(!q||q.length>100||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Búsqueda inválida'});return;}

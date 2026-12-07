@@ -8,6 +8,7 @@ const parameters = {
     '/api/commerce-config': [], '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/home-showcase': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
+    '/api/showcase-featured':['platform','region'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],
     '/api/deals-position': ['discount', 'desc', 'storeID', 'title', 'onSale', 'steamRating', 'AAA'],
     '/api/console-catalog': ['platform', 'region', 'q', 'sort', 'source', 'deals', 'cursor', 'discountMin', 'discountMax'],
