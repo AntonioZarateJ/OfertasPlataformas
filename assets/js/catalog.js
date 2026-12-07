@@ -134,6 +134,7 @@ function renderSortedPCCatalog(){
                 addProductPageLink(card.querySelector('.pc-card-copy'),{...game,store},'pc',currentRegion);fragment.append(card);
             }
             gamesGrid.append(fragment);
+            document.dispatchEvent(new CustomEvent('radarplay:catalog',{detail:{platform:'pc',region:currentRegion,items:currentDeals}}));
             updatePCSearchHeading();
         }
 

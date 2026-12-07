@@ -23,6 +23,7 @@ function updateDiscountControls(prefix) {
     return filter;
 }
 function updateScopeNote() {
+    document.dispatchEvent(new Event('radarplay:context'));
     const offers=queryConfig.onSale==='1';
     document.querySelectorAll('[data-chip="top"],[data-chip="all"]').forEach(button=>button.classList.toggle('active',activeChip!=='free'&&button.dataset.chip===(offers?'top':'all')));
 }

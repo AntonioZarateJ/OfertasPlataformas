@@ -151,8 +151,8 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#pcStoreSelect')).toBeHidden();
         await expect(page.locator('#mobileExchangeRate')).toHaveText(await page.locator('#exchangeRateBadge').textContent());
         await page.evaluate(() => scrollTo(0, 0));
-        const firstMobileCard = await page.locator('#gamesGrid .steam-card').first().boundingBox();
-        assert(firstMobileCard && firstMobileCard.y < 430, 'El catálogo debe empezar en la primera pantalla móvil');
+        if(await page.locator('#homeShowcase').isVisible())await page.locator('.showcase-skip').click();
+        await expect.poll(async()=>{const box=await page.locator('#gamesGrid .steam-card').first().boundingBox();return box?.y??Infinity;},{message:'El catálogo debe quedar accesible en la primera pantalla móvil al usar su acceso directo'}).toBeLessThan(430);
         await page.screenshot({path:'test-results/catalog-mobile-closed.png'});
         await page.locator('[data-ecosystem="xbox"]').click();
         await expect(page.locator('#consoleTools')).toBeHidden();

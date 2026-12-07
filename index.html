@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
 <link rel="stylesheet" href="/assets/css/commerce.css">
+<link rel="stylesheet" href="/assets/css/home-showcase.css">
 </head>
 <body class="min-h-screen flex flex-col selection:bg-steam-blue selection:text-steam-bg">
 
@@ -246,8 +247,23 @@
 
 
     <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+        <section class="home-showcase" id="homeShowcase" aria-label="Destacados y lanzamientos de RadarPlay" data-rail="upcoming" hidden>
+            <div class="showcase-compact-bar"><span>Tu radar de juegos y lanzamientos</span><button type="button" data-showcase-expand aria-expanded="false">Ver destacados</button></div>
+            <div class="showcase-full">
+                <div class="showcase-heading"><div><span class="showcase-radar" aria-hidden="true">◉</span><strong>En tu radar</strong><small>Descubre tu próxima partida</small><a class="showcase-skip" href="#gamesGrid">Ver catálogo ↓</a></div><div class="showcase-controls"><button type="button" data-showcase-collapse hidden>Ver resultados</button><button type="button" data-showcase-pause aria-pressed="false">Pausar</button><button type="button" data-showcase-prev aria-label="Destacado anterior">‹</button><span class="showcase-count"></span><button type="button" data-showcase-next aria-label="Siguiente destacado">›</button></div></div>
+                <div class="showcase-stage" role="group" aria-roledescription="carrusel" aria-label="Juego destacado; usa las flechas para navegar" tabindex="0"></div>
+                <div class="showcase-thumbs" role="group" aria-label="Elegir juego destacado"></div>
+                <div class="showcase-rail-tabs" role="group" aria-label="Explorar lanzamientos"><button type="button" data-showcase-tab="upcoming" aria-pressed="true">Próximos</button><button type="button" data-showcase-tab="recent" aria-pressed="false">Recientes</button></div>
+                <div class="showcase-rails">
+                    <section class="showcase-rail showcase-rail-upcoming"><div class="showcase-rail-heading"><h3>Lo que viene</h3><a href="/calendario">Ver agenda →</a></div><div class="showcase-rail-list" data-showcase-rail="upcoming"></div></section>
+                    <section class="showcase-rail showcase-rail-recent"><div class="showcase-rail-heading"><h3>Fechas recientes</h3><a href="/calendario">Explorar →</a></div><div class="showcase-rail-list" data-showcase-rail="recent"></div></section>
+                </div>
+                <p class="showcase-scope">Lanzamientos según fechas anunciadas; pueden cambiar. Precios de las ofertas cargadas en el catálogo.</p>
+            </div>
+            <p class="showcase-announcement" aria-live="polite" aria-atomic="true"></p>
+        </section>
 
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-[#11192a]/90 border border-white/10 rounded-2xl p-4 shadow-lg">
+        <div id="catalogOverview" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-[#11192a]/90 border border-white/10 rounded-2xl p-4 shadow-lg">
             <div class="flex items-center gap-3.5">
                 <div id="modeIconBox" class="w-11 h-11 rounded-xl border flex items-center justify-center text-xl bg-sky-500/15 border-sky-500/30 text-sky-400">
                     <i class="fa-solid fa-fire"></i>
@@ -325,7 +341,7 @@
         </section>
 
         <div id="pcOtherStoresHeading" class="pc-other-stores" hidden><h2>Otras tiendas</h2><span>Precios y ediciones de los demás distribuidores</span></div>
-        <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="gamesGrid" tabindex="-1" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
         <section id="catalogBatchBar" class="catalog-batch-bar" hidden aria-label="Juegos recién añadidos">
             <p id="catalogBatchText" role="status" aria-live="polite"></p>
             <div><button type="button" id="catalogBatchShowNew" data-ui-click="show-catalog-batch">Ver recién añadidos</button><button type="button" id="catalogBatchShowAll" data-ui-click="show-entire-catalog" hidden>Volver a todos</button><button type="button" class="catalog-batch-dismiss" data-ui-click="dismiss-catalog-batch" aria-label="Cerrar aviso de juegos añadidos">×</button></div>
@@ -612,5 +628,6 @@
     <script src="assets/js/responsive-layout.js"></script>
     <script src="assets/js/ui-events.js"></script>
     <script src="assets/js/home-agenda.js"></script>
+<script src="assets/js/home-showcase.js"></script>
 </body>
 </html>

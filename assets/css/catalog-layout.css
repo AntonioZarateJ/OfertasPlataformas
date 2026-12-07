@@ -173,7 +173,7 @@
     }
 
     main { padding-top: 8px !important; }
-    main > div:first-child { margin-bottom: 8px; }
+    #catalogOverview { margin-bottom: 8px; }
     #catalogHeaderTitle { font-size: 15px; }
 }
 .selected-product{display:grid;grid-template-columns:minmax(100px,180px) minmax(0,1fr);gap:22px;align-items:center;margin:16px 0 24px;padding:22px;border:1px solid var(--console-accent,#5db9ff);border-radius:20px;background:radial-gradient(ellipse at top right,#336ba52b,transparent 65%),#112133;overflow:hidden}

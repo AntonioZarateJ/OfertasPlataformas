@@ -8,6 +8,7 @@ const {renderPriceReport} = require('./price-report.cjs');
 const {recordHistory} = require('./price-history.cjs');
 const {renderNewsPage, renderNewsFeed, feedPath} = require('./news.cjs');
 const {agendaSummary}=require('./agenda-summary.cjs');
+const {homeShowcase}=require('./home-showcase.cjs');
 const {prepareHTML}=require('./adsense.cjs');
 const {createPCSearch}=require('./pc-search.cjs');
 const {createReleases}=require('./releases.cjs');
@@ -146,6 +147,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
             }
             if(url.pathname==='/api/agenda'){reply(res,200,agendaSummary());return;}
+            if(url.pathname==='/api/home-showcase'){reply(res,200,homeShowcase());return;}
             if(url.pathname==='/api/pc-search'){
                 const q=(url.searchParams.get('q')||'').trim(),region=url.searchParams.get('region');
                 if(!q||q.length>100||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Búsqueda inválida'});return;}

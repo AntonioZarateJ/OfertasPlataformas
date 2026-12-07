@@ -38,6 +38,7 @@
         });
 
         function updateAllPricesOnScreen() {
+            document.dispatchEvent(new Event('radarplay:prices'));
             const boxes = document.querySelectorAll('.price-box');
             boxes.forEach(box => {
                 const normalUsd = box.getAttribute('data-normal-usd');

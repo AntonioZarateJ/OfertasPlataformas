@@ -107,6 +107,7 @@ async function loadConsoleCatalog(reset = true) {
     }
 }
 function renderConsoleCatalog() {
+    if(consoleResult?.platform===activeEcosystem&&consoleResult?.region===currentRegion)document.dispatchEvent(new CustomEvent('radarplay:catalog',{detail:{platform:activeEcosystem,region:currentRegion,items:consoleResult.items}}));
     if (!consoleResult || consoleResult.platform !== activeEcosystem || consoleResult.region !== currentRegion) return;
     const { items, sources, scope, checkedAt } = consoleResult;
     const onlyDeals = queryConfig.onSale === '1';
