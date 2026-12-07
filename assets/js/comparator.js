@@ -10,7 +10,7 @@
             modalLoading.innerHTML = modalLoadingTemplate;
             activeModalDealContext = dealItem;
             activeModalGameData = null;
-            document.getElementById('pcEditions')?.remove();
+            document.getElementById('pcEditions')?.remove();document.querySelector('#pcPriceGoal .email-alert-control')?.remove();emailAlertContexts.delete(document.getElementById('pcPriceGoal'));
             analyticsModal.dataset.platform='pc';
 
 
@@ -54,7 +54,7 @@
 
             try {
                 if (!dealItem.gameID) throw new Error('Juego sin identificador');
-                const gameData = await requestJSON(`${GAMES_API}?id=${encodeURIComponent(dealItem.gameID)}`, { signal: controller.signal });
+                const gameData = await requestJSON(`${GAMES_API}?id=${encodeURIComponent(dealItem.gameID)}&region=${currentRegion}`, { signal: controller.signal });
                 if (generation !== modalGeneration) return;
                 if (!gameData || !Array.isArray(gameData.deals)) throw new Error('Respuesta inválida');
                 activeModalGameData = gameData;
@@ -63,6 +63,9 @@
                 modalLoading.classList.add('hidden-el');
                 modalDataContent.classList.remove('hidden-el');
                 renderModalAnalyticsContent(gameData, dealItem);
+                const native=String(dealItem.storeID)==='1'&&dealItem.steamAppID&&currentCurrency===purchaseRegions[currentRegion][1];
+                const product={platform:'pc',region:currentRegion,id:String(native?dealItem.steamAppID:dealItem.gameID),title:dealItem.title,store:native?'Steam':(storesMap[dealItem.storeID]?.name||'Tienda '+dealItem.storeID),currency:native?currentCurrency:'USD',source:native?'steam':'cheapshark',storeID:String(dealItem.storeID||'1')};
+                void attachEmailAlert(document.getElementById('pcPriceGoal'),product,()=>Number(document.getElementById('modalTargetPriceInput').value)/(native?1:exchangeRates[currentCurrency]||1));
             } catch (e) {
                 if (controller.signal.aborted || generation !== modalGeneration) return;
                 modalLoading.innerHTML = `<p class="comparison-note" data-detail-error>No se pudo obtener el desglose de todas las tiendas. Mostramos las versiones que podamos confirmar.</p>`;

@@ -45,6 +45,7 @@ function renderPCOffers(data,context){
  if(min.dataset.currency!==currentCurrency){min.value='';max.value='';min.dataset.currency=currentCurrency;}
  const low=min.value===''?0:Number(min.value),high=max.value===''?Infinity:Number(max.value);
  const rows=(data.deals||[]).filter(d=>Number.isFinite(Number(d.price))&&Number(d.price)>=0).map(d=>({deal:d,...pcOfferQuote(d,context)}));
+ for(const q of data.partnerOffers||[]){const direct=q.currency===currentCurrency,ratio=(exchangeRates[currentCurrency]||1)/(exchangeRates[q.currency]||1);rows.push({deal:{storeID:'partner:'+q.store,savings:q.discount},quote:q,amount:q.price*ratio,label:direct?'Precio publicado · '+purchaseRegions[currentRegion][0]:'Referencia convertida desde '+q.currency,regional:direct});}
  const chosen=rows.find(r=>r.deal.dealID===context.dealID)||rows.find(r=>String(r.deal.storeID)===String(context.storeID));
  let hero=document.getElementById('pcSelectedQuote');if(!hero){hero=document.createElement('section');hero.id='pcSelectedQuote';hero.className='pc-selected-quote';modalDataContent.prepend(hero);}
  orderPCModalSections();
@@ -53,11 +54,12 @@ function renderPCOffers(data,context){
  if(!Number.isFinite(low)||low<0||high<low){list.textContent='Revisa el rango de precios: el mínimo debe ser menor o igual que el máximo.';return;}
  const filtered=rows.filter(r=>r.amount>=low&&r.amount<=high).sort((a,b)=>(a.amount-b.amount)*(order.value==='desc'?-1:1));
  modalStoresCount.textContent=filtered.length+'/'+rows.length;
- for(const row of filtered){const d=row.deal,store=storesMap[d.storeID]||{name:'Tienda #'+d.storeID},card=document.createElement('article');card.className='pc-offer-row';
-  const link=row.regional?STEAM_APP_URL+context.steamAppID+'/?cc='+currentRegion.toLowerCase():dealRedirectURL(d.dealID);
+ for(const row of filtered){const d=row.deal,store=row.quote?{name:row.quote.store}:storesMap[d.storeID]||{name:'Tienda #'+d.storeID},card=document.createElement('article');card.className='pc-offer-row';
+  const link=row.quote?safeURL(row.quote.url):row.regional?STEAM_APP_URL+context.steamAppID+'/?cc='+currentRegion.toLowerCase():dealRedirectURL(d.dealID);
   const report=priceReportPath({title:context.title,platform:'PC',store:store.name,region:row.regional?purchaseRegions[currentRegion][0]:'Referencia USD convertida',currency:currentCurrency,price:formatPCOffer(row.amount),link});
   card.innerHTML='<div class="pc-offer-store">'+pcStoreLogo(store)+'<div><strong>'+escapeHTML(store.name)+'</strong><small>'+escapeHTML(row.label)+'</small><a class="price-report-link" href="'+escapeHTML(report)+'">Reportar precio</a></div></div><div class="pc-offer-cost">'+(Number(d.savings)>0?'<span class="pc-offer-discount">−'+Math.round(Number(d.savings))+'%</span>':'')+'<strong>'+escapeHTML(formatPCOffer(row.amount))+'</strong><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer">Ir a tienda ↗</a></div>';
   card.querySelector('img')?.addEventListener('error',event=>{const fallback=document.createElement('span');fallback.className='pc-store-monogram';fallback.textContent=store.name.slice(0,2).toUpperCase();event.target.replaceWith(fallback);},{once:true});
+  if(row.quote?.coupon)card.insertAdjacentHTML('beforeend',couponHTML(row.quote));
   list.append(card);
  }
  if(!filtered.length)list.textContent='No hay ofertas consultadas dentro de este rango.';

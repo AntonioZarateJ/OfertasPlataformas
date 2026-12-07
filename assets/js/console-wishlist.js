@@ -28,7 +28,7 @@ function refreshConsoleHearts() {
 function addConsoleSaveControls(container,item,platform,region) {
     const key=consoleWishKey(item,platform,region), saved=userWishlist[key];
     const panel=document.createElement('section'); panel.className='console-save-panel';
-    panel.innerHTML=`<div class="console-save-title"><div><strong><i class="fa-regular fa-bell"></i> Tu precio ideal</strong><p>Guarda esta edición y revisa tu meta al abrir tu Wishlist.</p></div><button type="button" class="console-heart" data-console-wish="${escapeHTML(key)}"></button></div><form><label for="consoleTarget">Quiero pagar este importe o menos (${escapeHTML(item.currency)})</label><div class="console-target-row"><input id="consoleTarget" name="target" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="Ej. 300" value="${saved?.targetPrice||''}"><button type="submit">Guardar meta</button></div><p role="status" id="consoleAlertFeedback">${saved?.targetPrice?'Meta guardada: '+escapeHTML(nativeMoney(saved.targetPrice,item.currency)):''}</p></form><small>Solo para ${escapeHTML(item.store)} · ${escapeHTML(purchaseRegions[region][0])}. Los avisos por correo aún no están activos.</small>`;
+    panel.innerHTML=`<div class="console-save-title"><div><strong><i class="fa-regular fa-bell"></i> Tu precio ideal</strong><p>Guarda esta edición y revisa tu meta al abrir tu Wishlist.</p></div><button type="button" class="console-heart" data-console-wish="${escapeHTML(key)}"></button></div><form><label for="consoleTarget">Quiero pagar este importe o menos (${escapeHTML(item.currency)})</label><div class="console-target-row"><input id="consoleTarget" name="target" type="number" step="0.01" min="0.01" required inputmode="decimal" placeholder="Ej. 300" value="${saved?.targetPrice||''}"><button type="submit">Guardar meta</button></div><p role="status" id="consoleAlertFeedback">${saved?.targetPrice?'Meta guardada: '+escapeHTML(nativeMoney(saved.targetPrice,item.currency)):''}</p></form><small>Solo para ${escapeHTML(item.store)} · ${escapeHTML(purchaseRegions[region][0])}. Revisa tu meta al abrir Favoritos.</small>`;
     panel.querySelector('[data-console-wish]').onclick=()=>{
         saveConsoleWish(item,platform,region);
         if(!userWishlist[key]){panel.querySelector('[role=status]').textContent='';panel.querySelector('input').value='';}
@@ -42,6 +42,7 @@ function addConsoleSaveControls(container,item,platform,region) {
     const selected=container.querySelector('.selected-product');
     if(selected)selected.after(panel);else container.prepend(panel);
     refreshConsoleHearts();
+    void attachEmailAlert(panel,{platform,region,id:String(item.id),title:item.title,store:item.store,currency:item.currency,source:platform==='pc'?'steam':'catalog'},()=>Number(panel.querySelector('input').value));
 }
 let consoleWishlistRefresh = null;
 function refreshConsoleWishlistPrices() {

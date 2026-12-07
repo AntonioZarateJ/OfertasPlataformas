@@ -52,7 +52,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
    const activation = q.kind !== 'external' ? '' : Array.isArray(q.activation?.regions) && q.activation.regions.length
     ? `<small>Activación declarada por ${escapeHTML(q.store)} · ${escapeHTML(q.activation.service)} · ${escapeHTML(q.activation.regions.join(', '))}. Confirma tu país en la tienda.</small>`
     : '<small>Región de activación por confirmar en la tienda.</small>';
-   return `<article class="comparison-row ${q.kind==='official'?'comparison-official':''}"><div><strong><i class="fa-solid ${q.kind==='official'?'fa-store':'fa-key'}"></i> ${escapeHTML(q.store)}</strong><span>${q.kind==='official'?'Tienda oficial':'Mercado externo · revisar cargos finales'}</span><p>${escapeHTML(q.title)}</p><small>${escapeHTML(q.edition||'')}</small>${activation}<a class="price-report-link" href="${escapeHTML(report)}">Reportar precio</a></div><div class="comparison-cost"><strong>${escapeHTML(format(q))}</strong><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ir a la tienda ↗</a></div></article>`;
+   return `<article class="comparison-row ${q.kind==='official'?'comparison-official':''}"><div><strong><i class="fa-solid ${q.kind==='official'?'fa-store':'fa-key'}"></i> ${escapeHTML(q.store)}</strong><span>${q.kind==='official'?'Tienda oficial':'Mercado externo · revisar cargos finales'}</span><p>${escapeHTML(q.title)}</p><small>${escapeHTML(q.edition||'')}</small>${activation}<a class="price-report-link" href="${escapeHTML(report)}">Reportar precio</a></div><div class="comparison-cost"><strong>${escapeHTML(format(q))}</strong><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ir a la tienda ↗</a></div>${couponHTML(q)}</article>`;
   };
 
   const official=data.offers.filter(q=>q.kind==='official');
@@ -81,7 +81,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
   if(data.otherEditions.some(q=>q.kind!=='official'))html+=`<details><summary>Otras ediciones y variantes · no se mezclan en la comparación</summary>${data.otherEditions.filter(q=>q.kind!=='official').map(row).join('')}</details>`;
   html+='<details><summary>Consultar más tiendas</summary><p class="comparison-note">Enlaces de búsqueda sin precio verificado. Comprueba que sea un juego completo, una clave y la región correcta; evita cuentas y claves aleatorias.</p><div class="comparison-links">'+data.searchLinks.map(link=>`<a href="${escapeHTML(safeURL(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.name)} ↗</a>`).join('')+'</div></details>';
   html+='<p class="comparison-note">'+escapeHTML(data.coverage)+'</p><div class="comparison-sources">'+data.sources.map(s=>`<span>${escapeHTML(s.name)}: ${s.status==='ok'?'consulta completada':s.status==='skipped'?'no consultada':'no se pudo consultar'}</span>`).join('')+'</div>';
-  content.innerHTML=html;
+  content.innerHTML=html;addProductPageLink(content,item,platform,region);
   const heroImage=content.querySelector('.selected-product img');
   if(heroImage)setGameArtwork(heroImage,{...item,...selectedQuote});
   content.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives),title:img.closest('article').querySelector('h4').textContent}));

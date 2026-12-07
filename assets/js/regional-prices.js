@@ -1,6 +1,8 @@
 const purchaseRegions = { MX: ['México', 'MXN'], US: ['Estados Unidos', 'USD'], ES: ['España', 'EUR'], GB: ['Reino Unido', 'GBP'], BR: ['Brasil', 'BRL'], JP: ['Japón', 'JPY'] };
 let currentRegion = 'MX';
 try { if (purchaseRegions[localStorage.getItem('purchaseRegion')]) currentRegion = localStorage.getItem('purchaseRegion'); } catch {}
+const sharedRegion = new URLSearchParams(location.search).get('region');
+if (Object.hasOwn(purchaseRegions, sharedRegion)) currentRegion = sharedRegion;
 document.getElementById('regionSelect').value = currentRegion;
 currentCurrency = purchaseRegions[currentRegion][1];
 currencySelect.value = currentCurrency;

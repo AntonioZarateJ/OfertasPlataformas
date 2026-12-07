@@ -53,6 +53,7 @@
 
         function openWishlistDrawer() {
             renderWishlistDrawerItems();
+            void attachAlertManager();
             document.getElementById('wishlistDrawerModal').classList.remove('hidden-el');
             void refreshWishlistPrices();
             void refreshConsoleWishlistPrices();

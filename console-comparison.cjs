@@ -3,6 +3,7 @@ const { consoleCatalog }=require('./console-sources.cjs');
 const {loadNintendoVariants}=require('./nintendo-variants.cjs');
 const {loadPlaystationVariants}=require('./playstation-variants.cjs');
 const {loadXboxVariants}=require('./xbox-variants.cjs');
+const {compatibleOffer,activation}=require('./commerce-rules.cjs');
 const registry=new Map();
 function rememberCatalog(data){
  for(const item of data.items||[]) registry.set([data.platform,data.region,item.store,item.id].join('|'),{...item,checkedAt:data.checkedAt});
@@ -43,7 +44,7 @@ let variants=variantRequest?await variantRequest:null;
  const hardware=edition=>/switch[ _]*2/i.test(edition||'')?'switch2':/switch/i.test(edition||'')?'switch':null;
  const selectedHardware=platform==='switch'?hardware(chosen?.edition):null;
  const exact=valid.filter(q=>(String(q.id)===String(id)&&q.store===store||signature(q.title)===canonical) &&
-  (chosen?.productType!=='addon'||q.productType==='addon') && (!selectedHardware || hardware(q.edition)===selectedHardware));
+  (chosen?.productType!=='addon'||q.productType==='addon') && (!selectedHardware || hardware(q.edition)===selectedHardware)&&compatibleOffer(q,chosen||{title}, {platform,region}));
  const family=familyTitle||canonical;
  const editionSuffix=/^(?:(?:coleccion|collection|edicion|edition|deluxe|ultimate|gold|goty|complete|definitive|definitiva|standard|digital|bundle|pack)\s*)+$/;
  const sameFamily=q=>{const s=signature(q.title);return s===family || s.startsWith(family+' ')&&editionSuffix.test(s.slice(family.length+1));};
@@ -51,7 +52,7 @@ let variants=variantRequest?await variantRequest:null;
  const otherEditions=valid.filter(q=>!exact.includes(q)&&(sameFamily(q)||linked(q))).slice(0,20);
  const editions=valid.filter(q=>q.kind==='official'&&q.productType!=='addon'&&(sameFamily(q)||linked(q))).map(q=>({...q,selected:exact.some(e=>e.id===q.id&&e.store===q.store),variantType:q.variantType||(signature(q.title)===family?'base':'edition')}));
  exact.sort((a,b)=>(a.kind==='official'?0:1)-(b.kind==='official'?0:1)||a.price-b.price);
- const offers=await recordPrices([platform,region,canonical].join('|'),exact);
+ const offers=(await recordPrices([platform,region,canonical].join('|'),exact)).map(q=>({...q,activationStatus:activation(q,region)}));
  const addOns=await recordPrices([platform,region].join('|'),variants?.addOns?.length?variants.addOns:valid.filter(q=>q.kind==='official'&&q.productType==='addon'&&signature(q.title).startsWith(family+' ')));
  const rated=offers.find(q=>q.kind==='official'&&Number.isFinite(q.rating)&&q.ratingCount>0);
  const rating=variants?.rating ? {average:variants.rating.averageRating,count:variants.rating.totalRatingsCount,distribution:variants.rating.ratingsDistribution?.map(row=>({stars:row.rating,percent:row.percentageRaw}))||[]} :

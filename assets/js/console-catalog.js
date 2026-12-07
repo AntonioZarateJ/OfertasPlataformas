@@ -156,6 +156,7 @@ function renderConsoleCatalog() {
         card.querySelector('.console-art').addEventListener('click',()=>openConsoleComparison(item));
         card.querySelector('h3').addEventListener('click',()=>openConsoleComparison(item));
         card.querySelectorAll('img').forEach(img => setGameArtwork(img,item));
+        addProductPageLink(card.querySelector('.console-card-body'),item,activeEcosystem,currentRegion);
         orderedCards.push(card);
     });
     const wanted = new Set(orderedCards);

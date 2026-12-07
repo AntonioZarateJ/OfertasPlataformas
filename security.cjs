@@ -4,8 +4,8 @@ const regions = ['MX', 'US', 'ES', 'GB', 'BR', 'JP'];
 const sorts = ['DealRating', 'Title', 'Savings', 'Price', 'Metacritic', 'Reviews', 'ReviewCount', 'Release', 'Store', 'Recent'];
 const parameters = {
     '/api/deals': ['desc', 'pageSize', 'pageNumber', 'sortBy', 'storeID', 'title', 'onSale', 'steamRating', 'upperPrice', 'AAA', 'id'],
-    '/api/games': ['id', 'title', 'limit'],
-    '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/releases': [],
+    '/api/games': ['id', 'title', 'limit','region'],
+    '/api/commerce-config': [], '/api/stores': [], '/api/exchange-rates': [], '/api/giveaways': [], '/api/auth-config': [], '/api/agenda': [], '/api/releases': [],
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
     '/api/pc-editions': ['appid', 'region', 'addonOffset'],

@@ -5,5 +5,5 @@ module.exports = {
     country: 'México',
     address: 'CDMX',
     addressReviewed: true,
-    updated: '2026-11-30'
+    updated: '2026-12-07'
 };

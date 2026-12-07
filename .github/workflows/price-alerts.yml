@@ -1,0 +1,24 @@
+name: Revisar metas de precio
+on:
+  schedule:
+    - cron: '15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: vars.PRICE_ALERTS_SCHEDULE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Solicitar una revisión acotada
+        env:
+          ALERT_ENDPOINT: ${{ secrets.PRICE_ALERT_ENDPOINT }}
+          ALERT_SECRET: ${{ secrets.PRICE_ALERT_CRON_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          const endpoint=new URL(process.env.ALERT_ENDPOINT);
+          if(endpoint.protocol!=='https:'||endpoint.username||endpoint.password||endpoint.pathname!=='/api/price-alerts/run'||!process.env.ALERT_SECRET||process.env.ALERT_SECRET.length<32)throw Error('Configura el endpoint HTTPS y el secreto de las alertas');
+          const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+process.env.ALERT_SECRET},signal:AbortSignal.timeout(90000)});
+          if(response.status!==202)throw Error('La revisión no fue aceptada: HTTP '+response.status);
+          console.log('Revisión solicitada. El servidor respeta los límites de cada proveedor.');
+          NODE

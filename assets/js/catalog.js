@@ -131,7 +131,7 @@ function renderSortedPCCatalog(){
                 const note=document.createElement('p');note.className='pc-card-note';card.append(note);
                 if(game.steamAppID&&String(game.storeID)==='1')void showSteamRegionalPrice(note,game.steamAppID);else note.textContent='Referencia convertida · confirma región en la tienda';
                 refreshPCPriceLabels(card.querySelector('.price-box'));
-                fragment.append(card);
+                addProductPageLink(card.querySelector('.pc-card-copy'),{...game,store},'pc',currentRegion);fragment.append(card);
             }
             gamesGrid.append(fragment);
             updatePCSearchHeading();
