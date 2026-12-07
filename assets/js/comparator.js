@@ -121,7 +121,7 @@ async function loadPCEditions(game,signal,generation){
   const editions=data.editions||[];
   panel.innerHTML='<h3><i class="fa-solid fa-layer-group"></i> Versiones y paquetes de PC</h3>'+pcEditionGroups(editions)+'<p class="comparison-note">'+escapeHTML(data.coverage||'Solo versiones confirmadas en esta consulta.')+'</p>'+
    addOnSection(data.addOns)+
-   editions.map(quote=>observedPriceHistory(quote,regionName)).join('');
+   observedPriceHistories(editions,regionName,{currency,regionCode:region});
   addPCEditionOrder(panel);
   panel.querySelectorAll('.edition-cover').forEach(img=>setGameArtwork(img,{image:img.src,imageAlternatives:JSON.parse(img.dataset.imageAlternatives),title:img.closest('article').querySelector('h4').textContent}));
   if(Number.isInteger(data.addOnsNext)) {

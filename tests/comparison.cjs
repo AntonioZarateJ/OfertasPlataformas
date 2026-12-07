@@ -72,7 +72,7 @@ test('Comparador y móvil conservan accesos únicos y controles operativos',asyn
  await expect(page.locator('.store-ratings meter')).toHaveCount(2);
  await expect(page.locator('.comparison-metrics')).toHaveCount(0);
  await expect(page.locator('#consoleComparisonBody')).toContainText('Región de activación por confirmar');
- await page.getByText('Historial de Cyberpunk 2077 · Xbox Store',{exact:true}).click();
+ await page.locator('.multi-history > summary').click();
  await expect(page.locator('.history-day-price')).toContainText('$350.00 MXN');
  await page.getByRole('slider',{name:'Explorar días'}).press('Home');
  await expect(page.locator('.history-day-price')).toContainText('$369.00 MXN');
