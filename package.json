@@ -10,6 +10,7 @@
     "test:browser": "node tests/browser.cjs",
     "test:security": "node --test tests/security.cjs",
     "test:load": "node scripts/prueba-carga.cjs",
+    "test:release": "node scripts/verificar-publicacion.cjs",
     "check": "node scripts/check.cjs",
     "clean:comments": "node scripts/strip-comments.cjs"
   },
