@@ -3,7 +3,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const pages=['/','/suscripciones','/calendario','/novedades','/tiendas','/cupones','/radar-mexico','/como-comparamos','/privacidad'];
 const assets=['/assets/js/catalog-explorer.js','/assets/js/membership-shop.js','/assets/js/current-news.js','/assets/js/coupon-directory.js'];
-const hash=body=>createHash('sha256').update(body).digest('hex');
+const hash=body=>createHash('sha256').update(body.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
 async function verifyPublication(base,{fetchImpl=fetch,root=path.resolve(__dirname,'..')}={}){
  const origin=new URL(base);if(!['http:','https:'].includes(origin.protocol)||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)throw Error('Indica solo el origen público, sin credenciales, ruta ni parámetros.');
  const results=[];

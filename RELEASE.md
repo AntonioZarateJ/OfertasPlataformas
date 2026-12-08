@@ -5,7 +5,7 @@ Revisión del 7 de diciembre de 2026. Mantiene el diseño aprobado y los commits
 ## Verificación
 
 - Suite final con el sitemap ajustado y el CSS recompilado: 173 pruebas aprobadas, sin fallos. Incluye las cuatro plataformas, filtros, paginación global, fichas, historial unificado, modalidades de acceso, agenda, noticias, suscripciones, tiendas y cupones.
-- Prueba adicional de publicación: comprueba nueve páginas, cuatro archivos JavaScript comparados por SHA-256 con el checkout, sitemap y bloqueo HTTP de archivos privados. Detecta una versión anterior aunque responda con HTTP 200. No consulta tiendas ni Firebase.
+- Prueba adicional de publicación: comprueba nueve páginas, cuatro archivos JavaScript comparados por SHA-256 con el checkout (normalizando únicamente CRLF a LF entre Windows y Linux), sitemap y bloqueo HTTP de archivos privados. Detecta una versión anterior aunque responda con HTTP 200. No consulta tiendas ni Firebase.
 - Navegador local: páginas principales revisadas a 320, 390 y 1366 píxeles, sin desbordamiento horizontal ni errores de JavaScript. Los carruseles de portadas y calendario conservan su desplazamiento interno en móvil.
 - Corrección: se incorpora `/novedades` al sitemap para que la sección pública de actualidad pueda descubrirse junto con el calendario.
 
