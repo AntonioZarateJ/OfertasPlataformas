@@ -33,6 +33,8 @@ const {createPartnerFeeds}=require('./partner-feeds.cjs');
 const {readCoupons,applyCoupon}=require('./coupons.cjs');
 const {createFanaticalFeed}=require('./fanatical-feed.cjs');
 const {createCouponCatalog}=require('./coupon-catalog.cjs');
+const {createCouponUpdater}=require('./coupon-updater.cjs');
+const {createCommerceSnapshots}=require('./commerce-snapshots.cjs');
 const {renderCouponPage}=require('./coupon-page.cjs');
 const {createProductPages,steamQuote}=require('./product-pages.cjs');
 const {createPriceAlerts}=require('./price-alerts.cjs');
@@ -52,7 +54,7 @@ const upstreams = {
     '/api/giveaways': ['https://www.gamerpower.com/api/giveaways?type=game', 60000]
 };
 
-function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null,indexService=null,indexOptions={},resumeIndex=false,fanaticalOptions={} } = {}) {
+function createServer({ fetchImpl = fetch, limits = {},alertService=null,productService=null,indexService=null,indexOptions={},resumeIndex=false,fanaticalOptions={},couponUpdaterService=null } = {}) {
     const directFetch=fetchImpl;
     fetchImpl=createPublicFetch(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
@@ -78,7 +80,8 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
         const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
         return shared(key,async()=>{const r=await cheapsharkFetch('https://www.cheapshark.com/api/1.0/games?'+new URLSearchParams({title,limit:'5'}),{signal:AbortSignal.timeout(4000)});if(!r.ok)return '';const rows=await r.json(),game=Array.isArray(rows)?rows.find(q=>titleKey(q.external)===titleKey(title)):null;const image=game&&/^\d+$/.test(game.steamAppID||'')?'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+game.steamAppID+'/header.jpg':game?.thumb||'';cache.set(key,{data:image,expires:Date.now()+6*3600000});return image;});
     }});
-    const couponCatalog=createCouponCatalog({fanatical,partners});
+    const couponUpdater=couponUpdaterService||(resumeIndex?createCouponUpdater({fetchImpl:directFetch,snapshots:createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH})}):null);
+    const couponCatalog=createCouponCatalog({fanatical,partners,updater:couponUpdater});
     const couponList=()=>readCoupons();
     async function partnerSearch(platform,region,query){const results=await Promise.allSettled([partners.search(platform,region,query),query?fanatical.search(platform,region,query):Promise.resolve({items:[],sources:[]})]);return {items:results.flatMap(r=>r.status==='fulfilled'?decorate(r.value.items,platform,region):[]),sources:results.flatMap(r=>r.status==='fulfilled'?r.value.sources:[])};}
     const decorate=(quotes,platform,region)=>{const coupons=couponList();return (quotes||[]).map(q=>applyCoupon(q,platform,region,coupons));};
@@ -367,7 +370,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();void fanatical.close();});
+    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();void fanatical.close();void couponUpdater?.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }

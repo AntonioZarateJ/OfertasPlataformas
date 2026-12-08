@@ -79,3 +79,16 @@ El conector descarga una sola copia compartida del feed global y almacena única
 Los cupones del feed se actualizan con sus productos y conservan su subtotal nativo. Si el proveedor no publica vencimiento, aparece “Sin fecha de cierre publicada”; no se fabrica una fecha. La API pública del escaparate devuelve un máximo de 300 promociones, no el catálogo completo.
 
 `RADAR_PARTNER_FEEDS_JSON` sigue admitiendo hasta tres fuentes autorizadas adicionales con formato JSON/CSV normalizado y dominios de compra permitidos. `RADAR_COUPONS_JSON` admite cupones específicos revisados recientemente. Estos conectores requieren datos y permisos reales del socio: que una tienda figure en el directorio no significa que su feed directo esté conectado. Para Fanatical se usa el feed de socios; su MCP no autoriza copiar o monitorizar catálogos completos.
+
+
+### Actualización automática de publicaciones de cupones
+
+El servidor programa una revisión al arrancar y después cada seis horas, sin necesidad de visitas ni un cron externo. Los visitantes reciben la última copia de SQLite; una visita también reactiva trabajo vencido, compartiendo una sola actualización. Hay como máximo dos consultas de fuentes simultáneas. En Render se activa con el arranque normal de `server.cjs`; `CATALOG_DB_PATH` debe apuntar al disco persistente para conservar las consultas tras reinicios.
+
+`coupon-source-parser.cjs` define las páginas públicas y sus lectores. Se descubren códigos nuevos, porcentajes explícitos y vencimientos publicados en los bloques de cada promoción. No se deduce el descuento de los números del código, no se interpretan scripts y no se atribuyen a una tienda códigos de bloques de otras tiendas. Cuando no se publica un porcentaje aparece “Código”; si falta la plataforma, aparece “Según el producto”. La lectura de una publicación no confirma su aplicación al carrito.
+
+Cada fuente tiene copia, ETag/Last-Modified, última consulta válida, último intento y próxima revisión en `commerce_snapshots`. Una respuesta 304 revalida una publicación conocida; una lista vacía explícita retira sus códigos. Un fallo o cambio de formato conserva la consulta anterior y su fecha, sin hacerla pasar por reciente. Las publicaciones anteriores se retiran al vencer o al superar su ventana de revisión: tres días para reportes de terceros y siete para tiendas. Los 403/401 tienen una pausa mínima de 24 horas; los 429 respetan Retry-After, también cuando contiene una fecha HTTP. No se eluden bloqueos ni se usan endpoints privados.
+
+La página de cupones muestra la revisión automática, los estados por fuente y una opción de actualizar la vista. Mientras trabaja el servidor, hace comprobaciones acotadas del resultado compartido. Actualizar la vista no fuerza nuevas consultas a los proveedores ni evita sus pausas.
+
+Se revisan fuentes concretas, no todo Internet. Las páginas que solo entregan una aplicación JavaScript, bloquean la lectura o requieren acceso aparecen sin actualización confirmada; sus publicaciones manuales no se vuelven a fechar. El feed directo de Fanatical sigue requiriendo su clave autorizada. Añadir otro sitio puede requerir un lector adicional; añadir códigos nuevos publicados en una fuente compatible no requiere desplegar de nuevo.
