@@ -12,7 +12,7 @@ test('Cuatro plataformas, filtros compactos y Navidad opcional funcionan en escr
  try{const page=await browser.newPage({viewport:{width:1366,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.clock.setFixedTime(new Date('2026-12-03T18:00:00Z'));
   await page.route('**/api/**',r=>r.fulfill({json:[]}));await page.goto('http://127.0.0.1:'+server.address().port);
   await expect(page.locator('[data-ecosystem]')).toHaveCount(4);await expect(page.locator('#catalogScopeNote,#recentDrops,.catalog-guide')).toHaveCount(0);
-  await expect(page.locator('.seasonal-decoration')).toBeVisible();await expect(page.locator('.seasonal-snow span')).toHaveCount(24);
+  await expect(page.locator('.seasonal-decoration')).toBeVisible();await expect(page.locator('.seasonal-snow span')).toHaveCount(48);
   await expect(page.locator('#catalogFields #pcStoreBar')).toHaveCount(1);await expect(page.locator('.desktop-filter-actions #pcStoreBar')).toHaveCount(0);
   await page.screenshot({path:'test-results/compact-seasonal-desktop.png'});
   for(const width of [390,320]){await page.setViewportSize({width,height:844});await expect(page.locator('#mobileFilterPanel')).toBeVisible();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.locator('#mobileFilterPanel > summary').click();await page.locator('#catalogExplorerFilters>summary').click();await expect(page.locator('#catalogFields #pcStoreSelect')).toBeVisible();await page.locator('#catalogExplorerFilters>summary').click();await page.locator('#closeMobileFilters').click();await page.screenshot({path:'test-results/compact-seasonal-'+width+'.png'});}
