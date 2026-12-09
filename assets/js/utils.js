@@ -128,7 +128,7 @@ function setGameArtwork(img,game) {
 }
 function prepareImages(container) {
     container.querySelectorAll('img').forEach(img=>{
-        if(img.dataset.imageReady)return;
+        if(img.dataset.imageReady||img.closest('.merchant-brand'))return;
         const source=img.getAttribute('src');
         setImageFallbacks(img,[...imageCandidates('',img.dataset.fallback),source]);
     });

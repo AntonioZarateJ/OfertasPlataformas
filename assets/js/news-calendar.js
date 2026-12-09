@@ -19,7 +19,7 @@ const calendarLimit = firstCalendarMonth+11;
 let openCalendarMonth = firstCalendarMonth;
 let openCalendarDay = calendarToday;
 let calendarKind='';
-let calendarReleaseWindows=[],calendarWindowLimit=4,calendarWindowScope='';
+
 const calendarPageSize=matchMedia('(max-width:600px)').matches?6:12;
 let calendarDayPage=calendarPageSize;
 let calendarWeekStart=calendarToday;
@@ -70,7 +70,7 @@ function renderCalendarDay() {
 }
 
 function renderCalendarMonth() {
-    renderReleaseWindows();
+
     const first = monthTime(openCalendarMonth);
     document.getElementById('newsMonthTitle').textContent = calendarMonthFormat.format(first);
     document.getElementById('calendarOverviewTitle').textContent=calendarMonthFormat.format(first);document.getElementById('calendarMonthSelect').value=String(openCalendarMonth);
@@ -226,7 +226,7 @@ let liveCalendarRequested=false,calendarRefreshTimer,calendarRefreshAttempts=0,c
 async function loadCalendarReleases(){
  if(liveCalendarRequested)return;liveCalendarRequested=true;
  const status=document.getElementById('newsLiveStatus');
- try{const response=await fetch('/api/releases',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Agenda');const data=await response.json();if(!Array.isArray(data.items))throw Error('Agenda');if(data.checkedAt&&data.checkedAt!==calendarRenderedAt){calendarEntries.splice(0,calendarEntries.length,...calendarBaseEntries.map(e=>({...e,platforms:[...e.platforms],node:e.node.cloneNode(true)})));calendarReleaseWindows=Array.isArray(data.windows)?data.windows:[];data.items.slice(0,1800).forEach(appendCalendarRelease);renderCalendarMonth();calendarRenderedAt=data.checkedAt;}status.textContent=data.loading?'Preparando las fechas de tiendas; puedes explorar los anuncios disponibles.':data.items.length+' lanzamientos consultados · cobertura de hasta un año · '+(data.stale?'última consulta disponible':new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(data.checkedAt))+' · cobertura parcial';if(data.sources?.some(s=>s.status!=='ok'))status.textContent+=' · alguna tienda no respondió';if(data.refreshing){calendarRefreshAttempts++;scheduleCalendarRefresh(calendarRefreshAttempts<=6?2000:60000);}else{calendarRefreshAttempts=0;scheduleCalendarRefresh(600000);}}
+ try{const response=await fetch('/api/releases',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Agenda');const data=await response.json();if(!Array.isArray(data.items))throw Error('Agenda');if(data.checkedAt&&data.checkedAt!==calendarRenderedAt){calendarEntries.splice(0,calendarEntries.length,...calendarBaseEntries.map(e=>({...e,platforms:[...e.platforms],node:e.node.cloneNode(true)})));data.items.slice(0,1800).forEach(appendCalendarRelease);renderCalendarMonth();calendarRenderedAt=data.checkedAt;}status.textContent=data.loading?'Preparando las fechas de tiendas; puedes explorar los anuncios disponibles.':data.items.length+' lanzamientos consultados · cobertura de hasta un año · '+(data.stale?'última consulta disponible':new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(data.checkedAt))+' · cobertura parcial';if(data.sources?.some(s=>s.status!=='ok'))status.textContent+=' · alguna tienda no respondió';if(data.refreshing){calendarRefreshAttempts++;scheduleCalendarRefresh(calendarRefreshAttempts<=6?2000:60000);}else{calendarRefreshAttempts=0;scheduleCalendarRefresh(600000);}}
  catch{status.textContent='Mostrando anuncios revisados. No se pudo actualizar la agenda de tiendas.';scheduleCalendarRefresh(60000);}
 }
 
@@ -234,13 +234,3 @@ const calendarObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.i
 
 function scheduleCalendarRefresh(delay){clearTimeout(calendarRefreshTimer);calendarRefreshTimer=setTimeout(()=>{if(document.hidden){scheduleCalendarRefresh(60000);return;}liveCalendarRequested=false;void loadCalendarReleases();},delay);}
 window.addEventListener('pagehide',()=>clearTimeout(calendarRefreshTimer));
-
-function renderReleaseWindows(){
- const root=document.getElementById('calendarReleaseWindows');if(!root)return;const year=String(Math.floor(openCalendarMonth/12)),month=year+'-'+String(openCalendarMonth%12+1).padStart(2,'0'),scope=month+'|'+calendarFilter.value+'|'+calendarKind;
- if(scope!==calendarWindowScope){calendarWindowScope=scope;calendarWindowLimit=4;}
- const rows=calendarReleaseWindows.filter(item=>item.title&&['month','year'].includes(item.precision)&&item.platforms?.some(p=>Object.hasOwn(calendarLabels,p))&&(!calendarFilter.value||item.platforms.includes(calendarFilter.value))&&(!calendarKind||calendarKind==='release')&&(item.precision==='month'?item.releaseWindow===month:item.releaseWindow===year));
- root.hidden=!rows.length;root.replaceChildren();if(!rows.length)return;
- const heading=document.createElement('h3');heading.textContent=year+' · Anunciados sin día confirmado';const note=document.createElement('p');note.textContent='Ventanas de lanzamiento publicadas por la fuente. No se asignan a un día del calendario.';root.append(heading,note);
- const list=document.createElement('div');list.className='calendar-window-list';for(const item of rows.slice(0,calendarWindowLimit)){let url;try{url=new URL(item.url);if(url.protocol!=='https:'||url.hostname!=='vandal.elespanol.com')continue;}catch{continue;}const card=document.createElement('article'),title=document.createElement('strong'),date=document.createElement('small'),platform=document.createElement('span'),link=document.createElement('a');title.textContent=item.title;date.textContent=item.precision==='month'?calendarMonthFormat.format(Date.parse(item.releaseWindow+'-01'))+' · día por confirmar':year+' · mes y día por confirmar';platform.textContent=item.platforms.map(p=>calendarLabels[p]).filter(Boolean).join(' · ');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Fuente: Vandal ↗';card.append(title,date,platform,link);if(item.stale){const old=document.createElement('small');old.textContent='Última referencia disponible';card.append(old);}list.append(card);}root.append(list);
- if(rows.length>calendarWindowLimit){const more=document.createElement('button');more.type='button';more.className='news-next-date';more.textContent='Ver más anuncios · '+(rows.length-calendarWindowLimit);more.onclick=()=>{calendarWindowLimit+=8;renderReleaseWindows();};root.append(more);}
-}

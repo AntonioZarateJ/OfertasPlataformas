@@ -1,3 +1,4 @@
+const {createEditorialCalendars}=require('./editorial-calendars.cjs');
 const {randomBytes}=require('node:crypto');
 const {vandalReleases}=require('./editorial-releases.cjs');
 const dayMs=86400000;
@@ -21,8 +22,9 @@ function playstationRelease(html,id){
  return {title:product.name,start:product.releaseDate.slice(0,10),image:image?.url?image.url+'?w=460':undefined,url:'https://store.playstation.com/es-mx/product/'+id,platforms:['ps'],hardware:product.platforms?.join(' / '),kind:'release',source:'PlayStation Store México'};
 }
 function createReleases(fetchImpl,{now=Date.now,snapshots=null,serveStale=false}={}){
- const current=snapshots?.read('calendar-releases-v3'),stored=current||snapshots?.read('calendar-releases-v2');
+ const current=snapshots?.read('calendar-releases-v4'),stored=current||snapshots?.read('calendar-releases-v3')||snapshots?.read('calendar-releases-v2');
  let snapshot=stored&&Array.isArray(stored.items)&&Number.isFinite(stored.checkedAt)&&stored.checkedAt<=now()&&now()-stored.checkedAt<7*dayMs?stored:null,expires=current&&snapshot?snapshot.checkedAt+2*3600000:0,pending,timer;
+ const otherEditorial=createEditorialCalendars(fetchImpl,{now,snapshots});
  let loadDeadline;
  let editorial=snapshots?.read('calendar-editorial-v1');
  async function editorialReleases(start,end){
@@ -48,16 +50,17 @@ function createReleases(fetchImpl,{now=Date.now,snapshots=null,serveStale=false}
     if(selected.length&&!rows.length)throw Error('Fechas PlayStation');rows.partial=failures>0||loadDeadline.aborted;return rows;
    }],
    ['Nintendo',async()=>{const data=await json('https://u3b6gr4ua3-dsn.algolia.net/1/indexes/*/queries',{requests:[{indexName:'store_game_es_mx_release_des',params:new URLSearchParams({hitsPerPage:'200',filters:'availability:"Próximos lanzamientos"',attributesToRetrieve:'title,releaseDate,releaseDateDisplay,dlcType,eshopDetails.productType,productImage,productImageSquare,url,platform'}).toString()}]},{'x-algolia-api-key':'a29c6927638bfd8cee23993e51e721c9','x-algolia-application-id':'U3B6GR4UA3'});if(!Array.isArray(data.results?.[0]?.hits))throw Error('Formato Nintendo');return nintendoReleases(data.results[0].hits);}],
-   ['Vandal',()=>editorialReleases(start,end)]];
+   ['Vandal',()=>editorialReleases(start,end)],
+   ...['gameinformer','pcgamer'].map(source=>[source==='gameinformer'?'Game Informer':'PC Gamer',async()=>{const results=await Promise.allSettled([...new Set([new Date(start).getUTCFullYear(),new Date(end).getUTCFullYear()])].map(year=>otherEditorial(source,year,loadDeadline)));const rows=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);if(!rows.length)throw Error('Sin fechas editoriales');rows.partial=results.some(r=>r.status==='rejected'||r.value.partial);return rows;}])];
   const results=await Promise.allSettled(tasks.map(([,load])=>load()));const sources=results.map((r,i)=>({name:tasks[i][0],status:r.status==='fulfilled'?(r.value.partial?'partial':'ok'):'unavailable'}));
   const published=results.flatMap((r,i)=>r.status==='fulfilled'?r.value.map(p=>({...p,sourceCheckedAt:p.sourceCheckedAt||now()})):tasks[i][0]==='Vandal'?[...(snapshot?.items||[]),...(snapshot?.windows||[])].filter(p=>p.sourceType==='editorial'&&Number.isFinite(p.sourceCheckedAt)&&now()-p.sourceCheckedAt<7*dayMs).map(p=>({...p,stale:true})):[]);
   const items=published.filter(p=>p.title&&/^\d{4}-\d{2}-\d{2}$/.test(p.start||'')&&Date.parse(p.start)>=start&&Date.parse(p.start)<=end);
   const unique=[...new Map(items.map(p=>[p.platforms[0]+'|'+p.url+'|'+p.start,p])).values()].sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1800);
   if(!unique.length&&snapshot)return {...snapshot,stale:true,sources};
   const windows=published.filter(p=>p.releaseWindow&&['month','year'].includes(p.precision)&&p.releaseWindow.slice(0,4)>=today.slice(0,4)&&p.releaseWindow.slice(0,4)<=String(new Date(end).getUTCFullYear())).slice(0,250);
-  return {items:unique,windows,sources,checkedAt:now(),through:new Date(end).toISOString().slice(0,10),scope:'Fechas de tiendas y referencias editoriales con atribución. Los anuncios por mes o año se muestran sin asignarles un día.'};
+  return {items:unique,windows,sources,checkedAt:now(),through:new Date(end).toISOString().slice(0,10),scope:'Fechas exactas de tiendas y medios especializados, con fuente. Cobertura parcial; las fechas pueden cambiar.'};
  }
- function refresh(){if(!pending)pending=load().then(data=>{snapshot=data;expires=now()+(data.sources.some(s=>s.status!=='ok')?300000:7200000);try{snapshots?.write('calendar-releases-v3',data);}catch{}return data;}).finally(()=>pending=null);return pending;}
+ function refresh(){if(!pending)pending=load().then(data=>{snapshot=data;expires=now()+(data.sources.some(s=>s.status!=='ok')?300000:7200000);try{snapshots?.write('calendar-releases-v4',data);}catch{}return data;}).finally(()=>pending=null);return pending;}
  const get=async()=>{if(snapshot&&expires>now())return snapshot;const work=refresh();if(!serveStale)return work;void work.catch(()=>{});return snapshot?{...snapshot,stale:true,refreshing:true}:{items:[],sources:[],checkedAt:null,loading:true,refreshing:true};};
  get.start=()=>{if(timer)return;void get();timer=setInterval(()=>void get(),300000);timer.unref?.();};get.close=()=>{clearInterval(timer);timer=null;if(pending)void pending.finally(()=>snapshots?.close?.()).catch(()=>{});else snapshots?.close?.();};return get;
 }

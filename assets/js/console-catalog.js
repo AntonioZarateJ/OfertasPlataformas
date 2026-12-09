@@ -160,7 +160,7 @@ function renderConsoleCatalog() {
         card.querySelector('.console-card-actions').prepend(compare);
         card.querySelector('.console-art').addEventListener('click',()=>openConsoleComparison(item));
         card.querySelector('h3').addEventListener('click',()=>openConsoleComparison(item));
-        card.querySelectorAll('img').forEach(img => setGameArtwork(img,item));
+        card.querySelectorAll('.console-art > img').forEach(img => setGameArtwork(img,item));
         if(typeof registerCatalogCard==='function')registerCatalogCard(card,item,activeEcosystem,currentRegion);
         addProductPageLink(card.querySelector('.console-card-body'),item,activeEcosystem,currentRegion);
         orderedCards.push(card);
