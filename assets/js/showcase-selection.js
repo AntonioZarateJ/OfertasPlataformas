@@ -24,5 +24,10 @@
   for(const value of [q.image,q.thumb,...(q.imageAlternatives||[])]){if(width>400&&typeof value==='string'&&/\.steamstatic\.com\/.*\/steam\/(apps|bundles|subs)\//.test(value))push(value.replace(/(?:capsule_(?:sm_)?\d+(?:x\d+)?|header_292x136)\.(jpg|png)/,'capsule_616x353.$1'));push(value);}
   return [...new Set(values)].slice(0,8);
  }
- const api={select,art};if(typeof module==='object'&&module.exports)module.exports=api;else root.RadarShowcase=api;
+ function homeSelect(items,{limit=12,perPlatform=3}={}){
+  const platforms=['pc','xbox','ps','switch'],groups=platforms.map(p=>select(items.filter(q=>q._platform===p),{limit:perPlatform})),out=[];
+  for(let round=0;round<perPlatform;round++)for(const group of groups)if(group[round]&&out.length<limit)out.push(group[round]);
+  return out;
+ }
+ const api={select,art,homeSelect};if(typeof module==='object'&&module.exports)module.exports=api;else root.RadarShowcase=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

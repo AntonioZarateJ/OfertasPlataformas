@@ -206,6 +206,7 @@ function renderCalendarWeek(){
 }
 for(const [id,step] of [['newsPreviousWeek',-1],['newsNextWeek',1]])document.getElementById(id).onclick=()=>{calendarWeekStart=Math.max(calendarToday,calendarWeekStart+step*7*radarDayMs);openCalendarDay=calendarWeekStart;openCalendarMonth=calendarMonth(new Date(openCalendarDay));renderCalendarMonth();};
 document.getElementById('newsMonthToggle').onclick=event=>{const overview=document.getElementById('newsMonthOverview');overview.hidden=!overview.hidden;event.currentTarget.setAttribute('aria-expanded',String(!overview.hidden));event.currentTarget.textContent=overview.hidden?'🗓️ Ver mes completo':'Volver a vista semanal';};
+if(new URLSearchParams(location.search).get('mes')==='1')document.getElementById('newsMonthToggle').click();
 function calendarComparisonLink(title,platform){const link=document.createElement('a');link.className='news-compare-link';link.dataset.platform=platform;link.href='/?'+new URLSearchParams({buscar:title,plataforma:platform});link.textContent='Buscar precios · '+calendarLabels[platform]+' →';return link;}
 function appendCalendarRelease(item){
  if(!item.title||!/^\d{4}-\d{2}-\d{2}$/.test(item.start)||!item.platforms?.length||!item.platforms.every(p=>Object.hasOwn(calendarLabels,p)))return;
