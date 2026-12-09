@@ -17,6 +17,7 @@
             void loadExchangeRates();
             void loadStoresCatalog();
             if(params.get('ficha'))void openSharedProduct(params.get('ficha'));
+            else if(history.state?.radarReturn)void restoreCatalogReturn();
         });
 
 

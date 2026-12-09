@@ -10,7 +10,7 @@ const uiActions = Object.freeze({
     'reset-account-password': function() { resetAccountPassword() },
     'profile-open-wishlist': function() { closeCloudConfigModal(); openWishlistDrawer() },
     'open-wishlist-drawer': function(event) { openWishlistDrawer() },
-    'select-smart-chip-top-link': function(event) { selectSmartChip('top'); return false; },
+    'select-smart-chip-top-link': function(event) { resetCatalogHome(); return false; },
     'select-ecosystem-pc': function(event) { selectEcosystem('pc') },
     'select-ecosystem-xbox': function(event) { selectEcosystem('xbox') },
     'select-ecosystem-ps': function(event) { selectEcosystem('ps') },

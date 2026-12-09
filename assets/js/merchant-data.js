@@ -31,6 +31,7 @@
  function resolve(value){const key=normalize(value);return stores.find(s=>[s.name,s.slug,...s.aliases].some(v=>normalize(v)===key))||null;}
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function profileLink(value){const s=resolve(value);return s?'<a class="merchant-profile-link" href="/tiendas/'+s.slug+'" aria-label="Información de compra en '+escape(s.name)+'">ⓘ Sobre '+escape(s.name)+' →</a>':'';}
- const api={stores,types,platforms,resolve,escape,profileLink,reviewed};
+ function brandHTML(value){const s=resolve(value);return '<span class="merchant-brand">'+(s?.logo?'<img src="'+escape(s.logo)+'" alt="" width="28" height="28" loading="lazy" decoding="async">':'')+'<span>'+escape(s?.name||value)+'</span></span>';}
+ const api={stores,types,platforms,resolve,escape,profileLink,brandHTML,reviewed};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.merchantData=api;
 })(typeof window==='object'?window:globalThis);

@@ -47,6 +47,11 @@
         }
 
 
+        function resetCatalogHome(){
+            resetExplorerInputs();queryConfig.storeID='all';queryConfig.sortBy='DealRating';queryConfig.steamRating=0;queryConfig.discountFilter={mode:'any',min:0,max:100,valid:true};
+            for(const [id,value]of [['consoleSource','all'],['consoleOrder','relevance'],['consoleDiscountMode','any'],['drawerDiscountMode','any']])document.getElementById(id).value=value;
+            selectSmartChip('top');window.scrollTo({top:0,behavior:'auto'});
+        }
         function selectSmartChip(chipKey) {
             clearPCSearchMatches();
             cancelCatalogRequest();
@@ -54,7 +59,7 @@
             document.getElementById('catalogError').classList.add('hidden-el');
             activeChip = chipKey;
             renderPCStoreControls();
-            if (['free','wishlist'].includes(chipKey)) currentSearchQuery = '';
+            currentSearchQuery='';predictiveSearchInput.value='';clearSearchBtn.classList.add('hidden-el');
             if (['top','all'].includes(chipKey)) queryConfig.onSale=chipKey==='top'?'1':'0';
             updateScopeNote();
             if (chipKey==='free'){

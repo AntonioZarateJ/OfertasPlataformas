@@ -20,14 +20,16 @@ function selectedProductCard(item,quote,platform,region) {
  const q={...item,...quote};
  if(!Number.isFinite(q.price)||!q.currency)return '';
  const discount=Number.isFinite(q.regular)&&q.regular>q.price?Math.round((1-q.price/q.regular)*100):0;
- return `<section class="selected-product"><img src="${escapeHTML(safeURL(q.image||item.image||item.thumb)||'/assets/brand/radarplay.svg')}" alt="" loading="lazy" decoding="async"><div class="selected-product-copy"><span class="selected-product-label"><i class="${ECOSYSTEM_META[platform].icon}" aria-hidden="true"></i> ${escapeHTML(ECOSYSTEM_META[platform].name)} · ${escapeHTML(purchaseRegions[region][0])}</span><h3>${escapeHTML(q.title)}</h3><p>${escapeHTML(q.edition||'Edición seleccionada')} · ${escapeHTML(q.store)}</p><div class="selected-product-price">${discount?`<del>${escapeHTML(nativeMoney(q.regular,q.currency))}</del><span>−${discount}%</span>`:''}<strong>${escapeHTML(nativeMoney(q.price,q.currency))}</strong></div>${purchaseDetails.factsHTML(q,platform,region)}<small>${quote?'Precio consultado en esta ficha':'Último precio consultado; confirma la disponibilidad en la tienda'}</small><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ver en la tienda ↗</a></div></section>`;
+ return `<section class="selected-product"><img src="${escapeHTML(safeURL(q.image||item.image||item.thumb)||'/assets/brand/radarplay.svg')}" alt="" loading="lazy" decoding="async"><div class="selected-product-copy"><span class="selected-product-label"><i class="${ECOSYSTEM_META[platform].icon}" aria-hidden="true"></i> ${escapeHTML(ECOSYSTEM_META[platform].name)} · ${escapeHTML(purchaseRegions[region][0])}</span><h3>${escapeHTML(q.title)}</h3><p>${escapeHTML(q.edition||'Edición seleccionada')} · ${merchantData.brandHTML(q.store)}</p><div class="selected-product-price">${discount?`<del>${escapeHTML(nativeMoney(q.regular,q.currency))}</del><span>−${discount}%</span>`:''}<strong>${escapeHTML(nativeMoney(q.price,q.currency))}</strong></div>${purchaseDetails.factsHTML(q,platform,region)}<a class="edition-detail-link selected-detail-link" href="${escapeHTML(productPagePath(q,platform,region))}">Ver ficha y comparar →</a><small>${quote?'Precio consultado en esta ficha':'Último precio consultado; confirma la disponibilidad en la tienda'}</small><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ver en la tienda ↗</a></div></section>`;
 }
 let comparisonController;
 let comparisonSelection;
+let comparisonData=null;
 function closeConsoleComparison(){comparisonController?.abort();document.getElementById('consoleComparison').close();document.documentElement.classList.remove('console-modal-open');}
 async function openConsoleComparison(item,platform=activeEcosystem,region=currentRegion,resolved=null){
  comparisonController?.abort();
  comparisonSelection=item;
+ comparisonData=null;
  const controller=new AbortController();comparisonController=controller;
  const modal=document.getElementById('consoleComparison');
  const content=document.getElementById('consoleComparisonBody');
@@ -45,11 +47,12 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
   const params=new URLSearchParams({platform,region,title:item.title,id:item.id,store:item.store});
   const data=resolved||await requestJSON('/api/console-comparison?'+params,{signal:controller.signal,timeout:18000});
   if(controller.signal.aborted)return;
+  comparisonData=data;
   const format=q=>new Intl.NumberFormat('es-MX',{style:'currency',currency:q.currency}).format(q.price)+' '+q.currency;
   const row=q=>{
    const report = priceReportPath({title:q.title, platform:ECOSYSTEM_META[data.platform].name, edition:q.edition, store:q.store,
     region:purchaseRegions[data.region][0], currency:q.currency, price:format(q), link:safeURL(q.url)});
-   return `<article class="comparison-row ${q.kind==='official'?'comparison-official':''}"><div><strong><i class="fa-solid ${q.kind==='official'?'fa-store':'fa-key'}"></i> ${escapeHTML(q.store)}</strong><span>${escapeHTML(purchaseDetails.sourceLabel(q))}</span><p>${escapeHTML(q.title)}</p><small>${escapeHTML(q.edition||'')}</small>${purchaseDetails.factsHTML(q,platform,region,{compact:true})}<a class="price-report-link" href="${escapeHTML(report)}">Reportar precio</a></div><div class="comparison-cost"><strong>${escapeHTML(format(q))}</strong><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ir a la tienda ↗</a></div>${couponHTML(q)}</article>`;
+   return `<article class="comparison-row ${q.kind==='official'?'comparison-official':''}"><div><strong>${merchantData.brandHTML(q.store)}</strong><span>${escapeHTML(purchaseDetails.sourceLabel(q))}</span><p>${escapeHTML(q.title)}</p><small>${escapeHTML(q.edition||'')}</small>${purchaseDetails.factsHTML(q,platform,region,{compact:true})}<a class="price-report-link" href="${escapeHTML(report)}">Reportar precio</a></div><div class="comparison-cost"><strong>${escapeHTML(format(q))}</strong><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ir a la tienda ↗</a></div>${couponHTML(q)}</article>`;
   };
 
   const official=data.offers.filter(q=>q.kind==='official');
