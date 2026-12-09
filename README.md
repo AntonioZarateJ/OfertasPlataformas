@@ -98,3 +98,11 @@ Cada fuente tiene copia, ETag/Last-Modified, última consulta válida, último i
 La página de cupones muestra la revisión automática, los estados por fuente y una opción de actualizar la vista. Mientras trabaja el servidor, hace comprobaciones acotadas del resultado compartido. Actualizar la vista no fuerza nuevas consultas a los proveedores ni evita sus pausas.
 
 Se revisan fuentes concretas, no todo Internet. Las páginas que solo entregan una aplicación JavaScript, bloquean la lectura o requieren acceso aparecen sin actualización confirmada; sus publicaciones manuales no se vuelven a fechar. El feed directo de Fanatical sigue requiriendo su clave autorizada. Añadir otro sitio puede requerir un lector adicional; añadir códigos nuevos publicados en una fuente compatible no requiere desplegar de nuevo.
+
+
+### Publicidad y bloques interactivos del HOME
+
+- `#homeShowcase`, `#homeCalendarCallout` y `#homeAgenda` llevan `google-anno-skip`: exclusión oficial de AdSense para enlaces, chips y anclas de intención de anuncio. No desactiva todos los anuncios automáticos in-page.
+- Para impedir anuncios in-page dentro de esos bloques: AdSense → Anuncios → editar el sitio → Áreas excluidas → seleccionar el bloque en la vista previa → Aplicar al sitio. Conservar estos identificadores al rediseñar el HOME y revisar las exclusiones en móvil y escritorio. Guía: https://support.google.com/adsense/answer/12626543?hl=es
+- Si aparece el formato «Ver más» en espacios sin rellenar, se puede desactivar «Rellenar los anuncios in-page vacíos» en Seguridad de la marca → Contenido → Controles de bloqueo → Gestionar el servicio de anuncios. Esa opción afecta al formato en toda la cuenta; preferir la exclusión del área si se quiere preservar el resto de ubicaciones. Guía: https://support.google.com/adsense/answer/16302564?hl=es
+- Las pruebas locales simulan la carga del script; no generan impresiones reales ni certifican las decisiones de ubicación de Google.
