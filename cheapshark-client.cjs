@@ -26,7 +26,8 @@ function createCheapSharkClient(fetchImpl, { spacing=650, maxQueueWait=6000, now
    options.signal?.throwIfAborted();
    const wait=Math.max(0,last+spacing-now());if(wait)await sleep(wait);
    options.signal?.throwIfAborted();last=now();
-   const response=await fetchImpl(url.href,options);
+   const headers=new Headers(options.headers);headers.set('User-Agent','RadarPlay/1.0 (+https://salesplataforms.onrender.com; game price comparison)');if(!headers.has('Accept'))headers.set('Accept','application/json');
+   const response=await fetchImpl(url.href,{...options,headers});
    if(response.status===429){
     const raw=response.headers.get('Retry-After');
     const parsed=raw&&/^\d+(?:\.\d+)?$/.test(raw)?Number(raw):Math.ceil((Date.parse(raw)-now())/1000);

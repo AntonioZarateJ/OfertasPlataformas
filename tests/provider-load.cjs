@@ -21,7 +21,8 @@ test('Durante un 429 sirve solo la misma consulta reciente y señala su antigüe
 test('CheapShark serializa, comparte caché y respeta la pausa del proveedor',async()=>{
  let time=10000,calls=0,active=0,peak=0,limited=false;
  const starts=[];
- const client=createCheapSharkClient(async()=>{
+ const client=createCheapSharkClient(async(url,options)=>{
+  assert.match(options.headers.get('User-Agent'),/^RadarPlay\/1\.0/);assert.equal(options.headers.get('Accept'),'application/json');
   calls++;active++;peak=Math.max(peak,active);starts.push(time);
   await Promise.resolve();active--;
   return limited?Response.json({}, {status:429,headers:{'Retry-After':'10'}}):Response.json([{savings:20}]);
@@ -150,7 +151,7 @@ test('La interfaz continúa la búsqueda sin barridos y muestra ediciones visibl
    if(u.pathname==='/api/console-comparison')data={platform:'switch',region:'MX',checkedAt:Date.now(),offers:[editions[0]],editions,editionsStatus:'ok',otherEditions:editions.slice(1),sources:[],searchLinks:[],coverage:'Prueba'};
    await route.fulfill({contentType:'application/json',status,headers,body:JSON.stringify(data)});
   });
-  await page.goto('http://127.0.0.1:'+server.address().port);
+  await page.goto('http://127.0.0.1:'+server.address().port+'/?plataforma=pc');
   await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(1);
   const before=deals;
   const apply=()=>page.evaluate(()=>{document.getElementById('drawerDiscountMode').value='exact';document.getElementById('drawerDiscountSlider').value='20';applyCustomDrawerFilters();});

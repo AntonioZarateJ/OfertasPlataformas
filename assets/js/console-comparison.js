@@ -78,9 +78,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
   html+=addOnSection(data.addOns,platform,region)+storeRatings(rating,comparableOfficial?.store||'la tienda oficial');
   html+='<h3>Registro de precios de esta web</h3><div class="comparison-history">'+observedPriceHistories(data.offers,purchaseRegions[region][0],{currency:purchaseRegions[region][1],regionCode:region})+'</div><p class="comparison-note">El registro depende de nuestras consultas; no representa el mínimo o máximo histórico absoluto del mercado.</p>';
   if((data.otherEditions||[]).some(q=>q.kind!=='official'))html+=`<details><summary>Otras ediciones y variantes · no se mezclan en la comparación</summary>${data.otherEditions.filter(q=>q.kind!=='official').map(row).join('')}</details>`;
-  if(data.searchLinks?.length)html+='<details><summary>Consultar más tiendas</summary><p class="comparison-note">Enlaces de búsqueda sin precio verificado. Comprueba que sea un juego completo, una clave y la región correcta; evita cuentas y claves aleatorias.</p><div class="comparison-links">'+(data.searchLinks||[]).map(link=>`<a href="${escapeHTML(safeURL(link.url))}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.name)} ↗</a>`).join('')+'</div></details>';
-  html+='<p class="comparison-note">'+escapeHTML(data.coverage||'Solo ofertas confirmadas de esta edición.')+'</p><div class="comparison-sources">'+(data.sources||[]).map(s=>`<span>${escapeHTML(s.name)}: ${s.status==='ok'?(s.stale?'última consulta guardada':'consulta completada'+(Number.isInteger(s.count)?' · '+s.count+' coincidencias':'')):s.status==='skipped'?'no consultada':'no se pudo consultar'}</span>`).join('')+'</div>';
-  content.innerHTML=html;addProductPageLink(content,item,platform,region);
+  content.innerHTML=html;
   const offerPanel=content.querySelector('#purchaseOffers');
   mountPurchaseOfferTools(offerPanel,data.offers,row,item.currency);
   if(!data.offers.length)offerPanel.insertAdjacentHTML('beforeend','<p class="comparison-state">No se pudieron confirmar ofertas de esta edición.</p>');
