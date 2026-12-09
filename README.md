@@ -28,6 +28,8 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 
 ## Fuentes y persistencia
 
+- Las búsquedas por título tienen su propio ámbito en el índice SQLite, separado de la sincronización general. Se consultan páginas del título solicitado y se comparten resultados entre visitantes; los filtros y las páginas usan esas coincidencias guardadas. Las primeras páginas de búsquedas tienen prioridad y se muestran progresivamente. Se reutilizan coincidencias del índice general y sugerencias regionales recientes, sin declarar completa una consulta pendiente. Hay un máximo aproximado de 64 búsquedas conservadas y límites de 50 páginas por fuente y 5000 ofertas por búsqueda; los límites y fallos se muestran como alcance parcial. La columna `search` se añade automáticamente a la base existente, sin cambiar `CATALOG_DB_PATH` ni eliminar el catálogo general.
+
 - Android usa las fichas y los listados públicos de Google Play. Muestra el precio regional de descarga y las rebajas observadas por RadarPlay. Las promociones de la app pueden diferir.
 - Novedades carga las fechas anunciadas y las tarifas de referencia desde `news-data.cjs`. Cada evento incluye su fuente y las tarifas indican la fecha en que se revisaron.
 - Los favoritos se guardan en el navegador y se sincronizan con Firestore cuando hay sesión. Los avisos automáticos por correo siguen pendientes.

@@ -19,22 +19,25 @@ function normalizeOffer(input,platform,region,job){
 }
 function createCatalogIndex({file=process.env.CATALOG_DB_PATH||path.join(__dirname,'.data','catalog.sqlite'),loadPage,jobsFor=platform=>platform==='pc'?['cheapshark','steam']:['official','external'],now=Date.now,spacing=2000,refreshMs=30*60000,maxPages=2000,maxOffers=100000,maxTotalOffers=500000,auto=true}={}){
  if(typeof loadPage!=='function')throw Error('Falta el proveedor del catálogo');
- let db,timer,working=false,closed=false,last=0,controller,lastDataset='';
+ let db,timer,working=false,closed=false,last=0,controller,lastDataset='',workingKey='';
  function database(){if(closed)throw Error('Base cerrada');if(db)return db;if(file!==':memory:')mkdirSync(path.dirname(file),{recursive:true});db=new DatabaseSync(file);db.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS catalog_sets(key TEXT PRIMARY KEY,platform TEXT,region TEXT,deals INTEGER,active INTEGER DEFAULT 0,building INTEGER DEFAULT 0,jobs TEXT DEFAULT '[]',started INTEGER DEFAULT 0,finished INTEGER DEFAULT 0,touched INTEGER DEFAULT 0,status TEXT DEFAULT 'new');
  CREATE TABLE IF NOT EXISTS catalog_offers(dataset TEXT,generation INTEGER,offer_key TEXT,title TEXT,store TEXT,source TEXT,price REAL,currency TEXT,discount REAL,type TEXT,rating REAL,genres TEXT,payload TEXT,PRIMARY KEY(dataset,generation,offer_key));
  CREATE INDEX IF NOT EXISTS catalog_lookup ON catalog_offers(dataset,generation,price);
  CREATE TABLE IF NOT EXISTS catalog_rates(id INTEGER PRIMARY KEY,rates TEXT,checked INTEGER);
- `);return db;}
+ `);if(!db.prepare('PRAGMA table_info(catalog_sets)').all().some(c=>c.name==='search'))db.exec("ALTER TABLE catalog_sets ADD COLUMN search TEXT NOT NULL DEFAULT ''");return db;}
  const keyOf=(p,r,d)=>[p,r,d?1:0].join('|');
  function get(key){return database().prepare('SELECT * FROM catalog_sets WHERE key=?').get(key);}
- function startSet(platform,region,deals){
+ function startSet(platform,region,deals,query=''){
   if(!platforms.includes(platform)||!regions.includes(region))throw new TypeError('Ámbito inválido');
-  const key=keyOf(platform,region,deals),d=database();d.prepare('INSERT OR IGNORE INTO catalog_sets(key,platform,region,deals,touched) VALUES(?,?,?,?,?)').run(key,platform,region,deals?1:0,now());let set=get(key);
+  if(typeof query!=='string'||query.length>150)throw new TypeError('Búsqueda inválida');const search=model.key(query),key=keyOf(platform,region,deals)+(search?'|search:'+search:''),d=database();
+  if(search&&!get(key)){const old=d.prepare("SELECT key FROM catalog_sets WHERE search<>'' AND key<>? ORDER BY touched DESC LIMIT -1 OFFSET 63").all(workingKey);for(const row of old){d.prepare('DELETE FROM catalog_offers WHERE dataset=?').run(row.key);d.prepare('DELETE FROM catalog_sets WHERE key=?').run(row.key);}}
+  d.prepare('INSERT OR IGNORE INTO catalog_sets(key,platform,region,deals,touched,search) VALUES(?,?,?,?,?,?)').run(key,platform,region,deals?1:0,now(),search);let set=get(key);
   if(now()-set.touched>60000)d.prepare('UPDATE catalog_sets SET touched=? WHERE key=?').run(now(),key);
   if(!set.building&&(!set.active||now()-set.finished>=refreshMs)){
    const generation=Math.max(set.active+1,now());const jobs=jobsFor(platform).map(name=>({name,cursor:null,done:false,pages:0,retry:0,failures:0,count:0,limited:false}));
    d.prepare("UPDATE catalog_sets SET building=?,jobs=?,started=?,status='syncing' WHERE key=?").run(generation,JSON.stringify(jobs),now(),key);set=get(key);
+   if(search&&!set.active){for(const fullKey of [keyOf(platform,region,true),keyOf(platform,region,false)]){const full=get(fullKey);if(full)d.prepare('INSERT OR IGNORE INTO catalog_offers SELECT ?,?,offer_key,title,store,source,price,currency,discount,type,rating,genres,payload FROM catalog_offers WHERE dataset=? AND generation=? AND instr(title,?)>0'+(deals?' AND discount>0':'')+' LIMIT 4000').run(key,generation,fullKey,full.active||full.building,search);}}
   }
   schedule();return set;
  }
@@ -43,23 +46,24 @@ function createCatalogIndex({file=process.env.CATALOG_DB_PATH||path.join(__dirna
   if(closed||working)return;working=true;let again=60000;
   try{
    const d=database(),sets=d.prepare('SELECT * FROM catalog_sets WHERE building>0 AND touched>? ORDER BY started,key').all(now()-3600000);
-   let chosen,job,jobs;const offset=(sets.findIndex(s=>s.key===lastDataset)+1)%Math.max(sets.length,1);const ordered=[...sets.slice(offset),...sets.slice(0,offset)];
+   let chosen,job,jobs;const offset=(sets.findIndex(s=>s.key===lastDataset)+1)%Math.max(sets.length,1);const ordered=[...sets.slice(offset),...sets.slice(0,offset)].sort((a,b)=>Number(Boolean(b.search)&&JSON.parse(b.jobs).some(j=>!j.pages&&!j.done&&!j.limited&&j.retry<=now()))-Number(Boolean(a.search)&&JSON.parse(a.jobs).some(j=>!j.pages&&!j.done&&!j.limited&&j.retry<=now())));
    for(const set of ordered){const list=JSON.parse(set.jobs);const next=[...list].sort((a,b)=>a.pages-b.pages).find(j=>!j.done&&!j.limited&&j.retry<=now());if(next){chosen=set;job=next;jobs=list;break;}}
-   if(!chosen){const ready=d.prepare('SELECT platform,region,deals FROM catalog_sets WHERE building=0 AND touched>? AND finished<? LIMIT 1').get(now()-3600000,now()-refreshMs);if(ready)startSet(ready.platform,ready.region,Boolean(ready.deals));return;}
+   if(!chosen){const ready=d.prepare('SELECT platform,region,deals,search FROM catalog_sets WHERE building=0 AND touched>? AND finished<? LIMIT 1').get(now()-3600000,now()-refreshMs);if(ready)startSet(ready.platform,ready.region,Boolean(ready.deals),ready.search);return;}
    const wait=Math.max(0,last+spacing-now());if(wait){again=wait;return;}
-   controller=new AbortController();last=now();lastDataset=chosen.key;
+   controller=new AbortController();last=now();lastDataset=chosen.key;workingKey=chosen.key;
    try{
-    const result=await loadPage({platform:chosen.platform,region:chosen.region,deals:Boolean(chosen.deals),job:job.name,cursor:job.cursor,signal:controller.signal});
+    const result=await loadPage({platform:chosen.platform,region:chosen.region,deals:Boolean(chosen.deals),job:job.name,cursor:job.cursor,signal:controller.signal,q:chosen.search});
     if(closed)return;if(!Array.isArray(result.items))throw Error('Página inválida');
-    const rows=result.items.map(q=>normalizeOffer(q,chosen.platform,chosen.region,job.name)).filter(Boolean).filter(q=>!chosen.deals||q.discount>0);
+    const rows=result.items.map(q=>normalizeOffer(q,chosen.platform,chosen.region,job.name)).filter(Boolean).filter(q=>(!chosen.deals||q.discount>0)&&(!chosen.search||q.title.includes(chosen.search)));
     const next=result.next??null;if(next!==null&&JSON.stringify(next)===JSON.stringify(job.cursor))throw Error('La fuente repitió el cursor');
-    job.pages++;job.count+=rows.length;job.cursor=next;job.failures=0;job.retry=0;job.done=next===null&&!result.limited;job.limited=Boolean(result.limited)||job.pages>=maxPages&&next!==null;
+    job.pages++;job.count+=rows.length;job.cursor=next;job.failures=0;job.retry=0;job.done=next===null&&!result.limited;job.limited=Boolean(result.limited)||job.pages>=Math.min(maxPages,chosen.search?50:maxPages)&&next!==null;
     const insert=d.prepare('INSERT INTO catalog_offers VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(dataset,generation,offer_key) DO UPDATE SET title=excluded.title,store=excluded.store,source=excluded.source,price=excluded.price,currency=excluded.currency,discount=excluded.discount,type=excluded.type,rating=excluded.rating,genres=excluded.genres,payload=excluded.payload');
     d.exec('BEGIN IMMEDIATE');try{
+     if(chosen.search&&job.pages===1)d.prepare('DELETE FROM catalog_offers WHERE dataset=? AND generation=? AND substr(offer_key,1,?)=?').run(chosen.key,chosen.building,job.name.length+1,job.name+'|');
      const count=d.prepare('SELECT count(*) n FROM catalog_offers WHERE dataset=? AND generation=?').get(chosen.key,chosen.building).n;
-     if(count+rows.length>maxOffers||d.prepare('SELECT count(*) n FROM catalog_offers').get().n+rows.length>maxTotalOffers)job.limited=true;else for(const row of rows)insert.run(chosen.key,chosen.building,row.key,row.title,row.store,row.source,row.price,row.currency,row.discount,row.type,row.rating,JSON.stringify(row.genres),JSON.stringify(row.item));
+     if(count+rows.length>Math.min(maxOffers,chosen.search?5000:maxOffers)||d.prepare('SELECT count(*) n FROM catalog_offers').get().n+rows.length>maxTotalOffers)job.limited=true;else for(const row of rows)insert.run(chosen.key,chosen.building,row.key,row.title,row.store,row.source,row.price,row.currency,row.discount,row.type,row.rating,JSON.stringify(row.genres),JSON.stringify(row.item));
      d.prepare('UPDATE catalog_sets SET jobs=?,status=? WHERE key=?').run(JSON.stringify(jobs),jobs.some(j=>j.limited)?'partial':'syncing',chosen.key);
-     if(jobs.every(j=>j.done)){
+     if(jobs.every(j=>j.done&&!j.limited)){
       d.prepare("UPDATE catalog_sets SET active=building,building=0,finished=?,status='ready' WHERE key=?").run(now(),chosen.key);
       d.prepare('DELETE FROM catalog_offers WHERE dataset=? AND generation<>?').run(chosen.key,chosen.building);
      }
@@ -70,11 +74,11 @@ function createCatalogIndex({file=process.env.CATALOG_DB_PATH||path.join(__dirna
     d.prepare("UPDATE catalog_sets SET jobs=?,status='partial' WHERE key=?").run(JSON.stringify(jobs),chosen.key);
    }
    again=spacing;
-  }finally{working=false;controller=null;if(!closed)schedule(again);}
+  }finally{working=false;workingKey='';controller=null;if(!closed)schedule(again);}
  }
  function query({platform,region,deals=true,page=1,size=100,q='',source='all',store='all',type='all',genre='all',rating=0,min=null,max=null,discountMin=0,discountMax=100,sort='relevance',currency='USD',rates={USD:1}}){
   if(!Number.isFinite(discountMin)||!Number.isFinite(discountMax)||!Number.isInteger(page)||page<1||!Number.isInteger(size)||size<1||size>100||!currencies.includes(currency)||!['all','official','external'].includes(source)||!['all','base','edition','bundle','addon','unknown'].includes(type)||!['relevance','priceAsc','priceDesc','discountAsc','discountDesc','rating','release','metacritic'].includes(sort)||!Number.isFinite(rating)||rating<0||rating>100||[min,max].some(n=>n!==null&&(!Number.isFinite(n)||n<0))||min!==null&&max!==null&&min>max||discountMin<0||discountMax>100||discountMin>discountMax)throw new TypeError('Filtros inválidos');
-  const set=startSet(platform,region,deals),generation=set.active||set.building,d=database();
+  const set=startSet(platform,region,deals,q),generation=set.active||set.building,d=database();
   const saved=d.prepare('SELECT rates FROM catalog_rates WHERE id=1').get();if(saved)rates={...JSON.parse(saved.rates),...rates};
   const clean={USD:1};for(const [c,r]of Object.entries(rates))if(currencies.includes(c)&&Number.isFinite(r)&&r>0)clean[c]=r;
   const where=['dataset=?','generation=?'],args=[set.key,generation];
@@ -98,7 +102,12 @@ function createCatalogIndex({file=process.env.CATALOG_DB_PATH||path.join(__dirna
   return {indexed:true,currencyReady:Boolean(currencyReady),rates:clean,platform,region,deals,items,total,page:current,pages,pageSize:size,currency,status,facets:{types:Object.fromEntries(facets.map(f=>[f.type,f.n])),genres,hasRatings},version:[generation,status.stored,status.scanned,set.status].join(':')};
  }
  function saveRates(rates){database().prepare('INSERT INTO catalog_rates VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET rates=excluded.rates,checked=excluded.checked').run(JSON.stringify(rates),now());}
+ function seedSearch({platform,region,deals=false,q,items}){
+  if(!q||!Array.isArray(items))return;const set=startSet(platform,region,deals,q);if(set.active||JSON.parse(set.jobs).some(j=>j.pages))return;
+  const d=database(),insert=d.prepare('INSERT OR IGNORE INTO catalog_offers VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)');
+  d.exec('BEGIN IMMEDIATE');try{for(const item of items.slice(0,100)){const row=normalizeOffer(item,platform,region,item.kind==='external'?'external':'official');if(row&&row.title.includes(set.search)&&(!deals||row.discount>0))insert.run(set.key,set.building,row.key,row.title,row.store,row.source,row.price,row.currency,row.discount,row.type,row.rating,JSON.stringify(row.genres),JSON.stringify(row.item));}d.exec('COMMIT');}catch(error){d.exec('ROLLBACK');throw error;}
+ }
  function close(){closed=true;clearTimeout(timer);controller?.abort();if(db){db.close();db=null;}}
- return {query,step,close,saveRates,resume:()=>{database();schedule();},status:(p,r,deals=true)=>get(keyOf(p,r,deals)),startSet};
+ return {query,step,close,saveRates,seedSearch,resume:()=>{database();schedule();},status:(p,r,deals=true)=>get(keyOf(p,r,deals)),startSet};
 }
 module.exports={createCatalogIndex,normalizeOffer};

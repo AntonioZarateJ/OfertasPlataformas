@@ -123,6 +123,7 @@ function handleSearchSubmit(event) {
 function searchCatalog(query) {
     if(!query)return;
     cancelSuggestions();activeChip='search';currentSearchQuery=expandGameAlias(query);
+    requestAnimationFrame(()=>{predictiveSearchInput.blur();document.getElementById('catalogExplorer').scrollIntoView({block:'start',behavior:'auto'});});
     if(activeEcosystem!=='pc'){
         queryConfig.onSale='0';updateScopeNote();sortContainer.classList.add('hidden-el');void loadConsoleCatalog();return;
     }

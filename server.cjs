@@ -74,7 +74,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const pending = new Map();
     const fanatical=createFanaticalFeed({...fanaticalOptions,fetchImpl:directFetch});
     const baseIndexProvider=createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog});
-    const catalogIndex=indexService||createCatalogIndex({...indexOptions,jobsFor:platform=>[...(platform==='pc'?['cheapshark','steam']:['official','external']),...(fanatical.configured?['fanatical']:[])],loadPage:args=>args.job==='fanatical'?fanatical.page(args):baseIndexProvider(args)});
+    const catalogIndex=indexService||createCatalogIndex({...indexOptions,jobsFor:platform=>[...(platform==='pc'?['cheapshark','steam']:['official','external']),...(fanatical.configured?['fanatical']:[])],loadPage:async args=>args.job==='fanatical'?(args.q?{...await fanatical.search(args.platform,args.region,args.q),next:null}:fanatical.page(args)):baseIndexProvider(args)});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
     const accessCatalog=createAccessCatalog({fetchImpl,snapshots:resumeIndex?createAccessSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex,artwork:async title=>{
         const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
@@ -249,7 +249,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const options={platform:p.get('platform')||'pc',region:p.get('region')||'MX',deals:p.get('deals')!=='0',page:number('page',1),size:number('size',100),q:(p.get('q')||'').trim(),source:p.get('source')||'all',store:p.get('store')||'all',type:p.get('type')||'all',genre:p.get('genre')||'all',rating:number('rating',0),min:number('min',null),max:number('max',null),discountMin:number('discountMin',0),discountMax:number('discountMax',100),sort:p.get('sort')||'relevance',currency:p.get('currency')||'USD'};
                 if(options.q.length>150||!Number.isInteger(options.page)||options.page<1||options.page>100000||options.store.length>200||options.genre.length>60){reply(res,400,{error:'Filtros inválidos'});return;}
                 const ratesKey='index-rates',saved=cache.get(ratesKey);options.rates=saved?.data||{USD:1};
-                try{const result=catalogIndex.query(options);const observed={platform:options.platform,region:options.region,items:result.items.filter(q=>q.id&&!q.gameID),checkedAt:result.status.updatedAt||Date.now()};rememberCatalog(observed);products.remember?.(observed);reply(res,200,result);}catch(error){reply(res,error instanceof TypeError?400:503,{error:error instanceof TypeError?'Filtros de catálogo inválidos':'La base del catálogo no está disponible'});return;}
+                try{const preview=cache.get('search-preview:'+options.platform+'|'+options.region+'|'+options.q.toLowerCase());if(preview?.expires>Date.now())catalogIndex.seedSearch?.({...options,items:preview.items});const result=catalogIndex.query(options);const observed={platform:options.platform,region:options.region,items:result.items.filter(q=>q.id&&!q.gameID),checkedAt:result.status.updatedAt||Date.now()};rememberCatalog(observed);products.remember?.(observed);reply(res,200,result);}catch(error){reply(res,error instanceof TypeError?400:503,{error:error instanceof TypeError?'Filtros de catálogo inválidos':'La base del catálogo no está disponible'});return;}
                 if(!saved||saved.expires<Date.now())void shared(ratesKey,async()=>{try{const r=await fetchImpl('https://open.er-api.com/v6/latest/USD',{signal:AbortSignal.timeout(6000)});if(!r.ok)return;const data=await r.json();if(data.rates?.USD===1){cache.set(ratesKey,{data:data.rates,expires:Date.now()+3600000});catalogIndex.saveRates(data.rates);}}catch{}});
                 return;
             }
@@ -282,6 +282,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                     rememberCatalog(data);
                     products.remember(data);
                     if (data.sources.every(s => s.status !== 'unavailable')) cache.set(key,{data,expires:Date.now()+60000});
+                    if(query&&!Object.keys(cursor).length&&source==='all'&&!onlyDeals&&!discount)cache.set('search-preview:'+platform+'|'+region+'|'+query.toLowerCase(),{items:data.items,expires:Date.now()+60000});
                     return data;
                 });
                 reply(res,200,data);
