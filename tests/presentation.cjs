@@ -278,7 +278,7 @@ test('Preferencias alineadas, lista legible, carga visible y tarjetas reutilizad
         await expect(page.locator('#newsMonthTitle')).toHaveText('noviembre de 2026');
         await page.getByRole('button',{name:'Mes siguiente'}).click();
         await expect(page.locator('#newsMonthTitle')).toHaveText('diciembre de 2026');
-        await page.getByRole('button',{name:'Ver mes',exact:true}).click();
+        await page.getByRole('button',{name:/Ver mes completo/}).click();
         await page.locator('#newsMonthGrid').getByRole('button',{name:/, 9 de diciembre de 2026/}).click();
         await expect(page.locator('#newsDayEvents')).toContainText('El profesor Layton');
         await expect(page.locator('#newsDayEvents img').first()).toBeVisible();

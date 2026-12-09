@@ -56,7 +56,7 @@ test('Inicio muestra fechas; el calendario filtra, navega y exporta una fecha si
   await page.getByRole('button',{name:/Eventos y extras/}).click();
   await expect(page.locator('#newsDayEvents')).not.toContainText('Petit Planet');
   await page.locator('#newsCalendarPlatform').selectOption('');
-  await page.getByRole('button',{name:'Ver mes',exact:true}).click();
+  await page.getByRole('button',{name:/Ver mes completo/}).click();
   await page.locator('#newsMonthGrid').getByRole('button',{name:/, 10 de diciembre de 2026/}).click();
   await expect(page.locator('#newsDayEvents')).toContainText('The Game Awards 2026');
   await page.setViewportSize({width:1366,height:1000});await page.locator('#newsCalendar').screenshot({path:'test-results/agenda-desktop.png'});

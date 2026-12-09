@@ -11,11 +11,11 @@ const calendarEntries = [...calendarData.querySelectorAll('.news-event')].map(no
     node,start:Date.parse(node.dataset.start),end:Date.parse(node.dataset.end),
     platforms:node.dataset.platforms.split(' '),kind:node.dataset.kind,image:node.querySelector('img')?.src
 }));
+const calendarBaseEntries=calendarEntries.map(e=>({...e,platforms:[...e.platforms],node:e.node.cloneNode(true)}));
 const calendarMonth = date => date.getUTCFullYear()*12+date.getUTCMonth();
 const monthTime = (month,day = 1) => Date.UTC(Math.floor(month/12),month%12,day);
 const firstCalendarMonth = calendarMonth(new Date(calendarToday));
-const calendarLimit = Math.min(firstCalendarMonth+12, Math.max(firstCalendarMonth+3,
-    ...calendarEntries.map(entry=>calendarMonth(new Date(entry.end)))));
+const calendarLimit = firstCalendarMonth+11;
 let openCalendarMonth = firstCalendarMonth;
 let openCalendarDay = calendarToday;
 let calendarKind='';
@@ -70,6 +70,8 @@ function renderCalendarDay() {
 function renderCalendarMonth() {
     const first = monthTime(openCalendarMonth);
     document.getElementById('newsMonthTitle').textContent = calendarMonthFormat.format(first);
+    document.getElementById('calendarOverviewTitle').textContent=calendarMonthFormat.format(first);document.getElementById('calendarMonthSelect').value=String(openCalendarMonth);
+    document.getElementById('calendarMonthBack').disabled=openCalendarMonth===firstCalendarMonth;document.getElementById('calendarMonthForward').disabled=openCalendarMonth===calendarLimit;
     previousMonth.disabled = openCalendarMonth === firstCalendarMonth;
     nextMonth.disabled = openCalendarMonth === calendarLimit;
     const days = (monthTime(openCalendarMonth+1)-first)/radarDayMs;
@@ -171,6 +173,9 @@ calendarRoot.addEventListener('click',event=>{
 });
 document.getElementById('newsCalendarRange').textContent =
     `De ${calendarMonthFormat.format(monthTime(firstCalendarMonth))} a ${calendarMonthFormat.format(monthTime(calendarLimit))}.`;
+for(let month=firstCalendarMonth;month<=calendarLimit;month++){document.getElementById('calendarMonthSelect').add(new Option(calendarMonthFormat.format(monthTime(month)),String(month)));}
+document.getElementById('calendarMonthSelect').onchange=e=>turnCalendarMonth(Number(e.target.value)-openCalendarMonth);
+document.getElementById('calendarMonthBack').onclick=()=>turnCalendarMonth(-1);document.getElementById('calendarMonthForward').onclick=()=>turnCalendarMonth(1);
 calendarRoot.hidden = false;
 calendarData.hidden = true;
 if(selectedDate&&openCalendarDay!==calendarToday)renderCalendarMonth();else turnCalendarMonth(0);
@@ -197,7 +202,7 @@ function renderCalendarWeek(){
 
 }
 for(const [id,step] of [['newsPreviousWeek',-1],['newsNextWeek',1]])document.getElementById(id).onclick=()=>{calendarWeekStart=Math.max(calendarToday,calendarWeekStart+step*7*radarDayMs);openCalendarDay=calendarWeekStart;openCalendarMonth=calendarMonth(new Date(openCalendarDay));renderCalendarMonth();};
-document.getElementById('newsMonthToggle').onclick=event=>{const overview=document.getElementById('newsMonthOverview');overview.hidden=!overview.hidden;event.currentTarget.setAttribute('aria-expanded',String(!overview.hidden));event.currentTarget.textContent=overview.hidden?'Ver mes':'Ocultar mes';};
+document.getElementById('newsMonthToggle').onclick=event=>{const overview=document.getElementById('newsMonthOverview');overview.hidden=!overview.hidden;event.currentTarget.setAttribute('aria-expanded',String(!overview.hidden));event.currentTarget.textContent=overview.hidden?'🗓️ Ver mes completo':'Volver a vista semanal';};
 function calendarComparisonLink(title,platform){const link=document.createElement('a');link.className='news-compare-link';link.dataset.platform=platform;link.href='/?'+new URLSearchParams({buscar:title,plataforma:platform});link.textContent='Buscar precios · '+calendarLabels[platform]+' →';return link;}
 function appendCalendarRelease(item){
  if(!item.title||!/^\d{4}-\d{2}-\d{2}$/.test(item.start)||!item.platforms?.length||!item.platforms.every(p=>Object.hasOwn(calendarLabels,p)))return;
@@ -214,12 +219,15 @@ function appendCalendarRelease(item){
  if(kind==='dlc'){const condition=document.createElement('small');condition.className='news-dlc-condition';condition.textContent='Complemento: consulta el juego base y los requisitos en la tienda.';copy.append(condition);}
  calendarEntries.push({node,start:Date.parse(item.start),end:Date.parse(item.start),platforms:item.platforms,kind,image:image?.href||''});
 }
-let liveCalendarRequested=false;
+let liveCalendarRequested=false,calendarRefreshTimer,calendarRefreshAttempts=0,calendarRenderedAt=null;
 async function loadCalendarReleases(){
  if(liveCalendarRequested)return;liveCalendarRequested=true;
  const status=document.getElementById('newsLiveStatus');
- try{const response=await fetch('/api/releases',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Agenda');const data=await response.json();if(!Array.isArray(data.items))throw Error('Agenda');data.items.slice(0,600).forEach(appendCalendarRelease);renderCalendarMonth();status.textContent=data.items.length+' lanzamientos consultados · próximos 90 días · '+(data.stale?'última consulta disponible':new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(data.checkedAt))+' · cobertura parcial';if(data.sources?.some(s=>s.status!=='ok'))status.textContent+=' · alguna tienda no respondió';}
- catch{status.textContent='Mostrando anuncios revisados. No se pudo actualizar la agenda de tiendas.';}
+ try{const response=await fetch('/api/releases',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error('Agenda');const data=await response.json();if(!Array.isArray(data.items))throw Error('Agenda');if(data.checkedAt&&data.checkedAt!==calendarRenderedAt){calendarEntries.splice(0,calendarEntries.length,...calendarBaseEntries.map(e=>({...e,platforms:[...e.platforms],node:e.node.cloneNode(true)})));data.items.slice(0,600).forEach(appendCalendarRelease);renderCalendarMonth();calendarRenderedAt=data.checkedAt;}status.textContent=data.loading?'Preparando las fechas de tiendas; puedes explorar los anuncios disponibles.':data.items.length+' lanzamientos consultados · cobertura de hasta un año · '+(data.stale?'última consulta disponible':new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit',timeZone:'America/Mexico_City'}).format(data.checkedAt))+' · cobertura parcial';if(data.sources?.some(s=>s.status!=='ok'))status.textContent+=' · alguna tienda no respondió';if(data.refreshing){calendarRefreshAttempts++;scheduleCalendarRefresh(calendarRefreshAttempts<=6?2000:60000);}else{calendarRefreshAttempts=0;scheduleCalendarRefresh(600000);}}
+ catch{status.textContent='Mostrando anuncios revisados. No se pudo actualizar la agenda de tiendas.';scheduleCalendarRefresh(60000);}
 }
 
 const calendarObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){loadCalendarReleases();calendarObserver.disconnect();}},{rootMargin:'100px'});calendarObserver.observe(calendarRoot);
+
+function scheduleCalendarRefresh(delay){clearTimeout(calendarRefreshTimer);calendarRefreshTimer=setTimeout(()=>{if(document.hidden){scheduleCalendarRefresh(60000);return;}liveCalendarRequested=false;void loadCalendarReleases();},delay);}
+window.addEventListener('pagehide',()=>clearTimeout(calendarRefreshTimer));

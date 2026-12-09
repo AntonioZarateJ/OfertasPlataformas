@@ -110,10 +110,7 @@ function showNewsPanel() {
         else tab.removeAttribute('aria-current');
         document.getElementById(tab.hash.slice(1)).hidden = tab !== active;
     }
-    if (active.hash === '#calendario' && !newsGiftsRequested) {
-        newsGiftsRequested = true;
-        void loadNewsGifts();
-    }
+
     if(active.hash==='#actualidad')void loadCurrentNews();
     if(active.hash==='#suscripciones')void loadMembershipShop();
 }

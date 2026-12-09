@@ -59,7 +59,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     fetchImpl=createPublicFetch(fetchImpl);
     const steamCatalog=createSteamCatalog(fetchImpl);
     const steamSearch=createPCSearch(steamCatalog,fetchImpl);
-    const releases=createReleases(fetchImpl);
+    const releases=createReleases(fetchImpl,{snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex});
     const currentNews=createCurrentNews(fetchImpl);
     const membershipOffers=createMembershipOffers(fetchImpl);
     const showcaseFeatured=createShowcaseFeatured({fetchImpl,consoleCatalog});
@@ -181,7 +181,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const data=await releases();
                 if(releasesWire?.data!==data){const body=Buffer.from(JSON.stringify(data));releasesWire={data,body,gzip:gzipSync(body),tag:'"'+createHash('sha256').update(body).digest('hex').slice(0,24)+'"'};}
                 const zipped=acceptsGzip(req.headers['accept-encoding']);
-                const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=300','Vary':'Accept-Encoding',ETag:releasesWire.tag};
+                const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':data.refreshing||data.loading?'no-cache':'public, max-age=300','Vary':'Accept-Encoding',ETag:releasesWire.tag};
                 if(req.headers['if-none-match']===releasesWire.tag){res.writeHead(304,headers);res.end();return;}
                 if(zipped)headers['Content-Encoding']='gzip';
                 res.writeHead(200,headers);res.end(req.method==='HEAD'?undefined:zipped?releasesWire.gzip:releasesWire.body);return;
@@ -371,7 +371,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();catalogIndex.close();accessCatalog.close();void fanatical.close();void couponUpdater?.close();});
+    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();void fanatical.close();void couponUpdater?.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }

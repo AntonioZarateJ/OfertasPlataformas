@@ -28,6 +28,8 @@ Las pruebas de navegador usan Chromium de Playwright o el navegador que indique 
 
 ## Fuentes y persistencia
 
+- El calendario conserva la última consulta de lanzamientos en `commerce_snapshots`, dentro del mismo `CATALOG_DB_PATH`. En producción la sirve inmediatamente y actualiza las fuentes en segundo plano con una sola consulta compartida; revisa periódicamente si corresponde renovar la copia. La interfaz permite recorrer doce meses y muestra solo fechas exactas disponibles, con cobertura parcial: tener meses navegables no garantiza que las tiendas publiquen todos sus estrenos. La consulta reúne fechas de hasta 365 días, sin inventar fechas aproximadas.
+
 - Las búsquedas por título tienen su propio ámbito en el índice SQLite, separado de la sincronización general. Se consultan páginas del título solicitado y se comparten resultados entre visitantes; los filtros y las páginas usan esas coincidencias guardadas. Las primeras páginas de búsquedas tienen prioridad y se muestran progresivamente. Se reutilizan coincidencias del índice general y sugerencias regionales recientes, sin declarar completa una consulta pendiente. Hay un máximo aproximado de 64 búsquedas conservadas y límites de 50 páginas por fuente y 5000 ofertas por búsqueda; los límites y fallos se muestran como alcance parcial. La columna `search` se añade automáticamente a la base existente, sin cambiar `CATALOG_DB_PATH` ni eliminar el catálogo general.
 
 - Android usa las fichas y los listados públicos de Google Play. Muestra el precio regional de descarga y las rebajas observadas por RadarPlay. Las promociones de la app pueden diferir.

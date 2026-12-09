@@ -19,13 +19,14 @@ function playstationRelease(html,id){
  const image=media.find(m=>m.type==='IMAGE'&&m.role==='FOUR_BY_THREE_BANNER')||media.find(m=>m.type==='IMAGE'&&m.role==='MASTER')||media.find(m=>m.type==='IMAGE');
  return {title:product.name,start:product.releaseDate.slice(0,10),image:image?.url?image.url+'?w=460':undefined,url:'https://store.playstation.com/es-mx/product/'+id,platforms:['ps'],hardware:product.platforms?.join(' / '),kind:'release',source:'PlayStation Store México'};
 }
-function createReleases(fetchImpl,{now=Date.now}={}){
- let snapshot=null,expires=0,pending;
+function createReleases(fetchImpl,{now=Date.now,snapshots=null,serveStale=false}={}){
+ const stored=snapshots?.read('calendar-releases-v2');
+ let snapshot=stored&&Array.isArray(stored.items)&&Number.isFinite(stored.checkedAt)&&stored.checkedAt<=now()&&now()-stored.checkedAt<7*dayMs?stored:null,expires=snapshot?snapshot.checkedAt+2*3600000:0,pending,timer;
  let loadDeadline;
  async function json(url,body,headers={}){const r=await fetchImpl(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined,signal:AbortSignal.any([AbortSignal.timeout(8000),loadDeadline])});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
  async function load(){
   loadDeadline=AbortSignal.timeout(11000);
-  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(now()),start=Date.parse(today),end=start+90*dayMs;
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(now()),start=Date.parse(today),end=start+365*dayMs;
   const tasks=[['Steam',async()=>{let rows=[];for(let page=0;page<3;page++){const u=new URL('https://store.steampowered.com/search/results/');u.search=new URLSearchParams({start:String(page*100),count:'100',filter:'comingsoon',category1:'998',infinite:'1',cc:'mx',l:'english',ignore_preferences:'1'});const data=await json(u);if(typeof data.results_html!=='string')throw Error('Formato Steam');rows.push(...steamReleases(data.results_html));if((page+1)*100>=data.total_count)break;}return rows;}],
    ['Xbox',async()=>{let rows=[],cursor;for(let page=0;page<4;page++){const filters={PlayWith:{id:'PlayWith',choices:[{id:'XboxOne'},{id:'XboxSeriesX|S'}]},orderby:{id:'orderby',choices:[{id:'ReleaseDate desc'}]}};const data=await json('https://emerald.xboxservices.com/xboxcomfd/browse?locale=es-MX',{Filters:Buffer.from(JSON.stringify(filters)).toString('base64'),ReturnFilters:false,ChannelId:'',ChannelKeyToBeUsedInResponse:'page',EncodedCT:cursor},{'x-ms-api-version':'1.1','MS-CV':randomBytes(16).toString('base64')+'.0'});if(!data.productSummaries)throw Error('Formato Xbox');const items=xboxReleases(data.productSummaries);rows.push(...items);cursor=data.channels?.page?.encodedCT;if(!cursor||items.some(p=>p.start&&p.start<today))break;}return rows;}],
    ['PlayStation',async()=>{
@@ -43,6 +44,8 @@ function createReleases(fetchImpl,{now=Date.now}={}){
   if(!unique.length&&snapshot)return {...snapshot,stale:true,sources};
   return {items:unique,sources,checkedAt:now(),through:new Date(end).toISOString().slice(0,10),scope:'Fechas exactas publicadas por las tiendas. Cobertura parcial, complementada con anuncios revisados.'};
  }
- return async()=>{if(snapshot&&expires>now())return snapshot;if(!pending)pending=load().then(data=>{snapshot=data;expires=now()+(data.sources.some(s=>s.status!=='ok')?300000:7200000);return data;}).finally(()=>pending=null);return pending;};
+ function refresh(){if(!pending)pending=load().then(data=>{snapshot=data;expires=now()+(data.sources.some(s=>s.status!=='ok')?300000:7200000);try{snapshots?.write('calendar-releases-v2',data);}catch{}return data;}).finally(()=>pending=null);return pending;}
+ const get=async()=>{if(snapshot&&expires>now())return snapshot;const work=refresh();if(!serveStale)return work;void work.catch(()=>{});return snapshot?{...snapshot,stale:true,refreshing:true}:{items:[],sources:[],checkedAt:null,loading:true,refreshing:true};};
+ get.start=()=>{if(timer)return;void get();timer=setInterval(()=>void get(),300000);timer.unref?.();};get.close=()=>{clearInterval(timer);timer=null;if(pending)void pending.finally(()=>snapshots?.close?.()).catch(()=>{});else snapshots?.close?.();};return get;
 }
 module.exports={createReleases,steamReleases,nintendoReleases,xboxReleases,playstationRelease};
