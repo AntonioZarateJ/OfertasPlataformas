@@ -19,17 +19,18 @@ document.querySelector('.showcase-rail-upcoming h3').textContent='🚀 Próximos
 const switchNav=document.querySelector('[data-ecosystem="switch"]');if(!switchNav.querySelector('i'))switchNav.insertAdjacentHTML('afterbegin','<i class="fa-solid fa-gamepad" aria-hidden="true"></i>');
 let homeNewsLoaded=0;
 function showRadarHome(updateURL=true){
- cancelCatalogRequest();cancelSuggestions();if(typeof leaveIndexedCatalog==='function')leaveIndexedCatalog();activeChip='top';currentSearchQuery='';predictiveSearchInput.value='';clearSearchBtn.classList.add('hidden-el');
+ if(typeof resetHomeSearch==='function')resetHomeSearch();cancelCatalogRequest();cancelSuggestions();if(typeof leaveIndexedCatalog==='function')leaveIndexedCatalog();activeChip='top';currentSearchQuery='';predictiveSearchInput.value='';clearSearchBtn.classList.add('hidden-el');
  document.documentElement.dataset.view='home';document.documentElement.dataset.platform='home';document.querySelectorAll('.plat-pill').forEach(b=>{b.classList.remove('active-pc','active-xbox','active-ps','active-switch');});
  if(updateURL)history.pushState({radarView:'home'},'',location.pathname);
  showHomeSearch('');document.dispatchEvent(new CustomEvent('radarplay:context'));window.scrollTo({top:0,behavior:'auto'});void loadHomeNews();
 }
 function leaveRadarHome(platform){
+ if(typeof resetHomeSearch==='function')resetHomeSearch();
  const wasHome=document.documentElement.dataset.view==='home';document.documentElement.dataset.view='catalog';
  if(wasHome&&new URLSearchParams(location.search).get('plataforma')!==platform)history.pushState({radarView:'catalog'},'','/?plataforma='+platform);
 }
 function showHomeSearch(query){
- clearSearchBtn.classList.toggle('hidden-el',!query);const root=document.getElementById('homeSearchChoices');root.replaceChildren();root.hidden=query.trim().length<2;if(root.hidden)return;
+ if(typeof resetHomeSearch==='function')resetHomeSearch();clearSearchBtn.classList.toggle('hidden-el',!query);const root=document.getElementById('homeSearchChoices');root.classList.remove('home-search-results');root.removeAttribute('aria-busy');root.replaceChildren();root.hidden=query.trim().length<2;if(root.hidden)return;
  const title=document.createElement('h2');title.textContent='¿Dónde quieres jugar «'+query.trim()+'»?';root.append(title);const choices=document.createElement('div');
  for(const [p,name]of Object.entries(homeNames)){const a=document.createElement('a');a.href='/?'+new URLSearchParams({plataforma:p,buscar:query.trim()});a.textContent=name+' →';a.className='home-'+p;choices.append(a);}root.append(choices);
 }
@@ -41,4 +42,4 @@ async function loadHomeNews(){if(Date.now()-homeNewsLoaded<300000)return;homeNew
  }catch{homeNewsLoaded=0;root.innerHTML='<a href="/novedades#actualidad">Ver las últimas noticias →</a>';}}
 document.getElementById('homeWishlist').addEventListener('click',()=>document.querySelector('[data-ui-click="open-wishlist-drawer"]')?.click());
 homeNode.querySelectorAll('[data-home-platform]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();selectEcosystem(a.dataset.homePlatform);}));
-window.addEventListener('popstate',()=>{const p=new URLSearchParams(location.search),platform=p.get('plataforma');if(Object.hasOwn(homeNames,platform))selectEcosystem(platform,p.get('buscar')||'');else showRadarHome(false);});
+window.addEventListener('popstate',()=>{const p=new URLSearchParams(location.search),platform=p.get('plataforma');if(Object.hasOwn(homeNames,platform))selectEcosystem(platform,p.get('buscar')||'');else{showRadarHome(false);const query=p.get('buscar');if(query){predictiveSearchInput.value=query;void submitHomeSearch(query,{updateURL:false,scroll:false});}}});

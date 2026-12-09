@@ -12,7 +12,7 @@
             if(params.get('gratis')==='1'&&Object.hasOwn(sharedPlatforms,platform)){selectEcosystem(platform,'','free');freeCategory='subscription';freePlanScope=platform;freePlan=/^(?:gp-(?:pc|ultimate|premium|essential)|ps-(?:essential|extra|deluxe)|nso(?:-expansion)?|prime)$/.test(params.get('plan')||'')?params.get('plan'):'all';renderFreeShelf();}
             else if (query && Object.hasOwn(sharedPlatforms, platform)) selectEcosystem(platform, query);
             else if(Object.hasOwn(sharedPlatforms,platform))selectEcosystem(platform);
-            else showRadarHome(false);
+            else{showRadarHome(false);if(query){predictiveSearchInput.value=query;void submitHomeSearch(query,{updateURL:false,scroll:false});}}
 
             void loadExchangeRates();
             void loadStoresCatalog();

@@ -9,7 +9,8 @@ let searchController = null;
 let searchGeneration = 0;
 let suggestionActions = [];
 let selectedSuggestion = -1;
-function cancelSuggestions() {
+function cancelSuggestions(keepHomeWork=false) {
+    if(typeof cancelHomeSearchPreview==='function')cancelHomeSearchPreview(keepHomeWork);
     clearTimeout(searchTimer); searchController?.abort(); searchGeneration++;
     suggestionActions = []; selectedSuggestion = -1;
     searchDropdown.classList.add('hidden-el');
@@ -39,13 +40,13 @@ function appendSuggestion(row,action) {
     const index=suggestionActions.length;
     row.type='button';row.id=`suggestion-${searchGeneration}-${index}`;row.tabIndex=-1;
     row.setAttribute('role','option');row.setAttribute('aria-selected','false');
-    row.addEventListener('click',()=>{cancelSuggestions();action();});
+    row.addEventListener('click',()=>{cancelSuggestions(document.documentElement.dataset.view==='home');action();});
     row.addEventListener('mouseenter',()=>selectSuggestion(index));
     suggestionActions.push(action);searchDropdownContent.append(row);
 }
 predictiveSearchInput.addEventListener('input',event=>{
     cancelSuggestions();const query=event.target.value.trim();
-    if(document.documentElement.dataset.view==='home'){showHomeSearch(query);return;}
+    if(document.documentElement.dataset.view==='home'){showHomeSearch(query);if(query.length>=2)searchTimer=setTimeout(()=>fetchHomeSuggestions(query),450);return;}
     clearSearchBtn.classList.toggle('hidden-el',!query);
     if(query.length>=2)searchTimer=setTimeout(()=>fetchLiveSuggestions(query),activeEcosystem==='pc'?280:500);
 });
@@ -54,7 +55,7 @@ predictiveSearchInput.addEventListener('keydown',event=>{
     if(['ArrowDown','ArrowUp'].includes(event.key)){
         event.preventDefault();selectSuggestion(event.key==='ArrowDown'?selectedSuggestion+1:selectedSuggestion<0?-1:selectedSuggestion-1);
     }else if(event.key==='Enter'&&selectedSuggestion>=0){
-        event.preventDefault();const action=suggestionActions[selectedSuggestion];cancelSuggestions();action?.();
+        event.preventDefault();const action=suggestionActions[selectedSuggestion];cancelSuggestions(document.documentElement.dataset.view==='home');action?.();
     }else if(event.key==='Escape'){event.preventDefault();cancelSuggestions();}
     else if(event.key==='Tab')cancelSuggestions();
 });
@@ -119,13 +120,13 @@ async function fetchLiveSuggestions(query) {
 }
 function handleSearchSubmit(event) {
     event.preventDefault();
-    if(document.documentElement.dataset.view==='home'){showHomeSearch(predictiveSearchInput.value.trim());predictiveSearchInput.blur();document.getElementById('homeSearchChoices').scrollIntoView({block:'center',behavior:'auto'});return;}
+    if(document.documentElement.dataset.view==='home'){void submitHomeSearch(predictiveSearchInput.value.trim());return;}
     searchCatalog(predictiveSearchInput.value.trim());
 }
 
 function searchCatalog(query) {
     if(!query)return;
-    if(document.documentElement.dataset.view==='home'){showHomeSearch(query);return;}
+    if(document.documentElement.dataset.view==='home'){void submitHomeSearch(query);return;}
     cancelSuggestions();activeChip='search';currentSearchQuery=expandGameAlias(query);
     requestAnimationFrame(()=>{predictiveSearchInput.blur();document.getElementById('catalogExplorer').scrollIntoView({block:'start',behavior:'auto'});});
     if(activeEcosystem!=='pc'){
