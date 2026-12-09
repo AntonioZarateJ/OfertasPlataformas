@@ -107,7 +107,7 @@ test('Ordenar PC no llama a la API; CSP y normalización protegen la interfaz', 
             if (url.pathname === '/api/test-pause') return route.fulfill({status: 429, headers: {'Retry-After': '300'}, contentType: 'application/json', body: '{}'});
             await route.fulfill({contentType: 'application/json', body: JSON.stringify(data)});
         });
-        await page.goto('http://127.0.0.1:' + server.address().port);
+        await page.goto('http://127.0.0.1:' + server.address().port+'/?plataforma=pc');
         await expect(page.locator('#gamesGrid .steam-card')).toHaveCount(60);
         const before = queries.length;
         for (const sort of ['Price', 'Reviews', 'Metacritic', 'Release', 'Savings', 'DealRating', 'Price']) {

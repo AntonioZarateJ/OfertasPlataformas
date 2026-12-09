@@ -1,3 +1,5 @@
+const {createStoreOffers}=require('./store-offers.cjs');
+const {compatibleOffer}=require('./commerce-rules.cjs');
 const http = require('node:http');
 const {gzipSync}=require('node:zlib');
 const {createHash}=require('node:crypto');
@@ -75,6 +77,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const fanatical=createFanaticalFeed({...fanaticalOptions,fetchImpl:directFetch});
     const baseIndexProvider=createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog});
     const catalogIndex=indexService||createCatalogIndex({...indexOptions,jobsFor:platform=>[...(platform==='pc'?['cheapshark','steam']:['official','external']),...(fanatical.configured?['fanatical']:[])],loadPage:async args=>args.job==='fanatical'?(args.q?{...await fanatical.search(args.platform,args.region,args.q),next:null}:fanatical.page(args)):baseIndexProvider(args)});
+    const storeOffers=createStoreOffers({fetchImpl,snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null});
     const partners=createPartnerFeeds({fetchImpl:directFetch});
     const accessCatalog=createAccessCatalog({fetchImpl,snapshots:resumeIndex?createAccessSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex,artwork:async title=>{
         const titleKey=value=>String(value||'').normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase(),key='access-art:'+titleKey(title),hit=cache.get(key);if(hit?.expires>Date.now())return hit.data;
@@ -83,13 +86,12 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const couponUpdater=couponUpdaterService||(resumeIndex?createCouponUpdater({fetchImpl:directFetch,snapshots:createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH})}):null);
     const couponCatalog=createCouponCatalog({fanatical,partners,updater:couponUpdater});
     const couponList=()=>readCoupons();
-    async function partnerSearch(platform,region,query){const results=await Promise.allSettled([partners.search(platform,region,query),query?fanatical.search(platform,region,query):Promise.resolve({items:[],sources:[]})]);return {items:results.flatMap(r=>r.status==='fulfilled'?decorate(r.value.items,platform,region):[]),sources:results.flatMap(r=>r.status==='fulfilled'?r.value.sources:[])};}
+    async function partnerSearch(platform,region,query){const results=await Promise.allSettled([partners.search(platform,region,query),storeOffers.search(platform,region,query),query?fanatical.search(platform,region,query):Promise.resolve({items:[],sources:[]})]);return {items:results.flatMap(r=>r.status==='fulfilled'?decorate(r.value.items,platform,region):[]),sources:results.flatMap(r=>r.status==='fulfilled'?r.value.sources:[])};}
     const decorate=(quotes,platform,region)=>{const coupons=couponList();return (quotes||[]).map(q=>applyCoupon(q,platform,region,coupons));};
     async function pcSearch(title,region){const data=await steamSearch(title,region);return {...data,items:decorate(data.items,'pc',region)};}
     async function regionalCatalog(platform,region,query,options={}){
-        const result=await consoleCatalog(platform,region,query,options);
-        if(options.source==='official'||options.cursor&&Object.keys(options.cursor).length)return result;
-        const more=await partnerSearch(platform,region,query);
+        if(options.source==='official'||options.cursor&&Object.keys(options.cursor).length)return consoleCatalog(platform,region,query,options);
+        const [result,more]=await Promise.all([consoleCatalog(platform,region,query,options),partnerSearch(platform,region,query)]);
         return {...result,items:[...result.items,...more.items],sources:[...result.sources,...more.sources]};
     }
     async function comparison(platform,region,title,id,store,options={}){
@@ -229,14 +231,19 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const platform=url.searchParams.get('platform'), region=url.searchParams.get('region'), title=(url.searchParams.get('title')||'').trim();
                 const source = url.searchParams.get('source') ?? 'all';
                 if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)||!title||title.length>200||!['all','official'].includes(source)){reply(res,400,{error:'Juego inválido'});return;}
-                if(platform==='pc'&&(!/^\d{1,10}$/.test(url.searchParams.get('id')||'')||url.searchParams.get('store')!=='Steam')){reply(res,400,{error:'Juego Steam inválido'});return;}
+                if(platform==='pc'&&(url.searchParams.get('store')==='Steam'?!/^\d{1,10}$/.test(url.searchParams.get('id')||''):!['Kinguin','Instant Gaming'].includes(url.searchParams.get('store'))||!/^[-a-zA-Z0-9_:]{1,240}$/.test(url.searchParams.get('id')||''))){reply(res,400,{error:'Juego de PC inválido'});return;}
+                if(platform==='pc'&&source==='official'&&url.searchParams.get('store')!=='Steam'){reply(res,400,{error:'Selecciona una oferta oficial'});return;}
                 const key='compare:'+url.searchParams.toString();
                 if(cache.get(key)?.expires>Date.now()){reply(res,200,cache.get(key).data);return;}
                 const data = await shared(key, async () => {
+                    if(platform==='pc'&&url.searchParams.get('store')!=='Steam'){
+                        const [more,steam]=await Promise.all([partnerSearch('pc',region,title),pcSearch(productIdentity(title),region).catch(()=>({items:[],unavailable:true}))]);const chosen=more.items.find(q=>q.id===url.searchParams.get('id')&&q.store===url.searchParams.get('store'));if(!chosen)throw Object.assign(Error('Oferta no disponible'),{status:404});const offers=[...steam.items,...more.items].filter(q=>productIdentity(q.title)===productIdentity(chosen.title)&&compatibleOffer(q,chosen,{platform,region}));const result={title,platform,region,checkedAt:Date.now(),offers:await recordHistory('pc|'+region+'|'+productIdentity(chosen.title),offers),editions:steam.items.filter(q=>q.productType!=='addon'),addOns:[],otherEditions:[],sources:[{name:'Steam',status:steam.unavailable?'unavailable':'ok',count:steam.items.length},...more.sources],searchLinks:[],editionsStatus:'catalog'};cache.set(key,{data:result,expires:Date.now()+60000});return result;
+                    }
                     if(platform==='pc'){
-                        const id=url.searchParams.get('id'),data=await loadSteamEditions(id,region,fetchImpl);
+                        const id=url.searchParams.get('id'),[data,more]=await Promise.all([loadSteamEditions(id,region,fetchImpl),source==='official'?Promise.resolve({items:[],sources:[]}):partnerSearch('pc',region,title)]);
                         data.editions=await recordHistory('pc|'+region,data.editions);data.addOns=await recordHistory('pc|'+region,data.addOns||[]);
-                        const result={...data,editions:decorate(data.editions,platform,region),addOns:decorate(data.addOns,platform,region),platform,region,checkedAt:Date.now(),offers:decorate(data.editions.filter(q=>q.id===id),platform,region),otherEditions:[],sources:[{name:'Steam',status:'ok'}],searchLinks:[],editionsStatus:'ok'};
+                        const selected=data.editions.find(e=>e.id===id),offers=await recordHistory('pc|'+region+'|'+productIdentity(selected?.title||title),[...data.editions.filter(q=>q.id===id),...more.items.filter(q=>selected&&productIdentity(q.title)===productIdentity(selected.title)&&compatibleOffer(q,selected,{platform,region}))]);
+                        const result={...data,editions:decorate(data.editions,platform,region),addOns:decorate(data.addOns,platform,region),platform,region,checkedAt:Date.now(),offers:decorate(offers,platform,region),otherEditions:[],sources:[{name:'Steam',status:'ok'},...more.sources],searchLinks:[],editionsStatus:'ok'};
                         cache.set(key,{data:result,expires:Date.now()+60000});return result;
                     }
                     const data = await comparison(platform,region,title,url.searchParams.get('id'),url.searchParams.get('store'),{source});
@@ -334,7 +341,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             let name;try{name=decodeURIComponent(url.pathname);}catch{reply(res,400,{error:'Ruta inválida'});return;}
             const relative = name === '/' ? 'index.html' : ['/como-comparamos', '/radar-mexico'].includes(name) ? name.slice(1) + '.html' : name.slice(1);
 
-            const isPublicAsset = name => /^assets\/brand\/passes\/(?:ps-(?:essential|extra|deluxe|premium)|nso(?:-expansion)?(?:-family)?)\.svg$/.test(name) || /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || /^assets\/brand\/(radarplay|santa-hat)\.svg$/.test(name);
+            const isPublicAsset = name => name==='assets/brand/stores/playstation.svg' || /^assets\/brand\/passes\/(?:ps-(?:essential|extra|deluxe|premium)|nso(?:-expansion)?(?:-family)?)\.svg$/.test(name) || /^assets\/(css|js)\/[a-zA-Z0-9_./-]+\.(css|js)$/.test(name) || /^assets\/avatars\/(orbit|nova|pixel|comet|quest|arcade)\.svg$/.test(name) || /^assets\/flags\/(MX|US|ES|GB|BR|JP|EU|AR|CO|CL)\.svg$/.test(name) || /^assets\/events\/(steam-sale|xbox-sale|ps-sale|festival|awards)\.svg$/.test(name) || /^assets\/brand\/(radarplay|santa-hat)\.svg$/.test(name);
             if (!publicPages.has(relative) && !isPublicAsset(relative)) {
                 reply(res, 404, { error: 'Recurso no encontrado' }); return;
             }
@@ -371,7 +378,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();void fanatical.close();void couponUpdater?.close();});
+    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();void fanatical.close();storeOffers.close();void couponUpdater?.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }

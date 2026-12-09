@@ -63,7 +63,7 @@ function renderPCOffers(data,context){
   card.innerHTML='<div class="pc-offer-store">'+pcStoreLogo(store)+'<div><strong>'+escapeHTML(store.name)+'</strong><small>'+escapeHTML(row.label)+'</small><a class="price-report-link" href="'+escapeHTML(report)+'">Reportar precio</a></div></div><div class="pc-offer-cost">'+(Number(d.savings)>0?'<span class="pc-offer-discount">−'+Math.round(Number(d.savings))+'%</span>':'')+'<strong>'+escapeHTML(formatPCOffer(row.amount))+'</strong><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener noreferrer">Ir a tienda ↗</a></div>';
   card.querySelector('img')?.addEventListener('error',event=>{const fallback=document.createElement('span');fallback.className='pc-store-monogram';fallback.textContent=store.name.slice(0,2).toUpperCase();event.target.replaceWith(fallback);},{once:true});
   card.querySelector('.pc-offer-store>div').insertAdjacentHTML('beforeend','<span class="purchase-activation">'+escapeHTML(row.quote?.activation?.service|| (String(d.storeID)==='1'?'Activación: Steam':'Activación: confirmar en tienda'))+'</span>');
-  card.insertAdjacentHTML('beforeend',couponHTML(row.quote||{store:store.name}));
+  card.insertAdjacentHTML('beforeend',purchaseDetails.priceNoteHTML(row.quote||{})+couponHTML(row.quote||{store:store.name}));
   list.append(card);
  }
  if(!filtered.length)list.textContent='No hay ofertas consultadas dentro de este rango.';
