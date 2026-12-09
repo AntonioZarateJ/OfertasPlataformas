@@ -1,6 +1,7 @@
 
         function selectEcosystem(ecoKey, query = '', mode = '') {
             if(!Object.hasOwn(ECOSYSTEM_META,ecoKey))return;
+            if(typeof leaveRadarHome==='function')leaveRadarHome(ecoKey);
             if (!ECOSYSTEM_META[ecoKey]) return;
             document.getElementById('platformPriceNotice').classList.toggle('hidden-el', ecoKey === 'pc');
             const wasFree=activeChip==='free';

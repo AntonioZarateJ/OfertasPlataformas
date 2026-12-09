@@ -8,13 +8,13 @@
   const url=new URL(link.href,location.href);if(url.origin!==location.origin||url.pathname===location.pathname&&url.search===location.search)return;
   let saved;if(document.getElementById('consoleComparison')?.open&&typeof comparisonSelection!=='undefined'&&comparisonSelection)saved={kind:'console',item:comparisonSelection,data:comparisonData,modalScroll:document.getElementById('consoleComparison').scrollTop};
   else if(!document.getElementById('analyticsModal')?.classList.contains('hidden-el')&&typeof activeModalDealContext!=='undefined'&&activeModalDealContext)saved={kind:'pc',item:activeModalDealContext};
-  if(saved){Object.assign(saved,{platform:activeEcosystem,region:currentRegion,query:currentSearchQuery,scroll:scrollY});try{if(JSON.stringify(saved).length<250000)history.replaceState({...history.state,radarReturn:saved},'',location.href);}catch{}}
+  if(saved){Object.assign(saved,{platform:saved.kind==='console'?document.getElementById('consoleComparison').dataset.platform:'pc',view:document.documentElement.dataset.view,region:currentRegion,query:currentSearchQuery,scroll:scrollY});try{if(JSON.stringify(saved).length<250000)history.replaceState({...history.state,radarReturn:saved},'',location.href);}catch{}}
  },true);
 })();
 async function restoreCatalogReturn(){
  const saved=history.state?.radarReturn;if(!saved||!['pc','xbox','ps','switch'].includes(saved.platform)||!purchaseRegions[saved.region])return;
  if(document.getElementById('consoleComparison')?.open||!document.getElementById('analyticsModal')?.classList.contains('hidden-el')){const {radarReturn,...rest}=history.state;history.replaceState(rest,'',location.href);return;}
- currentRegion=saved.region;document.getElementById('regionSelect').value=saved.region;selectEcosystem(saved.platform,saved.query||'');
+ currentRegion=saved.region;document.getElementById('regionSelect').value=saved.region;if(saved.view==='home')showRadarHome(false);else selectEcosystem(saved.platform,saved.query||'');
  if(saved.kind==='console')await openConsoleComparison(saved.item,saved.platform,saved.region,saved.data);else await openAnalyticalModal(saved.item);
  const {radarReturn,...rest}=history.state;history.replaceState(rest,'',location.href);
  requestAnimationFrame(()=>{scrollTo(0,saved.scroll||0);if(saved.kind==='console')document.getElementById('consoleComparison').scrollTop=saved.modalScroll||0;});

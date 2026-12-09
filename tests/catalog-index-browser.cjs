@@ -12,7 +12,7 @@ test('La web ordena 3000 ofertas guardadas en cada plataforma, salta a la págin
  const server=createServer({indexService:index,fetchImpl:async()=>Response.json({rates:{USD:1,MXN:20}})});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({channel:'chrome',headless:true});
  try{const page=await browser.newPage({viewport:{width:1366,height:1000},reducedMotion:'reduce'}),errors=[];let oldCatalogCalls=0;page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(!u.pathname.startsWith('/api/')||u.pathname==='/api/catalog-index')return r.continue();if(['/api/deals','/api/console-catalog'].includes(u.pathname))oldCatalogCalls++;return r.fulfill({json:u.pathname==='/api/exchange-rates'?{rates:{USD:1,MXN:20}}:u.pathname==='/api/stores'?[{storeID:'7',storeName:'GOG'}]:{}});});
- await page.goto(origin);const cards=page.locator('#gamesGrid>.steam-card');
+ await page.goto(origin+'/?plataforma=pc');const cards=page.locator('#gamesGrid>.steam-card');
  for(const platform of ['pc','xbox','ps','switch']){
   if(platform!=='pc')await page.locator('[data-ecosystem='+platform+']').click();
   await expect(cards).toHaveCount(100);await expect(page.locator('#catalogHeaderTitle')).toContainText({pc:'PC',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'}[platform]);await expect(cards.first()).toContainText('Juego 2999');await expect(page.locator('#catalogPageStatus')).toContainText('3000');await expect(page.locator('#catalogPageLast')).toBeEnabled();

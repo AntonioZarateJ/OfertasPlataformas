@@ -22,6 +22,7 @@ document.getElementById('regionSelect').addEventListener('change', e => {
     currencySelect.value = currentCurrency;
     currencySelect.dispatchEvent(new Event('change'));
     closeAnalyticsModal();
+    if(document.documentElement.dataset.view==='home'){document.dispatchEvent(new CustomEvent('radarplay:context'));return;}
     selectSmartChip(activeChip === 'search' ? 'top' : activeChip);
 });
 const regionalPrices = new Map();

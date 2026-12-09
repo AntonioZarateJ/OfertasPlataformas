@@ -56,7 +56,7 @@ test('Las tres consolas ordenan sin peticiones y conservan cursor, precios, tarj
             }
             await route.fulfill({contentType:'application/json',body:JSON.stringify(data)}).catch(()=>{});
         });
-        await page.goto(origin);
+        await page.goto(origin+'/?plataforma=pc');
         for(const platform of ['xbox','ps','switch']){
             await page.locator('[data-ecosystem="'+platform+'"]').click();
             await expect(page.locator('.console-card')).toHaveCount(60);

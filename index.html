@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="dark" data-platform="pc">
+<html data-view="home" lang="es" class="dark" data-platform="home">
 <head>
     <meta name="google-adsense-account" content="ca-pub-3694361139232800">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3694361139232800" crossorigin="anonymous"></script>
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/assets/css/seasonal.css"><script src="/assets/js/seasonal.js" defer></script>
 <link rel="stylesheet" href="/assets/css/page-navigation.css"><script src="/assets/js/page-navigation.js" defer></script>
 <link rel="stylesheet" href="/assets/css/commerce.css">
-<link rel="stylesheet" href="/assets/css/home-showcase.css">
+<link rel="stylesheet" href="/assets/css/home-showcase.css"><link rel="stylesheet" href="/assets/css/home.css">
 <link rel="stylesheet" href="/assets/css/catalog-explorer.css">
 <link rel="stylesheet" href="/assets/css/free-games.css">
 </head>
@@ -166,7 +166,7 @@
     <div class="catalog-context">
     </div>
 
-    <section class="bg-[#101726]/90 border-b border-white/10 shadow-lg">
+    <section id="catalogModeBar" class="bg-[#101726]/90 border-b border-white/10 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 py-3">
 
             <div class="catalog-toolbar flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
@@ -278,6 +278,7 @@
             <p class="showcase-announcement" aria-live="polite" aria-atomic="true"></p>
         </section>
 
+        <div id="platformCatalog">
         <div id="catalogOverview" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-[#11192a]/90 border border-white/10 rounded-2xl p-4 shadow-lg">
             <div class="flex items-center gap-3.5">
                 <div id="modeIconBox" class="w-11 h-11 rounded-xl border flex items-center justify-center text-xl bg-sky-500/15 border-sky-500/30 text-sky-400">
@@ -379,6 +380,7 @@
         </div>
         <nav id="catalogPages" class="catalog-pages" aria-label="Páginas del catálogo" hidden><p id="catalogPageStatus" role="status" aria-live="polite"></p><div class="catalog-page-buttons"><button type="button" id="catalogPageFirst" aria-label="Primera página">«</button><button type="button" id="catalogPagePrevious">Anterior</button><div id="catalogPageNumbers"></div><button type="button" id="catalogPageNext">Siguiente</button><button type="button" id="catalogPageLast" aria-label="Última página">»</button></div><small id="catalogPageNote"></small></nav>
         <p id="catalogEndStatus" class="hidden-el catalog-end-status" role="status">Ya viste los juegos disponibles para esta búsqueda.</p>
+        </div>
     </main>
 
 
@@ -654,7 +656,7 @@
     <script src="assets/js/ui-events.js"></script>
     <script src="assets/js/home-agenda.js"></script>
 <script src="assets/js/showcase-selection.js"></script>
-<script src="assets/js/home-showcase.js"></script>
+<script src="assets/js/home-showcase.js"></script><script src="assets/js/home.js"></script>
 <script src="assets/js/catalog-explorer-model.js"></script>
 <script src="assets/js/catalog-pages.js"></script>
 <script src="assets/js/catalog-explorer.js"></script>

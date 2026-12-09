@@ -37,7 +37,7 @@ test('Buscar en PC y consolas limpia resultados anteriores, muestra carga y entr
  const server=createServer({indexService:index,fetchImpl:async()=>Response.json({rates:{USD:1,MXN:20}})});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port,browser=await chromium.launch({channel:'chrome',headless:true});
  try{const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==origin)return route.abort();if(!u.pathname.startsWith('/api/')||u.pathname==='/api/catalog-index')return route.continue();return route.fulfill({json:u.pathname==='/api/exchange-rates'?{rates:{USD:1,MXN:20}}:u.pathname==='/api/stores'?[{storeID:'1',storeName:'Steam'}]:{}});});
- await page.goto(origin);
+ await page.goto(origin+'/?plataforma=pc');
  for(const [i,platform]of ['pc','xbox','ps','switch'].entries()){
  if(i)await page.locator('[data-ecosystem='+platform+']').click();await page.setViewportSize({width:i%2?1366:390,height:900});
  await page.locator('#predictiveSearchInput').fill('Mario Party');await page.locator('#predictiveSearchInput').press('Enter');

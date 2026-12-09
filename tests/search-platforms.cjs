@@ -58,7 +58,7 @@ test('Las cuatro plataformas sugieren ediciones con precios, cancelan respuestas
    }
    await route.fulfill({contentType:'application/json',body:JSON.stringify(data)}).catch(()=>{});
   });
-  await page.goto(origin);
+  await page.goto(origin+'/?plataforma=pc');
   const input=page.locator('#predictiveSearchInput'),rows=page.locator('#searchDropdown .suggestion-row');
   for(const platform of ['pc','xbox','ps','switch']){
    if(platform!=='pc')await page.locator('[data-ecosystem="'+platform+'"]').click();

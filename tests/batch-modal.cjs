@@ -31,7 +31,7 @@ test('Novedades de cada carga y cierre exterior del comparador conservan datos y
    }
    await route.fulfill({contentType:'application/json',body:JSON.stringify(data)}).catch(()=>{});
   });
-  await page.goto(origin);
+  await page.goto(origin+'/?plataforma=pc');
   for(const platform of ['pc','xbox','ps','switch']){
    if(platform!=='pc')await page.locator('[data-ecosystem="'+platform+'"]').click();
    await expect(page.locator('#gamesGrid>.steam-card')).toHaveCount(60);

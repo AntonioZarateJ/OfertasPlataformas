@@ -86,7 +86,7 @@ const server = http.createServer((req, res) => {
     const cards = page.locator('#gamesGrid .steam-card');
     const reset = async (options = {}) => {
         mode = options;
-        await page.goto(url);
+        await page.goto(url+'/?plataforma=pc');
         await page.evaluate(() => localStorage.clear());
         await page.reload();
         await expect(cards).toHaveCount(60);
@@ -97,7 +97,7 @@ const server = http.createServer((req, res) => {
         await test('El catálogo carga sin esperar los servicios auxiliares', async () => {
             mode = { auxDelay: 1800 };
             const start = Date.now();
-            await page.goto(url);
+            await page.goto(url+'/?plataforma=pc');
             await expect(cards).toHaveCount(60, { timeout: 1200 });
             assert(Date.now() - start < 1800);
             assert.equal(await page.locator('script[src*="cdn.tailwindcss"]').count(), 0);

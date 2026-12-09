@@ -9,9 +9,9 @@ test('Portada muestra el motivo real y arte HD; respuestas antiguas de PC no sus
    if(u.pathname==='/api/home-showcase')return route.fulfill({json:{upcoming:[],recent:[]}});
    return route.fulfill({json:['/api/deals','/api/stores','/api/giveaways'].includes(u.pathname)?[]:{}});
   });
-  await page.goto(origin);await page.locator('[data-ecosystem=ps]').click();await expect(page.locator('.showcase-copy h2')).toHaveText('Grand Theft Auto VI');await expect(page.locator('.showcase-reason')).toHaveText('En el foco · selección RadarPlay');await page.waitForTimeout(500);await expect(page.locator('.showcase-stage')).toHaveAttribute('data-platform','ps');await expect(page.locator('.showcase-copy h2')).toHaveText('Grand Theft Auto VI');
-  await page.locator('[data-ecosystem=pc]').click();await expect(page.locator('.showcase-copy h2')).toHaveText('Popular de PC');await expect(page.locator('.showcase-reason')).toContainText('120,000 jugando');await expect(page.locator('.showcase-art')).toHaveAttribute('src','https://images.example.test/hero.jpg');await expect.poll(()=>page.locator('.showcase-art').evaluate(e=>e.naturalWidth)).toBe(1600);
-  await page.locator('#regionSelect').selectOption('US');await expect(page.locator('.showcase-price')).toContainText('USD');assert.equal(await page.locator('.showcase-copy h2').textContent(),'Popular de PC');
+  await page.goto(origin);await expect(page.locator('.showcase-copy h2')).toHaveText('Popular de PC');await expect(page.locator('.showcase-reason')).toContainText('120,000 jugando');await expect(page.locator('.showcase-art')).toHaveAttribute('src','https://images.example.test/hero.jpg');await expect.poll(()=>page.locator('.showcase-art').evaluate(e=>e.naturalWidth)).toBe(1600);
+  await expect(page.locator('.showcase-stage')).toHaveAttribute('data-platform','all');
+  await page.locator('#regionSelect').selectOption('US');await expect(page.locator('.showcase-price')).toContainText('USD');await expect(page.locator('.showcase-copy h2')).toHaveText('Popular de PC');
   await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });

@@ -33,4 +33,4 @@ async function loadHomeAgenda(){
         homeAgenda.hidden=false;
     }catch{ }
 }
-if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();void loadHomeAgenda();}},{rootMargin:'150px'});observer.observe(document.querySelector('.catalog-discovery'));}else void loadHomeAgenda();
+window.addEventListener('DOMContentLoaded',()=>{if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();void loadHomeAgenda();}},{rootMargin:'200px'});observer.observe(document.getElementById('homeAgendaSlot'));}else void loadHomeAgenda();});

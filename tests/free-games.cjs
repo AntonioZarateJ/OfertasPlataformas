@@ -52,7 +52,7 @@ test('Cuatro plataformas filtran modalidades sin peticiones; suscripción no se 
    if(u.pathname==='/api/catalog-index')return route.fulfill({status:404,json:{error:'Catálogo clásico de prueba'}});
    return route.fulfill({json:[]});
   });
-  await page.goto(origin);await page.locator('[data-chip=free]').click();await expect(page.locator('#gamesGrid .free-card')).toHaveCount(5);await expect(page.locator('#freeDirectories')).toBeVisible();await expect(page.locator('#gamesGrid')).not.toContainText('Vencido');
+  await page.goto(origin+'/?plataforma=pc');await page.locator('[data-chip=free]').click();await expect(page.locator('#gamesGrid .free-card')).toHaveCount(5);await expect(page.locator('#freeDirectories')).toBeVisible();await expect(page.locator('#gamesGrid')).not.toContainText('Vencido');
   for(const platform of ['pc','xbox','ps','switch']){
    if(platform!=='pc')await page.locator('[data-ecosystem="'+platform+'"]').click();
    await expect(page.locator('#freeShelf')).toBeVisible();const before=queries;

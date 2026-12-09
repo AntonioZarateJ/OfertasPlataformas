@@ -63,4 +63,4 @@ async function indexedFallback(page,scroll){
  if(!catalogIndexState.explicit){catalogPages.mode='batch';document.getElementById('catalogBrowseMode').value='batch';await executeCatalogFetch(true);}else{catalogRerenderPages();await goCatalogPage(page,{scroll});}
 }
 
-currencySelect.addEventListener('change',()=>{if(catalogIndexActive()&&catalogIndexState.scope.split('|').at(-1)!==explorerCurrency()){resetExplorerInputs();catalogPageReset();void loadIndexedCatalog(1);}});
+currencySelect.addEventListener('change',()=>{if(document.documentElement.dataset.view!=='home'&&catalogIndexActive()&&catalogIndexState.scope.split('|').at(-1)!==explorerCurrency()){resetExplorerInputs();catalogPageReset();void loadIndexedCatalog(1);}});

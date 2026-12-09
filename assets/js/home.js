@@ -1,0 +1,40 @@
+const homeNames={pc:'PC · Steam / Epic',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'};
+const homeIcons={pc:'fa-brands fa-steam',xbox:'fa-brands fa-xbox',ps:'fa-brands fa-playstation',switch:'fa-solid fa-gamepad'};
+const homeNode=document.createElement('section');homeNode.id='radarHome';homeNode.setAttribute('aria-label','Inicio de RadarPlay');
+homeNode.innerHTML=`<div class="home-intro"><div><span class="home-kicker">TU PRÓXIMA PARTIDA EMPIEZA AQUÍ</span><h1>Todo tu mundo gamer.<br><em>En un solo radar.</em></h1><p>Descubre juegos, compara precios y encuentra tu próxima aventura.</p></div><a class="home-orbit-link" href="/radar-mexico"><span aria-hidden="true">◉</span><strong>Radar de México</strong><small>Explora la selección de hoy ↗</small></a></div>
+<nav id="homePlatforms" class="home-platforms" aria-label="Elige tu plataforma">${Object.entries(homeNames).map(([p,name])=>`<a href="/?plataforma=${p}" data-home-platform="${p}" class="home-platform home-${p}"><i class="${homeIcons[p]}" aria-hidden="true"></i><span><strong>${name}</strong><small>Ofertas y catálogo</small></span><b aria-hidden="true">↗</b></a>`).join('')}</nav>
+<section id="homeSearchChoices" class="home-search-choices" hidden aria-live="polite"></section>
+<div id="homeFeatureSlot"></div>
+<nav class="home-destinations" aria-label="Explora RadarPlay"><a href="#homeFreePlatforms" class="home-tile home-free"><span>🎁</span><strong>Más formas de jugar</strong><p>Regalos para conservar, free-to-play, pruebas y acceso con suscripción.</p><b>Explorar juegos gratis →</b></a><a href="/suscripciones" class="home-tile home-plans"><span>🎟️</span><strong>Elige tu próximo pase</strong><p>Game Pass, PlayStation Plus y Nintendo Switch Online. Compara lo que incluyen.</p><b>Ver planes y saldo →</b></a><a href="/cupones" class="home-tile home-coupons"><span>🏷️</span><strong>Un extra para ahorrar</strong><p>Códigos, condiciones y fechas. Revisa qué cupón aplica a tu compra.</p><b>Explorar cupones →</b></a></nav>
+<nav id="homeFreePlatforms" class="home-free-platforms" aria-label="Juegos gratis por plataforma"><strong>🎁 Gratis y acceso incluido</strong><a href="/?plataforma=pc&amp;gratis=1">PC →</a><a href="/?plataforma=xbox&amp;gratis=1">Xbox →</a><a href="/?plataforma=ps&amp;gratis=1">PlayStation →</a><a href="/?plataforma=switch&amp;gratis=1">Nintendo →</a></nav><div class="home-editorial"><section class="home-news"><div class="home-section-title"><div><span class="home-kicker">LO QUE SE MUEVE</span><h2>Actualidad en tu radar</h2></div><a href="/novedades#actualidad">Todas las noticias ↗</a></div><div id="homeNewsList" role="status"><p class="home-placeholder">Consultando las últimas publicaciones…</p></div></section><aside class="home-side"><a href="/tiendas"><span>🏪</span><strong>Conoce dónde compras</strong><p>Tiendas oficiales y mercados externos, activación y región.</p><b>Explorar tiendas →</b></a><button type="button" id="homeWishlist"><span>♥</span><strong>Que no se te escape</strong><p>Guarda tus favoritos y vuelve a comparar sus precios.</p><b>Abrir mi wishlist →</b></button></aside></div><div id="homeAgendaSlot"></div>
+<div class="home-how"><span>01 <strong>Elige tu plataforma</strong></span><span>02 <strong>Compara opciones</strong></span><span>03 <strong>Compra en la tienda</strong></span></div>`;
+document.querySelector('main').prepend(homeNode);
+document.getElementById('homeFeatureSlot').append(document.getElementById('homeShowcase'));
+document.getElementById('homeAgendaSlot').append(document.getElementById('homeAgenda'));
+document.querySelector('.showcase-skip').href='#homePlatforms';document.querySelector('.showcase-skip').textContent='Elige plataforma ↓';
+const homeButton=document.createElement('button');homeButton.type='button';homeButton.className='home-nav-button';homeButton.innerHTML='<span aria-hidden="true">⌂</span><span>Inicio</span>';homeButton.addEventListener('click',()=>showRadarHome());document.querySelector('[data-ecosystem]').parentElement.prepend(homeButton);
+let homeNewsLoaded=0;
+function showRadarHome(updateURL=true){
+ cancelCatalogRequest();cancelSuggestions();if(typeof leaveIndexedCatalog==='function')leaveIndexedCatalog();activeChip='top';currentSearchQuery='';predictiveSearchInput.value='';clearSearchBtn.classList.add('hidden-el');
+ document.documentElement.dataset.view='home';document.documentElement.dataset.platform='home';document.querySelectorAll('.plat-pill').forEach(b=>{b.classList.remove('active-pc','active-xbox','active-ps','active-switch');});
+ if(updateURL)history.pushState({radarView:'home'},'',location.pathname);
+ showHomeSearch('');document.dispatchEvent(new CustomEvent('radarplay:context'));window.scrollTo({top:0,behavior:'auto'});void loadHomeNews();
+}
+function leaveRadarHome(platform){
+ const wasHome=document.documentElement.dataset.view==='home';document.documentElement.dataset.view='catalog';
+ if(wasHome&&new URLSearchParams(location.search).get('plataforma')!==platform)history.pushState({radarView:'catalog'},'','/?plataforma='+platform);
+}
+function showHomeSearch(query){
+ clearSearchBtn.classList.toggle('hidden-el',!query);const root=document.getElementById('homeSearchChoices');root.replaceChildren();root.hidden=query.trim().length<2;if(root.hidden)return;
+ const title=document.createElement('h2');title.textContent='¿Dónde quieres jugar «'+query.trim()+'»?';root.append(title);const choices=document.createElement('div');
+ for(const [p,name]of Object.entries(homeNames)){const a=document.createElement('a');a.href='/?'+new URLSearchParams({plataforma:p,buscar:query.trim()});a.textContent=name+' →';a.className='home-'+p;choices.append(a);}root.append(choices);
+}
+async function loadHomeNews(){if(Date.now()-homeNewsLoaded<300000)return;homeNewsLoaded=Date.now();const root=document.getElementById('homeNewsList');try{
+ const data=await requestJSON('/api/current-news',{ttl:300000,timeout:20000});const gaming=q=>!q.sourceKind||q.sourceKind==='official'||q.gameTitle||/videojueg|\bjuegos?\b|gaming|game pass|playstation|nintendo|xbox|steam|epic games|game awards|cyberpunk|rockstar|ubisoft|capcom|square enix|baldur|elden ring|fortnite|minecraft|pokemon|pokémon/i.test(q.title);const seen=new Set();const rows=(data.items||[]).filter(gaming).filter(q=>{const key=q.title.toLocaleLowerCase().trim();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,6);root.replaceChildren();
+ for(const q of rows){const href=safeURL(q.url);if(!href)continue;const a=document.createElement('a');a.className='home-news-item';a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+ const image=safeURL(q.image);if(image){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';img.decoding='async';img.onerror=()=>img.remove();a.append(img);}const copy=document.createElement('span'),meta=document.createElement('small'),title=document.createElement('strong');meta.textContent=[q.source,({release:'Lanzamientos',subscription:'Suscripciones',free:'Gratis',deal:'Ofertas',update:'Actualizaciones',rumor:'Rumor',hardware:'Hardware',dlc:'DLC',event:'Eventos'})[q.category]||'Actualidad',q.publishedAt?new Date(q.publishedAt).toLocaleDateString('es-MX',{day:'numeric',month:'short'}):''].filter(Boolean).join(' · ');title.textContent=q.title;copy.append(meta,title);a.append(copy);root.append(a);}
+ if(!root.children.length)root.innerHTML='<a href="/novedades#actualidad">Explora las noticias y sus fuentes →</a>';
+ }catch{homeNewsLoaded=0;root.innerHTML='<a href="/novedades#actualidad">Ver las últimas noticias →</a>';}}
+document.getElementById('homeWishlist').addEventListener('click',()=>document.querySelector('[data-ui-click="open-wishlist-drawer"]')?.click());
+homeNode.querySelectorAll('[data-home-platform]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();selectEcosystem(a.dataset.homePlatform);}));
+window.addEventListener('popstate',()=>{const p=new URLSearchParams(location.search),platform=p.get('plataforma');if(Object.hasOwn(homeNames,platform))selectEcosystem(platform,p.get('buscar')||'');else showRadarHome(false);});
