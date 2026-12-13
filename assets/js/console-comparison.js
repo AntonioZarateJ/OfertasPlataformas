@@ -18,7 +18,7 @@ function addOnSection(items,platform=activeEcosystem,region=currentRegion) {
 }
 function selectedProductCard(item,quote,platform,region) {
  const q={...item,...quote};
- if(!Number.isFinite(q.price)||!q.currency)return '';
+ if(!Number.isFinite(q.price)||!q.currency)return '<section class="selected-product"><div><h3>'+escapeHTML(q.title)+'</h3><p>Precio regional pendiente de confirmar en '+escapeHTML(q.store)+'.</p><a href="'+escapeHTML(safeURL(q.url))+'" target="_blank" rel="noopener noreferrer">Consultar en la tienda ↗</a></div></section>';
  const discount=Number.isFinite(q.regular)&&q.regular>q.price?Math.round((1-q.price/q.regular)*100):0;
  return `<section class="selected-product"><img src="${escapeHTML(safeURL(q.image||item.image||item.thumb)||'/assets/brand/radarplay.svg')}" alt="" loading="lazy" decoding="async"><div class="selected-product-copy"><span class="selected-product-label"><i class="${ECOSYSTEM_META[platform].icon}" aria-hidden="true"></i> ${escapeHTML(ECOSYSTEM_META[platform].name)} · ${escapeHTML(purchaseRegions[region][0])}</span><h3>${escapeHTML(q.title)}</h3><p>${escapeHTML(q.edition||'Edición seleccionada')} · ${merchantData.brandHTML(q.store)}</p><div class="selected-product-price">${discount?`<del>${escapeHTML(nativeMoney(q.regular,q.currency))}</del><span>−${discount}%</span>`:''}<strong>${escapeHTML(nativeMoney(q.price,q.currency))}</strong></div>${purchaseDetails.factsHTML(q,platform,region)}<a class="edition-detail-link selected-detail-link" href="${escapeHTML(productPagePath(q,platform,region))}">Ver ficha y comparar →</a><small>${quote?'Precio consultado en esta ficha':'Último precio consultado; confirma la disponibilidad en la tienda'}</small><a href="${escapeHTML(safeURL(q.url))}" target="_blank" rel="noopener noreferrer">Ver en la tienda ↗</a></div></section>`;
 }
@@ -48,7 +48,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
   const data=resolved||await requestJSON('/api/console-comparison?'+params,{signal:controller.signal,timeout:18000});
   if(controller.signal.aborted)return;
   comparisonData=data;
-  const format=q=>new Intl.NumberFormat('es-MX',{style:'currency',currency:q.currency}).format(q.price)+' '+q.currency;
+  const format=q=>new Intl.NumberFormat('es-MX',{style:'currency',currency:q.currency,currencyDisplay:'narrowSymbol'}).format(q.price)+' '+q.currency;
   const row=q=>{
    const report = priceReportPath({title:q.title, platform:ECOSYSTEM_META[data.platform].name, edition:q.edition, store:q.store,
     region:purchaseRegions[data.region][0], currency:q.currency, price:format(q), link:safeURL(q.url)});
@@ -91,7 +91,7 @@ async function openConsoleComparison(item,platform=activeEcosystem,region=curren
    document.querySelector('.comparison-heading>div').appendChild(jump);
   }
   const fresh=data.offers.find(q=>String(q.id)===String(item.id)&&q.store===item.store&&q.currency===item.currency);
-  addConsoleSaveControls(content,{...item,...fresh,checkedAt:fresh?data.checkedAt:item.checkedAt},platform,region);
+  if(Number.isFinite((fresh||item).price))addConsoleSaveControls(content,{...item,...fresh,checkedAt:fresh?data.checkedAt:item.checkedAt},platform,region);
  }catch(error){if(!controller.signal.aborted){content.innerHTML='<p class="comparison-state">No se pudo completar la comparación.</p><button class="console-compare" type="button" id="retryComparison">Reintentar</button>';document.getElementById('retryComparison').onclick=()=>openConsoleComparison(item,platform,region);}}
 }
 document.getElementById('consoleComparison').addEventListener('cancel',()=>comparisonController?.abort());

@@ -20,7 +20,7 @@ function steamSearchItems(html,region){
   const image=block.match(/<img[^>]+src="(https:\/\/[^"]+)"/)?.[1]?.replaceAll('&amp;','&')||'';
   rows.push({id,title,price,regular:regular>=price?regular:price,currency:currencies[region],discount:regular>price?Math.round((1-price/regular)*100):0,
    image,imageAlternatives:[`https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`],url:`https://store.steampowered.com/app/${id}/?cc=${region.toLowerCase()}`,
-   edition:'PC · Steam',store:'Steam',kind:'official',productType:'game'});
+   edition:'PC · Steam',store:'Steam',kind:'official',productType:/digital deluxe upgrade|\b(?:dlc|season pass|expansion pass)\b/i.test(title)?'addon':'game',requiresBaseGame:/digital deluxe upgrade|\b(?:dlc|season pass|expansion pass)\b/i.test(title)});
  }
  return [...new Map(rows.map(row=>[row.id,row])).values()];
 }

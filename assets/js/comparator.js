@@ -2,6 +2,7 @@
         let modalGeneration = 0;
         const modalLoadingTemplate = modalLoading.innerHTML;
         async function openAnalyticalModal(dealItem) {
+            if(dealItem.gameID)return openRegionalPCComparison(dealItem);
             dealItem = {...dealItem};
             modalController?.abort();
             const controller = new AbortController();
@@ -160,4 +161,12 @@ async function loadPCEditions(game,signal,generation){
   }
   if(modalLoading.querySelector('[data-detail-error]'))modalLoading.appendChild(panel);
  }catch(error){if(!signal.aborted)panel.innerHTML='<h3>Versiones y paquetes de PC</h3><p class="comparison-note">No se pudieron confirmar otras versiones en Steam en esta consulta.</p>';}
+}
+
+async function openRegionalPCComparison(item){
+ comparisonController?.abort();const controller=new AbortController();comparisonController=controller;
+ const modal=document.getElementById('consoleComparison'),content=document.getElementById('consoleComparisonBody'),region=currentRegion;
+ document.getElementById('consoleComparisonTitle').textContent=item.title;document.querySelector('.comparison-heading>div>p').textContent='PC · '+purchaseRegions[region][0]+' · COMPARAR PRECIOS';document.querySelector('.comparison-poster')?.remove();document.querySelector('.edition-jump')?.remove();modal.dataset.platform='pc';if(!modal.open)modal.showModal();document.documentElement.classList.add('console-modal-open');content.innerHTML='<p class="comparison-state" role="status">Consultando precios y disponibilidad para tu región…</p>';
+ try{const path=productPagePath(item,'pc',region),data=await requestJSON('/api/product-detail?'+new URLSearchParams({path}),{signal:controller.signal,timeout:22000});if(controller.signal.aborted||region!==currentRegion)return;await openConsoleComparison(data.selected,'pc',region,{...data,title:data.selected.title});}
+ catch(error){if(!controller.signal.aborted)content.innerHTML='<p class="comparison-state">No pudimos confirmar los precios regionales. Cierra y vuelve a intentarlo.</p>';}
 }

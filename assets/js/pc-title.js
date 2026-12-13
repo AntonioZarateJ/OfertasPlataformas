@@ -9,7 +9,7 @@
   return (title||original).replace(/\bDragon\s+Ball\s+Fighter\s+Z\b/ig,'Dragon Ball FighterZ');
  }
  function titleType(title){
-  if(/\b(?:dlc|season\s+pass|fighterz?\s+pass|upgrade\s+pack|expansion\s+pass)\b/i.test(title))return 'addon';
+  if(/\b(?:dlc|digital\s+deluxe\s+upgrade|season\s+pass|fighterz?\s+pass|upgrade\s+pack|expansion\s+pass)\b/i.test(title))return 'addon';
   if(/\b(?:bundle|lote)\b/i.test(title))return 'bundle';
   if(/\b(?:edition|edici[oó]n|deluxe|ultimate|premium)\b/i.test(title))return 'edition';
   return 'unknown';

@@ -1,5 +1,5 @@
 (function(root){
- const stores={'Steam':'steam','Xbox Store':'xbox','PlayStation Store':'playstation','Nintendo eShop':'nintendo','Eneba':'eneba'};
+ const stores={'Steam':'steam','Epic Games Store':'epic','Epic Games':'epic','Xbox Store':'xbox','PlayStation Store':'playstation','Nintendo eShop':'nintendo','Eneba':'eneba'};
  const slug=title=>String(title||'juego').normalize('NFD').replace(/[\u0300-\u036f™®]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,140)||'juego';
  function productPagePath(q,platform='pc',region='MX'){
   if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region))return '';

@@ -19,8 +19,7 @@ async function openSharedProduct(path){
  try{
   const data=await requestJSON('/api/product-detail?'+new URLSearchParams({path}),{timeout:18000}),q=data.selected;
   if(!q||data.platform!==activeEcosystem||data.region!==currentRegion)return;
-  if(data.reference&&q.gameID){await openAnalyticalModal({...q,gameID:q.gameID,storeID:q.storeID,steamAppID:q.steamAppID,salePrice:q.price,normalPrice:q.regular||q.price});}
-  else await openConsoleComparison(q,data.platform,data.region,data);
+  await openConsoleComparison(q,data.platform,data.region,data);
  }catch{showToast('No se pudo abrir la edición. Puedes buscarla en el catálogo.');}
 }
 function mountPurchaseOfferTools(container,offers,render,currency){
