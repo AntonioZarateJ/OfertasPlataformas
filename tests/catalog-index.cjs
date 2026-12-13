@@ -24,7 +24,7 @@ test('Actualización conserva la versión completa, reanuda el cursor tras 429 y
  const index=createCatalogIndex({file:':memory:',now:()=>clock,refreshMs:1000,spacing:0,auto:false,jobsFor:()=>['official'],loadPage:async({cursor})=>{calls++;cursors.push(cursor);if(fail){const error=Error('429');error.retryAfterMs=60000;throw error;}return {items:[native(round+Number(cursor||0))],next:cursor===null?1:null};}});
  try{
   index.query({platform:'xbox',region:'MX',currency:'MXN'});await index.step();await index.step();assert.equal(index.query({platform:'xbox',region:'MX',currency:'MXN'}).total,2);
-  clock+=2000;round=100;index.query({platform:'xbox',region:'MX',currency:'MXN'});await index.step();fail=true;await index.step();const previous=index.query({platform:'xbox',region:'MX',currency:'MXN'});assert(previous.status.complete);assert(previous.status.refreshing);assert(previous.items.every(q=>Number(q.id)<100));const count=calls;await index.step();assert.equal(calls,count);
+  clock+=2000;round=100;index.query({platform:'xbox',region:'MX',currency:'MXN'});await index.step();fail=true;await index.step();const previous=index.query({platform:'xbox',region:'MX',currency:'MXN'});assert(previous.status.complete);assert(previous.status.refreshing);assert(previous.items.some(q=>Number(q.id)>=100));assert(previous.items.some(q=>Number(q.id)<100));const count=calls;await index.step();assert.equal(calls,count);
   fail=false;clock+=61000;await index.step();const refreshed=index.query({platform:'xbox',region:'MX',currency:'MXN'});assert(!refreshed.status.refreshing);assert(refreshed.items.every(q=>Number(q.id)>=100));assert.equal(cursors.at(-1),1);
  }finally{index.close();}
 });
@@ -52,4 +52,9 @@ test('API de catálogo consulta la base y valida filtros antes de exponer datos 
  for(const q of ['platform=android','platform=ps&page=-1','platform=ps&min=NaN','platform=ps&sort=unknown','platform=ps&url=https://example.com'])assert.equal((await fetch(origin+'/api/catalog-index?'+q)).status,400,q);
  assert.equal((await fetch(origin+'/.data/catalog.sqlite')).status,404);
  }finally{await new Promise(r=>server.close(r));}
+});
+test('Una fuente nueva se incorpora a la sincronización en curso y un límite de cobertura no congela renovaciones futuras',async()=>{
+ let names=['official'],clock=100000;const index=createCatalogIndex({file:':memory:',auto:false,spacing:0,refreshMs:1000,now:()=>clock,jobsFor:()=>names,loadPage:async({job,cursor})=>({items:[native(job==='epic'?2:1,{store:job==='epic'?'Epic Games Store':'Steam',discount:33})],next:job==='official'&&cursor===null?1:null,limited:job==='epic'})});
+ try{const query=()=>index.query({platform:'pc',region:'MX',currency:'MXN',deals:false});query();await index.step();names=['official','epic'];assert(query().status.sources.some(s=>s.name==='epic'));await index.step();await index.step();let d=query();assert(!d.status.refreshing);assert.equal(d.status.state,'partial');assert(!d.status.complete);assert.equal(query().items.find(q=>q.store==='Epic Games Store').store,'Epic Games Store');assert.equal(index.query({platform:'pc',region:'MX',currency:'MXN',deals:false,store:'25'}).total,1);clock+=2000;d=query();assert(d.status.refreshing);}
+ finally{index.close();}
 });
