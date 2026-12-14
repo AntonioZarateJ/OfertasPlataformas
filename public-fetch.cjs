@@ -1,5 +1,5 @@
 const allowedHosts = new Set([
-    'store-site-backend-static.ak.epicgames.com','www.gog.com','freebies.indiegala.com','www.epicdb.org','api.egdata.app','store-content.ak.epicgames.com','news.xbox.com','blog.es.playstation.com','vandal.elespanol.com',
+    'store-site-backend-static.ak.epicgames.com','www.gog.com','freebies.indiegala.com','www.minecraft.net','www.epicdb.org','api.egdata.app','store-content.ak.epicgames.com','news.xbox.com','blog.es.playstation.com','vandal.elespanol.com',
     'www.vidaextra.com','www.3djuegos.com','www.pcgamer.com',
     'www.playstation.com','catalog.gamepass.com','displaycatalog.mp.microsoft.com','www.amazongamestudios.com',
     'www.cheapshark.com', 'store.steampowered.com', 'open.er-api.com', 'www.gamerpower.com', 'www.freetogame.com',

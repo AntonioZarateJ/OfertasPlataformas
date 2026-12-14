@@ -1,4 +1,4 @@
-const homeNames={pc:'PC · Steam / Epic',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'};
+const homeNames={pc:'PC Gaming',xbox:'Xbox',ps:'PlayStation',switch:'Nintendo Switch'};
 const homeIcons={pc:'fa-brands fa-steam',xbox:'fa-brands fa-xbox',ps:'fa-brands fa-playstation',switch:'fa-solid fa-gamepad'};
 const homeNode=document.createElement('section');homeNode.id='radarHome';homeNode.setAttribute('aria-label','Inicio de RadarPlay');
 homeNode.innerHTML=`<div class="home-intro"><div><span class="home-kicker">TU PRÓXIMA PARTIDA EMPIEZA AQUÍ</span><h1>Todo tu mundo gamer.<br><em>En un solo radar.</em></h1><p>Descubre juegos, compara precios y encuentra tu próxima aventura.</p></div><a class="home-orbit-link" href="/radar-mexico"><span class="home-radar-screen" aria-hidden="true"><span class="home-radar-sweep"></span><i></i><i></i><i></i></span><span class="home-radar-copy"><small>DESCUBRE TU PRÓXIMA PARTIDA</small><strong>Radar de México <b>↗</b></strong><span>Una selección para explorar hoy</span></span></a></div>

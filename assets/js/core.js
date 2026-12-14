@@ -56,7 +56,7 @@
 
         const ECOSYSTEM_META = {
             pc: {
-                name: 'PC (Steam / Epic)',
+                name: 'PC Gaming',
                 shortBadge: 'PC Digital',
                 icon: 'fa-brands fa-steam',
                 colorClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',

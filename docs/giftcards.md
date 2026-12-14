@@ -33,7 +33,7 @@ Persistencia: tabla `commerce_snapshots`, claves `giftcards-v2|PAÍS`, en la mis
 de `CATALOG_DB_PATH`. No se necesitan variables, credenciales ni discos nuevos.
 El catálogo se construye progresivamente con consultas por marca/país, sin esperar
 el recorrido entero para mostrar resultados. La primera exploración parte de
-121 consultas acotadas; búsquedas solicitadas se priorizan, con un máximo de 140.
+194 consultas acotadas; búsquedas solicitadas se priorizan, con un máximo de 300.
 Las consultas, filtros y cambios de divisa reutilizan el conjunto por país. Las
 cotizaciones se revisan cada treinta minutos para ámbitos activos. Las guardadas
 que no pudieron renovarse se identifican y se retiran después de seis horas.
@@ -56,3 +56,30 @@ Verificación: `tests/giftcards.cjs`, `tests/home-hub.cjs` y
 consultas reales se hicieron sin iniciar sesión ni comprar tarjetas.
 
 Rama local: `feat/giftcards`. Revisar en local antes de integrar a main.
+
+## Ampliación visual y de cobertura
+
+El catálogo reconoce 11 departamentos y más marcas de comercio, moda, hogar,
+alimentación, viajes, telefonía y prepago. El filtro de departamento y las marcas
+permiten buscar en las mismas fuentes conectadas; solo se publican ofertas con
+precio y canje compatibles, sin rellenar categorías con precios inventados.
+Las tarjetas conservan el degradado y muestran la portada del producto de la fuente.
+El comparador incluye opciones visuales de importe/plan, entrega y precio desde,
+portada seleccionada, tipo de tienda y compra en otra pestaña.
+
+Minecoins incorpora el catálogo oficial de Microsoft a partir de los identificadores
+publicados por Minecraft en `/webui/config.js`; consulta precios públicos por mercado
+en DisplayCatalog. Se comprueban compra disponible, moneda local, fechas y ausencia
+de requisitos de membresía. Los paquetes de 320 y 330 monedas son distintos.
+Los códigos Bedrock se agrupan por cantidad y compatibilidad; Nintendo y Tokens de
+PlayStation permanecen separados. Se reconocen `game_points` de Eneba, monedas
+in-game de K4G y los nombres `Minecoins Pack: 1720 Coins`.
+
+La comparación abierta se actualiza al terminar consultas de fondo; la selección
+conserva su enlace y el historial. Las búsquedas por marca se comparten por país.
+G2A sigue respondiendo HTTP 403: no se incorporan precios sin verificar ni se cuenta
+como tienda integrada. Las tarjetas financieras requieren país explícito y muestran
+condiciones de emisor, comisiones y verificación; no se promete aceptación universal.
+
+La etiqueta general de la plataforma PC pasa a **PC Gaming**; las referencias a
+Steam y Epic se conservan cuando identifican una tienda o una activación concreta.
