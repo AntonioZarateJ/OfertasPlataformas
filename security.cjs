@@ -11,6 +11,7 @@ const parameters = {
     '/api/steam-prices': ['appids', 'region'],
     '/api/pc-search':['q','region'],
     '/api/access-catalog':['platform','region'],
+    '/api/free-promotions':['platform','region'],
     '/api/product-detail':['path'],
     '/api/showcase-featured':['platform','region'],
     '/api/catalog-index':['platform','region','deals','page','size','q','source','store','type','genre','rating','min','max','discountMin','discountMax','sort','currency'],

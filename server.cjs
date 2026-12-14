@@ -1,3 +1,4 @@
+const {createFreePromotions}=require('./free-promotions.cjs');
 const {createEpicCatalog}=require('./epic-catalog.cjs');
 const {mergePCQuotes}=require('./pc-regional-quotes.cjs');
 const {createPCRetailerOffers}=require('./pc-retailer-offers.cjs');
@@ -78,6 +79,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const cheapsharkFetch=createCheapSharkClient(fetchImpl);
     const pending = new Map();
     const fanatical=createFanaticalFeed({...fanaticalOptions,fetchImpl:directFetch});
+    const freePromotions=createFreePromotions({fetchImpl,snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null});
     const epic=createEpicCatalog({fetchImpl,snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null});
     const baseIndexProvider=createIndexProviders({cheapsharkFetch,consoleCatalog,steamCatalog});
     const catalogIndex=indexService||createCatalogIndex({...indexOptions,jobsFor:platform=>[...(platform==='pc'?['cheapshark','steam','epic','partners']:['official','external','partners']),...(fanatical.configured?['fanatical']:[])],loadPage:async args=>args.job==='epic'?epic.page(args):args.job==='partners'?(args.q?{...await partnerSearch(args.platform,args.region,args.q),next:null}:{items:[],next:null}):args.job==='fanatical'?(args.q?{...await fanatical.search(args.platform,args.region,args.q),next:null}:fanatical.page(args)):baseIndexProvider(args)});
@@ -167,12 +169,17 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/coupons','/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/free-promotions','/api/coupons','/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
             if(url.pathname==='/api/coupons'){reply(res,200,await couponCatalog.get(url.searchParams.get('region')||'MX',url.searchParams.get('platform')||'all'));return;}
             if(url.pathname==='/api/commerce-config'){reply(res,200,{coupons:couponList(),alerts:{enabled:priceAlerts.ready}});return;}
+            if(url.pathname==='/api/free-promotions'){
+                const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
+                if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválida'});return;}
+                res.setHeader('Cache-Control','no-cache');reply(res,200,await freePromotions.get(platform,region));return;
+            }
             if(url.pathname==='/api/access-catalog'){
                 const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
                 if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválida'});return;}
@@ -383,7 +390,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();void fanatical.close();storeOffers.close();epic.close();void couponUpdater?.close();});
+    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){freePromotions.start();accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();freePromotions.close();void fanatical.close();storeOffers.close();epic.close();void couponUpdater?.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }
