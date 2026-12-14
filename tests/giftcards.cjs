@@ -42,3 +42,14 @@ test('Minecoins conserva cantidades y reconoce nombres y tipos de varias tiendas
 test('Paquetes oficiales validan compra, mercado, fechas y moneda local sin cambiar la cantidad',()=>{
  const {officialMinecoins,coinProducts}=require('../official-minecoins.cjs');const packs=coinProducts("'9NHGX9G9JF1X': { 'productName': 'Coin_320' }");assert.equal(packs[0].amount,320);const availability={Actions:['Purchase'],Markets:['MX'],OrderManagementData:{Price:{CurrencyCode:'MXN',ListPrice:41.49}},Conditions:{StartDate:'2026-12-01T00:00:00Z',EndDate:'2027-01-01T00:00:00Z'}};function data(a){return {Products:[{ProductId:packs[0].id,LocalizedProperties:[{Images:[{Uri:'//store-images.s-microsoft.com/image/card'}]}],DisplaySkuAvailabilities:[{Sku:{Properties:{}},Availabilities:[a]}]}]};}const a=officialMinecoins(data(availability),packs,'MX',now);assert.equal(a[0].units,'320 Minecoins');assert.equal(a[0].currency,'MXN');assert.equal(a[0].price,41.49);assert.equal(a[0].image,'https://store-images.s-microsoft.com/image/card');for(const bad of [{...availability,Markets:['US']},{...availability,Actions:['Redeem']},{...availability,OrderManagementData:{Price:{CurrencyCode:'USD',ListPrice:2}}},{...availability,Conditions:{EndDate:'2026-01-01'}},{...availability,Conditions:{RequiredEntitlements:['subscriber']}}])assert.equal(officialMinecoins(data(bad),packs,'MX',now).length,0);
 });
+
+
+test('La fuente mexicana solo compara importes individuales comprables del mercado seleccionado',async()=>{
+ const {loadMexicoCard}=require('../giftcard-mexico-store.cjs');
+ const schema={"@type":"Product",offers:{priceCurrency:'USD',availability:'https://schema.org/InStock'}};
+ const page=(country,disabled='')=>`<script type="application/ld+json">${JSON.stringify(schema)}</script><section aria-label="Pedido"><button aria-label="País de uso: ${country}"></button><label><input name="face"><span>300 MXN</span><span class="text-subtle">$12.21</span></label><label><input name="face" disabled><span>500 MXN</span><span class="text-subtle">$20.00</span></label><button class="disabled:cursor-not-allowed" ${disabled}>Agregar al carrito</button><p>Los pedidos comienzan en $40. Añade más tarjetas.</p></section>`;
+ const rows=await loadMexicoCard(async()=>page('México'),'liverpool',now);
+ assert.equal(rows.length,1);assert.equal(rows[0].faceValue,300);assert.equal(rows[0].faceCurrency,'MXN');assert.equal(rows[0].price,12.21);assert.equal(rows[0].payment,'Criptomonedas');assert.equal(rows[0].minimumOrder,40);
+ assert.equal((await loadMexicoCard(async()=>page('Estados Unidos'),'liverpool',now)).length,0);
+ assert.equal((await loadMexicoCard(async()=>page('México','disabled'),'liverpool',now)).length,0);
+});

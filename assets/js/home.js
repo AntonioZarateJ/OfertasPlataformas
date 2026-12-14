@@ -5,7 +5,17 @@ homeNode.innerHTML=`<div class="home-intro"><div><span class="home-kicker">TU PR
 <nav id="homePlatforms" class="home-platforms" aria-label="Elige tu plataforma">${Object.entries(homeNames).map(([p,name])=>`<a href="/?plataforma=${p}" data-home-platform="${p}" class="home-platform home-${p}"><i class="${homeIcons[p]}" aria-hidden="true"></i><span><strong>${name}</strong><small>Ofertas y catálogo</small></span><b aria-hidden="true">↗</b></a>`).join('')}</nav>
 <section id="homeSearchChoices" class="home-search-choices" hidden aria-live="polite"></section>
 <div id="homeFeatureSlot"></div>
-<nav class="home-destinations" aria-label="Explora RadarPlay"><a href="#homeFreePlatforms" class="home-tile home-free"><span>🎁</span><strong>Más formas de jugar</strong><p>Regalos para conservar, free-to-play, pruebas y acceso con suscripción.</p><b>Explorar juegos gratis →</b></a><a href="/suscripciones" class="home-tile home-plans"><span>🎟️</span><strong>Elige tu próximo pase</strong><p>Game Pass, PlayStation Plus y Nintendo Switch Online. Compara lo que incluyen.</p><b>Ver planes y saldo →</b></a><a href="/giftcards" class="home-tile home-giftcards"><span>🎁</span><strong>Saldo para tu próxima partida</strong><p>Giftcards, códigos de suscripción y monedas de juegos. Elige país y compara.</p><b>Explorar giftcards →</b></a><a href="/cupones" class="home-tile home-coupons"><span>🏷️</span><strong>Un extra para ahorrar</strong><p>Códigos, condiciones y fechas. Revisa qué cupón aplica a tu compra.</p><b>Explorar cupones →</b></a></nav>
+<nav class="home-destinations" aria-label="Explora RadarPlay"><a href="#homeFreePlatforms" class="home-tile home-free"><span>🎁</span><strong>Más formas de jugar</strong><p>Regalos para conservar, free-to-play, pruebas y acceso con suscripción.</p><b>Explorar juegos gratis →</b></a><a href="/suscripciones" class="home-tile home-plans"><span>🎟️</span><strong>Elige tu próximo pase</strong><p>Game Pass, PlayStation Plus y Nintendo Switch Online. Compara lo que incluyen.</p><b>Ver planes y saldo →</b></a><a href="/cupones" class="home-tile home-coupons"><span>🏷️</span><strong>Un extra para ahorrar</strong><p>Códigos, condiciones y fechas. Revisa qué cupón aplica a tu compra.</p><b>Explorar cupones →</b></a></nav>
+<section class="home-gift-preview google-anno-skip" aria-labelledby="homeGiftTitle">
+ <div class="home-gift-copy"><span class="home-gift-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+ <h2 id="homeGiftTitle">Giftcards para regalar y recargar</h2><p>Compara precios de saldo, suscripciones y monedas. Revisa el importe y el país de canje antes de comprar.</p>
+ <a id="homeGiftLink" href="/giftcards">Explorar giftcards <span aria-hidden="true">→</span></a></div>
+ <div id="homeGiftPicks" class="home-gift-picks" aria-label="Vista previa del catálogo">
+  <a href="/giftcards?tipo=giftcard"><i class="fa-solid fa-wallet" aria-hidden="true"></i><strong>Saldo y tarjetas</strong></a>
+  <a href="/giftcards?tipo=subscription"><i class="fa-solid fa-ticket" aria-hidden="true"></i><strong>Suscripciones</strong></a>
+  <a href="/giftcards?tipo=ingame"><i class="fa-solid fa-coins" aria-hidden="true"></i><strong>Monedas de juegos</strong></a>
+ </div>
+</section>
 <section id="homeFreePlatforms" class="home-free-hub" aria-label="Juegos gratis por plataforma"><div class="home-free-heading"><span class="home-gift" aria-hidden="true">🎁</span><div><span class="home-kicker">TU SIGUIENTE PARTIDA PUEDE EMPEZAR AQUÍ</span><h2>Descubre qué puedes jugar hoy</h2><p>Para conservar · Free-to-play · Pruebas · Con suscripción</p></div></div><nav class="home-free-platforms" aria-label="Elige plataforma para juegos gratis">${Object.entries(homeNames).map(([p,name])=>`<a class="home-${p}" href="/?plataforma=${p}&amp;gratis=1"><i class="${homeIcons[p]}" aria-hidden="true"></i><span><strong>${name}</strong><small>Explorar gratis y acceso incluido</small></span><b>→</b></a>`).join('')}</nav><small class="home-free-note">Cada juego indica sus condiciones: una suscripción de pago no es un regalo.</small></section><div class="home-editorial"><section class="home-news"><div class="home-section-title"><div><span class="home-kicker">LO QUE SE MUEVE</span><h2>Actualidad en tu radar</h2></div><a href="/novedades#actualidad">Todas las noticias ↗</a></div><div id="homeNewsList" role="status"><p class="home-placeholder">Consultando las últimas publicaciones…</p></div></section><aside class="home-side"><a href="/tiendas"><span>🏪</span><strong>Conoce dónde compras</strong><p>Tiendas oficiales y mercados externos, activación y región.</p><b>Explorar tiendas →</b></a><button type="button" id="homeWishlist"><span>♥</span><strong>Que no se te escape</strong><p>Guarda tus favoritos y vuelve a comparar sus precios.</p><b>Abrir mi wishlist →</b></button></aside></div><div id="homeAgendaSlot"></div>
 <div class="home-how"><span>01 <strong>Elige tu plataforma</strong></span><span>02 <strong>Compara opciones</strong></span><span>03 <strong>Compra en la tienda</strong></span></div>`;
 document.querySelector('main').prepend(homeNode);
@@ -43,3 +53,55 @@ async function loadHomeNews(){if(Date.now()-homeNewsLoaded<300000)return;homeNew
 document.getElementById('homeWishlist').addEventListener('click',()=>document.querySelector('[data-ui-click="open-wishlist-drawer"]')?.click());
 homeNode.querySelectorAll('[data-home-platform]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();selectEcosystem(a.dataset.homePlatform);}));
 window.addEventListener('popstate',()=>{const p=new URLSearchParams(location.search),platform=p.get('plataforma');if(Object.hasOwn(homeNames,platform))selectEcosystem(platform,p.get('buscar')||'');else{showRadarHome(false);const query=p.get('buscar');if(query){predictiveSearchInput.value=query;void submitHomeSearch(query,{updateURL:false,scroll:false});}}});
+
+const homeGiftPicks=document.getElementById('homeGiftPicks');
+const homeGiftFallback=[...homeGiftPicks.children].map(link=>link.cloneNode(true));
+let homeGiftVisible=false,homeGiftScope='',homeGiftRequest=0;
+async function loadHomeGiftcards(){
+ if(!homeGiftVisible||document.documentElement.dataset.view!=='home')return;
+ const region=currentRegion,currency=currentCurrency;
+ const scope=region+'|'+currency;
+ if(scope===homeGiftScope)return;
+ homeGiftScope=scope;
+ const request=++homeGiftRequest;
+ const params=new URLSearchParams({region,moneda:currency});
+ document.getElementById('homeGiftLink').href='/giftcards?'+params;
+ const fallback=homeGiftFallback.map(link=>{
+  const copy=link.cloneNode(true),url=new URL(copy.href);
+  url.searchParams.set('region',region);url.searchParams.set('moneda',currency);
+  copy.href=url.pathname+url.search;return copy;
+ });
+ homeGiftPicks.replaceChildren(...fallback);
+ try{
+  const data=await requestJSON('/api/giftcards?'+new URLSearchParams({region,currency,preview:'1'}),{ttl:60000,timeout:5000});
+  if(request!==homeGiftRequest)return;
+  const rows=Array.isArray(data.items)?data.items:[];
+  const links=[];
+  const money=(value,currency)=>new Intl.NumberFormat('es-MX',{style:'currency',currency,currencyDisplay:'narrowSymbol'}).format(value)+' '+currency;
+  for(const row of rows.slice(0,3)){
+   if(!row.name||!row.brand||!Number.isFinite(row.price)||!safeURL(row.image))continue;
+   const link=document.createElement('a'),image=document.createElement('img'),name=document.createElement('strong'),detail=document.createElement('small'),price=document.createElement('b');
+   const target=new URLSearchParams({region,moneda:currency,marca:row.brand,tipo:row.type});
+   if(row.product){target.set('comparar',row.brand+'|'+row.type);target.set('producto',row.product);}
+   link.href='/giftcards?'+target+'#gcCatalog';
+   const art=document.createElement('span'),fallbackIcon=document.createElement('i');
+   art.className='home-gift-art';fallbackIcon.className='fa-solid '+({giftcard:'fa-wallet',subscription:'fa-ticket',ingame:'fa-coins'}[row.type]||'fa-gift');
+   fallbackIcon.setAttribute('aria-hidden','true');art.append(fallbackIcon);
+   image.alt='';image.decoding='async';image.onload=()=>fallbackIcon.remove();image.onerror=()=>image.remove();
+   image.src=safeURL(row.image);art.append(image);
+   name.textContent=row.name;
+   detail.textContent=row.units||[row.duration?.replace(/^1 meses$/,'1 mes'),row.tier].filter(Boolean).join(' · ')||(row.faceValue&&row.faceCurrency?money(row.faceValue,row.faceCurrency):'');
+   price.textContent=money(row.price,currency);
+   link.append(art,name,detail,price);links.push(link);
+  }
+  if(links.length)homeGiftPicks.replaceChildren(...links,...fallback.slice(0,3-links.length));
+  if(links.length<3)homeGiftScope='';
+ }catch{if(request===homeGiftRequest)homeGiftScope='';}
+}
+const homeGiftObserver=new IntersectionObserver(entries=>{
+ homeGiftVisible=entries[0].isIntersecting;
+ if(homeGiftVisible)void loadHomeGiftcards();
+},{rootMargin:'250px'});
+homeGiftObserver.observe(homeGiftPicks);
+document.addEventListener('radarplay:context',()=>void loadHomeGiftcards());
+document.addEventListener('radarplay:prices',()=>void loadHomeGiftcards());

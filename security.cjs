@@ -1,3 +1,4 @@
+const {brands:giftcardBrands}=require('./assets/js/giftcards-model.js');
 const net = require('node:net');
 
 const regions = ['MX', 'US', 'ES', 'GB', 'BR', 'JP'];
@@ -12,7 +13,7 @@ const parameters = {
     '/api/pc-search':['q','region'],
     '/api/access-catalog':['platform','region'],
     '/api/free-promotions':['platform','region'],
-    '/api/giftcards':['region','currency','q'],
+    '/api/giftcards':['region','currency','q','brand','type','preview'],
     '/api/product-detail':['path'],
     '/api/showcase-featured':['platform','region'],
     '/api/catalog-index':['platform','region','deals','page','size','q','source','store','type','genre','rating','min','max','discountMin','discountMax','sort','currency'],
@@ -26,7 +27,13 @@ function validInteger(value, min, max) {
 }
 function validateQuery(url) {
     if(url.pathname==='/api/coupons'&&url.searchParams.has('platform')&&!['all','pc','xbox','ps','switch'].includes(url.searchParams.get('platform')))return false;
-    if(url.pathname==='/api/giftcards'&&(url.searchParams.get('q')||'').length>80)return false;
+    if(url.pathname==='/api/giftcards'){
+        const {searchParams}=url;
+        if((searchParams.get('q')||'').length>80)return false;
+        if(searchParams.has('brand')&&!Object.hasOwn(giftcardBrands,searchParams.get('brand')))return false;
+        if(searchParams.has('type')&&!['giftcard','subscription','ingame'].includes(searchParams.get('type')))return false;
+        if(searchParams.has('preview')&&searchParams.get('preview')!=='1')return false;
+    }
     const allowed = parameters[url.pathname];
     if (!allowed) return false;
     const seen = new Set();
