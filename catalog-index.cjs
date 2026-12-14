@@ -13,7 +13,7 @@ function normalizeOffer(input,platform,region,job){
  const key=job+'|'+storeID+'|'+id,regular=Number(raw?input.normalPrice:input.regular),discount=Math.max(0,Math.min(100,Number(raw?input.savings:input.discount)||0));
  let item;
  if(raw){item={};for(const name of ['gameID','dealID','steamAppID','storeID','title','salePrice','normalPrice','savings','steamRatingPercent','steamRatingCount','metacriticScore','releaseDate','dealRating','variantType','productType','genres','requiresBaseGame'])if(input[name]!==undefined)item[name]=input[name];item.thumb=url(input.thumb);item.catalogKey=key;}
- else{item={};for(const name of ['id','title','store','price','regular','discount','currency','edition','productType','variantType','requiresBaseGame','kind','rating','ratingCount','seller','genres','activation','coupon','comparisonPrice','partner','sourcePrice','priceAsOf','priceProvider','stale'])if(input[name]!==undefined)item[name]=input[name];item.url=url(input.url);item.image=url(input.image);item.imageAlternatives=(Array.isArray(input.imageAlternatives)?input.imageAlternatives:[]).slice(0,4).map(url).filter(Boolean);if(!item.url)return null;item.catalogKey=key;}
+ else{item={};for(const name of ['id','title','store','price','regular','discount','currency','edition','productType','variantType','requiresBaseGame','kind','rating','ratingCount','seller','genres','activation','coupon','comparisonPrice','partner','sourcePrice','priceAsOf','priceProvider','priceValidUntil','priceSourceUrl','stale'])if(input[name]!==undefined)item[name]=input[name];item.url=url(input.url);item.image=url(input.image);item.imageAlternatives=(Array.isArray(input.imageAlternatives)?input.imageAlternatives:[]).slice(0,4).map(url).filter(Boolean);if(!item.url)return null;item.catalogKey=key;}
  item.priceCheckedAt=Date.now();if(JSON.stringify(item).length>14000)return null;
  return {key,item,title:model.key(item.title),store:storeID,source:raw?'official':input.kind==='external'?'external':'official',price,regular:Number.isFinite(regular)&&regular>=price?regular:null,currency,discount,type:model.kind(item),rating:model.rating(item),genres:model.genres(item).map(model.key)};
 }
@@ -89,6 +89,7 @@ function createCatalogIndex({file=process.env.CATALOG_DB_PATH||path.join(__dirna
   const clean={USD:1};for(const [c,r]of Object.entries(rates))if(currencies.includes(c)&&Number.isFinite(r)&&r>0)clean[c]=r;
   const where=['1=1'],args=[];if(platform==='pc')where.push("offer_key NOT LIKE 'cheapshark|1|%' AND offer_key NOT LIKE 'cheapshark|25|%'");
   const add=(sql,value)=>{where.push(sql);args.push(value);};
+  add("(json_extract(payload,'$.priceValidUntil') IS NULL OR json_extract(payload,'$.priceValidUntil')>?)",now());
   if(q)add('instr(title,?)>0',model.key(q));if(source!=='all')add('source=?',source);if(store!=='all')add('store=?',String(store));
   if(type!=='all')add(platform==='pc'&&type==='base'?"type IN (?, 'unknown')":'type=?',type);
   if(genre!=='all')add('EXISTS(SELECT 1 FROM json_each(genres) WHERE value=?)',model.key(genre));if(rating>0)add('rating>=?',rating);
