@@ -28,7 +28,12 @@ test('Página y filtros responden; comparar respeta el historial y los enlaces e
  const server=createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;
  try{assert.equal((await fetch(origin+'/api/giftcards?region=XX')).status,400);assert.equal((await fetch(origin+'/api/giftcards?region=MX&url=https://evil.test')).status,400);browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));const offer=s.normalize(raw(),'MX',now);const data={region:'MX',currency:'MXN',items:[{...offer,sourcePrice:{amount:190,currency:'MXN',converted:false},savings:10},{...offer,id:'two',store:'K4G',price:199,sourcePrice:{amount:199,currency:'MXN',converted:false},savings:1}],sources:[{name:'eneba',done:1,total:1,status:'ok'}],checkedAt:now,progress:{done:1,total:1},refreshing:false};
  await page.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin&&!u.pathname.startsWith('/api/'))return route.continue();if(u.pathname==='/api/giftcards')return route.fulfill({json:data});if(u.pathname.startsWith('/api/'))return route.fulfill({json:[]});return route.abort();});
- await page.goto(origin+'/giftcards');await expect(page.locator('.gc-card')).toHaveCount(1);await page.locator('[data-compare]').click();await expect(page.locator('#gcDialog')).toBeVisible();await expect(page.locator('.gc-offer')).toHaveCount(2);await expect(page.locator('[data-choice][aria-pressed=true]')).toHaveCount(1);await expect(page.locator('#gcDepartment option')).toHaveCount(12);await expect(page.locator('.gc-summary')).toContainText('200.00 MXN');await expect(page.locator('.gc-buy').first()).toHaveAttribute('target','_blank');data.items[0].price=188;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await expect(page.locator('.gc-selected')).toContainText('188.00 MXN');await page.goBack();await expect(page.locator('#gcDialog')).not.toBeVisible();await page.locator('.gc-extra summary').click();await page.locator('#gcMax').fill('185');await expect(page.locator('.gc-card')).toHaveCount(0);await page.locator('#gcMax').fill('195');await expect(page.locator('.gc-card')).toHaveCount(1);
+ await page.goto(origin+'/giftcards');await expect(page.locator('.gc-card')).toHaveCount(1);
+ const request=page.waitForRequest(r=>r.url().includes('department=fashion'));
+ await page.locator('#gcDepartment').selectOption('fashion');await request;
+ await expect(page.locator('.gc-empty')).toBeVisible();await expect(page.locator('.gc-skeleton')).toHaveCount(0);
+ await page.locator('#gcDepartment').selectOption('all');
+ await page.locator('[data-compare]').click();await expect(page.locator('#gcDialog')).toBeVisible();await expect(page.locator('.gc-offer')).toHaveCount(2);await expect(page.locator('[data-choice][aria-pressed=true]')).toHaveCount(1);await expect(page.locator('#gcDepartment option')).toHaveCount(12);await expect(page.locator('.gc-summary')).toContainText('200.00 MXN');await expect(page.locator('.gc-buy').first()).toHaveAttribute('target','_blank');data.items[0].price=188;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await expect(page.locator('.gc-selected')).toContainText('188.00 MXN');await page.goBack();await expect(page.locator('#gcDialog')).not.toBeVisible();await page.locator('.gc-extra summary').click();await page.locator('#gcMax').fill('185');await expect(page.locator('.gc-card')).toHaveCount(0);await page.locator('#gcMax').fill('195');await expect(page.locator('.gc-card')).toHaveCount(1);
  for(const width of [320,390,1366]){await page.setViewportSize({width,height:960});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);}await page.screenshot({path:'test-results/giftcards-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.locator('[data-compare]').click();await page.screenshot({path:'test-results/giftcards-mobile.png'});assert.deepEqual(errors,[]);
  await page.goto(origin+'/?plataforma=pc');for(const width of [320,390,1366]){await page.setViewportSize({width,height:960});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'header overflow '+width);}await expect(page.locator('.nav-giftcards-entry')).toBeVisible();
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
@@ -52,4 +57,34 @@ test('La fuente mexicana solo compara importes individuales comprables del merca
  assert.equal(rows.length,1);assert.equal(rows[0].faceValue,300);assert.equal(rows[0].faceCurrency,'MXN');assert.equal(rows[0].price,12.21);assert.equal(rows[0].payment,'Criptomonedas');assert.equal(rows[0].minimumOrder,40);
  assert.equal((await loadMexicoCard(async()=>page('Estados Unidos'),'liverpool',now)).length,0);
  assert.equal((await loadMexicoCard(async()=>page('México','disabled'),'liverpool',now)).length,0);
+});
+
+test('Eneba incluye recargas con saldo real y separa los planes de suscripciones verificadas',()=>{
+ const item={productType:'top_up',slug:'google-play-mx',stockAvailable:true,productRegions:['mexico'],
+  translations:{en_US:{name:'Google Play Gift Card 100 MXN Key MEXICO'}},lowestPrice:{MXN:10014},regionBlacklist:[]};
+ const offer=s.eneba({results:[{hits:[item]}]},'MX',now)[0];
+ assert.equal(offer.price,100.14);assert.equal(offer.faceValue,100);
+ assert.deepEqual(s.eneba({results:[{hits:[{...item,productRegions:['united-states']}]}]},'MX',now),[]);
+ const software=name=>({...item,productType:'software',translations:{en_US:{name}}});
+ const codes=s.eneba({results:[{hits:[software('Adobe Acrobat Standard 3 Months Subscription Key GLOBAL'),
+  software('Adobe Acrobat Pro 3 Months Subscription Key GLOBAL'),software('Adobe Express Premium 3 Months Trial GLOBAL')]}]},'MX',now);
+ assert.equal(codes.length,2);assert.notEqual(m.groupKey(codes[0]),m.groupKey(codes[1]));
+ assert.equal(m.classify('Duolingo Super Subscription 2 Month Key GLOBAL').brand,'duolingo');
+});
+test('Un filtro vacío da prioridad a su departamento y describe solo las consultas de esa selección',async()=>{
+ const snap=createCommerceSnapshots({file:':memory:'});
+ const fetched=[];
+ const svc=createGiftcards({snapshots:snap,now:()=>now,spacing:999999,fetchImpl:async input=>{
+  fetched.push(String(input));return String(input).includes('open.er-api')?Response.json({rates:{USD:1,MXN:20}}):new Response('',{status:503});
+ }});
+ try{
+  const all=await svc.get('MX');
+  const fashion=await svc.get('MX','MXN','',{department:'fashion'});
+  assert(fashion.scope.pending>0&&fashion.scope.pending<all.progress.total);
+  await svc.step();
+  assert(fetched.some(url=>url.startsWith('https://buygiftcards.cc/')||url.startsWith('https://xpass.codes/')||url.startsWith('https://www.hablax.com/')));
+  const partial=await svc.get('MX','MXN','',{department:'fashion'});
+  assert(partial.scope.pending<fashion.scope.pending);
+  assert(partial.scope.unavailable>0);
+ }finally{svc.close();}
 });
