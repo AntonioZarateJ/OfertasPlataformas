@@ -1,3 +1,5 @@
+const {renderGiftcardsPage}=require('./giftcards-page.cjs');
+const {createGiftcards}=require('./giftcards.cjs');
 const {createFreePromotions}=require('./free-promotions.cjs');
 const {createEpicCatalog}=require('./epic-catalog.cjs');
 const {mergePCQuotes}=require('./pc-regional-quotes.cjs');
@@ -68,6 +70,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
     const releases=createReleases(fetchImpl,{snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null,serveStale:resumeIndex});
     const currentNews=createCurrentNews(fetchImpl);
     const membershipOffers=createMembershipOffers(fetchImpl);
+    const giftcards=createGiftcards({fetchImpl,membershipOffers,snapshots:resumeIndex?createCommerceSnapshots({file:indexOptions.file||process.env.CATALOG_DB_PATH}):null});
     const showcaseFeatured=createShowcaseFeatured({fetchImpl,consoleCatalog});
     let releasesWire;const accessWire=new BoundedCache({maxEntries:24,maxBytes:8*1024*1024});
     const trustProxy=process.env.TRUST_PROXY==='1';
@@ -147,7 +150,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Demasiadas solicitudes',retryAfter:access.retryAfter});return;}release=access.release;await alertHTTP(req,res,url,priceAlerts,reply);return;
             }
             if(url.pathname==='/robots.txt'){res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});res.end('User-agent: *\nDisallow: /api/\nDisallow: /alertas/\nSitemap: '+(process.env.SITE_URL||'https://salesplataforms.onrender.com')+'/sitemap.xml\n');return;}
-            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/calendario','/novedades','/cupones',...merchantPaths,...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
+            if(url.pathname==='/sitemap.xml'){const origin=process.env.SITE_URL||'https://salesplataforms.onrender.com';res.writeHead(200,{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'});res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+['/','/radar-mexico','/suscripciones','/giftcards','/calendario','/novedades','/cupones',...merchantPaths,...products.paths()].map(p=>'<url><loc>'+origin+p.replace(/&/g,'&amp;')+'</loc></url>').join('')+'</urlset>');return;}
             if(url.pathname.startsWith('/juego/')){
                 const access=admit(req,{key:url.pathname});if(access.status){reply(res,access.status,{error:'Espera un momento',retryAfter:access.retryAfter});return;}release=access.release;
                 const data=await products.load(url.pathname);if(!data){res.setHeader('X-Robots-Tag','noindex');reply(res,404,{error:'No se pudo confirmar ese producto'});return;}
@@ -161,7 +164,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             }
             if(url.pathname==='/descubre'||url.pathname.startsWith('/descubre/')){res.writeHead(301,{Location:'/suscripciones'});res.end();return;}
             const storeRedirect=merchantRedirect(url.pathname);if(storeRedirect){res.writeHead(301,{Location:storeRedirect});res.end();return;}
-            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname) ?? renderMerchantPage(url.pathname) ?? renderCouponPage(url.pathname);
+            const publicPage = (url.pathname==='/alertas/cancelar'?unsubscribePage():null) ?? renderLegalPage(url.pathname) ?? renderPriceReport(url) ?? renderNewsPage(url.pathname) ?? renderGiftcardsPage(url.pathname) ?? renderMerchantPage(url.pathname) ?? renderCouponPage(url.pathname);
             if (publicPage !== null) {
                 const page=prepareHTML(publicPage,req.headers.host);
                 securityHeaders(res,!!req.socket.encrypted||trustProxy&&req.headers['x-forwarded-proto']==='https',firebaseConfig.authDomain,page.nonce,page.ads);
@@ -169,12 +172,13 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
                 res.end(req.method === 'HEAD' ? undefined : page.html); return;
             }
             if(url.pathname.startsWith('/api/')){
-                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/free-promotions','/api/coupons','/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
+                if(!validateQuery(url)){reply(res,upstreams[url.pathname]||['/api/giftcards','/api/free-promotions','/api/coupons','/api/membership-offers','/api/current-news','/api/access-catalog','/api/product-detail','/api/catalog-index','/api/pc-search','/api/releases','/api/agenda','/api/deals-position','/api/console-catalog','/api/console-comparison','/api/auth-config','/api/pc-editions'].includes(url.pathname)?400:404,{error:'Parámetros inválidos'});return;}
                 const access=admit(req,{key:url.pathname+'?'+url.searchParams.toString()});if(access.status){res.setHeader('X-RadarPlay-Limit','site');reply(res,access.status,{error:'Límite temporal de acceso',retryAfter:access.retryAfter||0,source:'site'});return;}
                 release=access.release;
             }
             if(url.pathname==='/api/coupons'){reply(res,200,await couponCatalog.get(url.searchParams.get('region')||'MX',url.searchParams.get('platform')||'all'));return;}
             if(url.pathname==='/api/commerce-config'){reply(res,200,{coupons:couponList(),alerts:{enabled:priceAlerts.ready}});return;}
+            if(url.pathname==='/api/giftcards'){const region=url.searchParams.get('region')||'MX',currency=url.searchParams.get('currency')||({MX:'MXN',US:'USD',ES:'EUR',GB:'GBP',BR:'BRL',JP:'JPY'}[region]);if(!['MX','US','ES','GB','BR','JP'].includes(region)||!['MXN','USD','EUR','GBP','BRL','JPY'].includes(currency)){reply(res,400,{error:'País o moneda inválidos'});return;}reply(res,200,await giftcards.get(region,currency,url.searchParams.get('q')||''));return;}
             if(url.pathname==='/api/free-promotions'){
                 const platform=url.searchParams.get('platform'),region=url.searchParams.get('region');
                 if(!['pc','xbox','ps','switch'].includes(platform)||!['MX','US','ES','GB','BR','JP'].includes(region)){reply(res,400,{error:'Plataforma o región inválida'});return;}
@@ -390,7 +394,7 @@ function createServer({ fetchImpl = fetch, limits = {},alertService=null,product
             reply(res, status, { retryAfter:error.retryAfter||0,error: status === 404 ? 'Recurso no encontrado' : 'No se pudo consultar el proveedor. Inténtalo de nuevo.' });
         }finally{release();}
     });
-    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){freePromotions.start();accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();freePromotions.close();void fanatical.close();storeOffers.close();epic.close();void couponUpdater?.close();});
+    server.on('listening',()=>{priceAlerts.start();couponUpdater?.start();if(resumeIndex)releases.start();if(resumeIndex){giftcards.start();freePromotions.start();accessCatalog.start();try{catalogIndex.resume?.();}catch{console.warn('No se pudo abrir la base del catálogo');}}});server.on('close',()=>{priceAlerts.stop();releases.close();catalogIndex.close();accessCatalog.close();freePromotions.close();giftcards.close();void fanatical.close();storeOffers.close();epic.close();void couponUpdater?.close();});
     server.maxHeadersCount=50;server.maxRequestsPerSocket=100;server.timeout=25000;
     return server;
 }

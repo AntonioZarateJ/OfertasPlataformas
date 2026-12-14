@@ -60,3 +60,5 @@ document.getElementById('membershipRegion').value=membershipRegion;
 document.getElementById('membershipRegion').onchange=event=>{membershipRegion=event.target.value;try{localStorage.setItem('purchaseRegion',membershipRegion);}catch{}void loadMembershipShop();};
 for(const id of ['membershipDuration','membershipOrder','newsSubscriptionFilter'])document.getElementById(id).addEventListener('change',renderMembershipShop);
 membershipTools.querySelector('.membership-mode').onclick=event=>{const button=event.target.closest('[data-membership-mode]');if(!button)return;membershipMode=button.dataset.membershipMode;for(const b of membershipTools.querySelectorAll('[data-membership-mode]'))b.setAttribute('aria-pressed',String(b===button));renderMembershipShop();};
+
+const giftcardsLink=document.createElement('a');giftcardsLink.href='/giftcards';giftcardsLink.className='action';giftcardsLink.textContent='🎁 Comparar giftcards, saldo y códigos en más tiendas →';membershipBalance.prepend(giftcardsLink);
